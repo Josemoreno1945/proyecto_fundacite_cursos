@@ -7,8 +7,7 @@ import {
   get_menor_por_cedula,
   post_menor,
   put_menor,
-  desactivar_menor,
-  activar_menor,
+  cambiar_estado_menor,
   filtro_nombre_menor,
 } from "../models/menores.models.js";
 
@@ -213,35 +212,28 @@ export const c_put_menor = async (req, res, next) => {
   }
 };
 
-//-------------------------------Desactivar-----------------------------------------
-export const c_desactivar_menor = async (req, res, next) => {
+//-------------------------------Cambiar estado (activo / inactivo)-----------------------------------------
+export const c_cambiar_estado_menor = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const menor = await get_menor_id(id);
+    const { estado } = req.body;
 
+    if (!estado) {
+      throwError(errors.campos_faltantes);
+    }
+
+    const estados_validos = ["activo", "inactivo"];
+    if (!estados_validos.includes(estado)) {
+      throwError(errors.datos_invalidos);
+    }
+
+    const menor = await get_menor_id(id);
     if (!menor) {
       throwError(errors.menor_no_encontrado);
     }
 
-    const row = await desactivar_menor(id);
-    return send_success(res, success_messages.menor_desactivado, row);
-  } catch (error) {
-    next(error);
-  }
-};
-
-//-------------------------------ACTIVAR-----------------------------------------
-export const c_activar_menor = async (req, res, next) => {
-  try {
-    const id = req.params.id;
-    const menor = await get_menor_id(id);
-
-    if (!menor) {
-      throwError(errors.menor_no_encontrado);
-    }
-
-    const row = await activar_menor(id);
-    return send_success(res, success_messages.menor_activado, row);
+    const row = await cambiar_estado_menor(id, estado);
+    return send_success(res, success_messages.menor_estado_actualizado, row);
   } catch (error) {
     next(error);
   }

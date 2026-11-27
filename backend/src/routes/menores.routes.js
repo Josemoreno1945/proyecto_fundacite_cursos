@@ -10,8 +10,7 @@ import {
   c_get_menor_por_cedula,
   c_post_menor,
   c_put_menor,
-  c_desactivar_menor,
-  c_activar_menor,
+  c_cambiar_estado_menor,
 } from "../controllers/menores.controllers.js";
 
 import { verifyToken } from "../middlewares/auth.js";
@@ -70,9 +69,8 @@ router.put(
   c_put_menor
 );
 
-//---------------------------------Estado (Activar / Desactivar)-------------------------
+//---------------------------------Estado------------------------------------------------
 
-router.put("/desactivar_menor/:id", verifyToken, isAdmin, evitar_duplicados(2), c_desactivar_menor);
-router.put("/activar_menor/:id", verifyToken, isAdmin, evitar_duplicados(2), c_activar_menor);
+router.put("/cambiar_estado_menor/:id", verifyToken, isAdmin, evitar_duplicados(2), c_cambiar_estado_menor);
 
 export default router;

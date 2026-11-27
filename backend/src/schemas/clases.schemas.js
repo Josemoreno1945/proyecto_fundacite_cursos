@@ -49,6 +49,7 @@ export const base_clases_schemas = z.object({
     .string()
     .url("El enlace de acceso debe ser una URL válida")
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" || val === undefined ? null : val)),
 

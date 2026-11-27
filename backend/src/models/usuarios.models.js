@@ -163,6 +163,19 @@ export const get_usuario_por_cedula = async (cedula, id = null) => {
   return result.rows[0];
 };
 
+//---------------------------------Get telefono---------------------------------------
+export const get_usuario_por_telefono = async (telefono, id = null) => {
+  const query = `
+    SELECT 
+        u.id,
+        u.telefono
+    FROM usuarios u
+    WHERE u.telefono = $1 AND ($2::uuid IS NULL OR u.id != $2)
+  `;
+  const result = await pool.query(query, [telefono, id]);
+  return result.rows[0];
+};
+
 //-------------------------------Post-----------------------------------------
 
 export const post_usuario = async (data) => {
@@ -321,27 +334,16 @@ export const filtro_rol = async (nombre) => {
   return result.rows;
 };
 
-//-------------------------------INACTIVO Y ACTIVO-----------------------------------------
+//-------------------------------CAMBIAR ESTADO-----------------------------------------
 
-export const desactivar_usuario = async (id) => {
+export const cambiar_estado_usuario = async (id, estado) => {
   const query = `
   UPDATE usuarios
-  SET estado = 'inactivo'
-  WHERE id = $1
+  SET estado = $1
+  WHERE id = $2
   RETURNING *;
   `;
-  const result = await pool.query(query, [id]);
-  return result.rows[0];
-};
-
-export const activar_usuario = async (id) => {
-  const query = `
-  UPDATE usuarios
-  SET estado = 'activo'
-  WHERE id = $1
-  RETURNING *;
-  `;
-  const result = await pool.query(query, [id]);
+  const result = await pool.query(query, [estado, id]);
   return result.rows[0];
 };
 

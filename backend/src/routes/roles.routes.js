@@ -8,8 +8,7 @@ import {
   c_get_rol_por_nombre,
   c_post_rol,
   c_put_rol,
-  c_desactivar_rol,
-  c_activar_rol,
+  c_cambiar_estado_rol,
   c_get_permisos_de_rol,
   c_asignar_permiso_a_rol,
   c_quitar_permiso_de_rol,
@@ -37,8 +36,7 @@ router.get("/roles_nombre/:nombre", verifyToken, isAdmin, c_get_rol_por_nombre);
 router.post("/post_rol", verifyToken, isAdmin, c_post_rol);
 router.put("/editar_rol/:id", verifyToken, isAdmin, c_put_rol);
 
-router.put("/desactivar_rol/:id", verifyToken, isAdmin, c_desactivar_rol);
-router.put("/activar_rol/:id", verifyToken, isAdmin, c_activar_rol);
+router.put("/cambiar_estado_rol/:id", verifyToken, isAdmin, c_cambiar_estado_rol);
 
 //---------------------------------Permisos de Roles--------------------------
 

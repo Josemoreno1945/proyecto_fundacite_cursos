@@ -136,7 +136,7 @@ export const c_get_facilitador_en_clase = async (req, res, next) => {
 export const c_asignar_facilitador_a_clase = async (req, res, next) => {
   try {
     const clase_id = req.params.clase_id || req.params.id;
-    const facilitador_id = req.body.facilitador_id || req.params.facilitador_id;
+    const facilitador_id = req.params.facilitador_id || req.body?.facilitador_id;
 
     if (!clase_id || !facilitador_id) {
       throwError(errors.campos_faltantes);
@@ -167,7 +167,7 @@ export const c_asignar_facilitador_a_clase = async (req, res, next) => {
 export const c_quitar_facilitador_a_clase = async (req, res, next) => {
   try {
     const clase_id = req.params.clase_id || req.params.id;
-    const facilitador_id = req.params.facilitador_id || req.body.facilitador_id;
+    const facilitador_id = req.params.facilitador_id || req.body?.facilitador_id;
 
     if (!clase_id || !facilitador_id) {
       throwError(errors.campos_faltantes);

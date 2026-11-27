@@ -6,6 +6,7 @@ import {
   get_usuario_por_correo,
   get_usuario_por_nombreusuario,
   get_usuario_por_cedula,
+  get_usuario_por_telefono,
   get_roles_disponibles,
   post_usuario,
   put_usuario,
@@ -13,8 +14,7 @@ import {
   filtro_nombre_usuario,
   filtro_correo,
   filtro_rol,
-  desactivar_usuario,
-  activar_usuario,
+  cambiar_estado_usuario,
 } from "../models/usuarios.models.js";
 
 import bcrypt from "bcrypt";
@@ -176,6 +176,12 @@ export const c_post_usuario = async (req, res, next) => {
         throwError(errors.usuario_correo_duplicado);
       }
     }
+    if (data.telefono) {
+      const telefono_existe = await get_usuario_por_telefono(data.telefono);
+      if (telefono_existe) {
+        throwError(errors.usuario_telefono_duplicado);
+      }
+    }
     const nombreusuario_existe = await get_usuario_por_nombreusuario(data.nombre_usuario);
     if (nombreusuario_existe) {
       throwError(errors.usuario_duplicado);
@@ -234,6 +240,12 @@ export const c_editar_usuario = async (req, res, next) => {
         throwError(errors.usuario_correo_duplicado);
       }
     }
+    if (data.telefono) {
+      const telefono_existe = await get_usuario_por_telefono(data.telefono, id);
+      if (telefono_existe) {
+        throwError(errors.usuario_telefono_duplicado);
+      }
+    }
 
     //--------------------------------------------------------------
     const datos_a_actualizar = {};
@@ -280,12 +292,7 @@ export const c_cambiar_estado_usuario = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    let row;
-    if (estado === "inactivo") {
-      row = await desactivar_usuario(id);
-    } else {
-      row = await activar_usuario(id);
-    }
+    const row = await cambiar_estado_usuario(id, estado);
 
     delete row?.contrasena;
     return send_success(res, success_messages.usuario_estado_actualizado, row);
@@ -390,6 +397,12 @@ export const registro = async (req, res, next) => {
       const correo_existe = await get_usuario_por_correo(data.correo);
       if (correo_existe) {
         throwError(errors.usuario_correo_duplicado);
+      }
+    }
+    if (data.telefono) {
+      const telefono_existe = await get_usuario_por_telefono(data.telefono);
+      if (telefono_existe) {
+        throwError(errors.usuario_telefono_duplicado);
       }
     }
     const nombreusuario_existe = await get_usuario_por_nombreusuario(data.nombre_usuario);

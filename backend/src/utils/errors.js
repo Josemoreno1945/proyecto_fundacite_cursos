@@ -23,6 +23,10 @@ export const errors = {
     status: 409,
     message: "El email ya está registrado",
   },
+  usuario_telefono_duplicado: {
+    status: 409,
+    message: "El teléfono ya está registrado",
+  },
   usuario_cedula_duplicada: {
     status: 409,
     message: "La cédula ya está registrada",

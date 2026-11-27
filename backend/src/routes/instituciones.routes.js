@@ -8,8 +8,7 @@ import {
   c_get_institucion_id,
   c_post_institucion,
   c_put_institucion,
-  c_desactivar_institucion,
-  c_activar_institucion,
+  c_cambiar_estado_institucion,
 } from "../controllers/instituciones.controllers.js";
 
 import { verifyToken } from "../middlewares/auth.js";
@@ -37,7 +36,6 @@ router.get("/institucion_id/:id", verifyToken, c_get_institucion_id);
 router.post("/post_institucion", verifyToken, isAdmin, c_post_institucion);
 router.put("/editar_institucion/:id", verifyToken, isAdmin, c_put_institucion);
 
-router.put("/desactivar_institucion/:id", verifyToken, isAdmin, c_desactivar_institucion);
-router.put("/activar_institucion/:id", verifyToken, isAdmin, c_activar_institucion);
+router.put("/cambiar_estado_institucion/:id", verifyToken, isAdmin, c_cambiar_estado_institucion);
 
 export default router;

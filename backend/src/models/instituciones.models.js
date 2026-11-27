@@ -144,26 +144,15 @@ export const put_institucion = async (id, data) => {
   return result.rows[0];
 };
 
-//-------------------------------ACTIVAR Y DESACTIVAR-----------------------------------------
-export const desactivar_institucion = async (id) => {
+//-------------------------------CAMBIAR ESTADO-----------------------------------------
+export const cambiar_estado_institucion = async (id, estado) => {
   const query = `
   UPDATE instituciones
-  SET estado = 'inactivo'
-  WHERE id = $1
+  SET estado = $1
+  WHERE id = $2
   RETURNING *;
   `;
-  const result = await pool.query(query, [id]);
-  return result.rows[0];
-};
-
-export const activar_institucion = async (id) => {
-  const query = `
-  UPDATE instituciones
-  SET estado = 'activo'
-  WHERE id = $1
-  RETURNING *;
-  `;
-  const result = await pool.query(query, [id]);
+  const result = await pool.query(query, [estado, id]);
   return result.rows[0];
 };
 

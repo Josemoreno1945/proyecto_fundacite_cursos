@@ -6,8 +6,7 @@ import {
   get_institucion_por_nombre,
   post_institucion,
   put_institucion,
-  desactivar_institucion,
-  activar_institucion,
+  cambiar_estado_institucion,
   filtro_nombre_institucion,
   filtro_tipo_institucion,
 } from "../models/instituciones.models.js";
@@ -173,35 +172,28 @@ export const c_put_institucion = async (req, res, next) => {
   }
 };
 
-//-------------------------------Desactivar-----------------------------------------
-export const c_desactivar_institucion = async (req, res, next) => {
+//-------------------------------Cambiar estado (activo / inactivo)-----------------------------------------
+export const c_cambiar_estado_institucion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const institucion = await get_institucion_id(id);
+    const { estado } = req.body;
 
+    if (!estado) {
+      throwError(errors.campos_faltantes);
+    }
+
+    const estados_validos = ["activo", "inactivo"];
+    if (!estados_validos.includes(estado)) {
+      throwError(errors.datos_invalidos);
+    }
+
+    const institucion = await get_institucion_id(id);
     if (!institucion) {
       throwError(errors.institucion_no_encontrada);
     }
 
-    const row = await desactivar_institucion(id);
-    return send_success(res, success_messages.institucion_desactivada, row);
-  } catch (error) {
-    next(error);
-  }
-};
-
-//-------------------------------ACTIVAR-----------------------------------------
-export const c_activar_institucion = async (req, res, next) => {
-  try {
-    const id = req.params.id;
-    const institucion = await get_institucion_id(id);
-
-    if (!institucion) {
-      throwError(errors.institucion_no_encontrada);
-    }
-
-    const row = await activar_institucion(id);
-    return send_success(res, success_messages.institucion_activada, row);
+    const row = await cambiar_estado_institucion(id, estado);
+    return send_success(res, success_messages.institucion_estado_actualizado, row);
   } catch (error) {
     next(error);
   }

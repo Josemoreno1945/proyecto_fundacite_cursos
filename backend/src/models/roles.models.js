@@ -121,26 +121,15 @@ export const put_rol = async (id, data) => {
   return result.rows[0];
 };
 
-//-------------------------------ACTIVAR Y DESACTIVAR-----------------------------------------
-export const desactivar_rol = async (id) => {
+//-------------------------------CAMBIAR ESTADO-----------------------------------------
+export const cambiar_estado_rol = async (id, estado) => {
   const query = `
   UPDATE roles
-  SET estado = 'inactivo'
-  WHERE id = $1
+  SET estado = $1
+  WHERE id = $2
   RETURNING *;
   `;
-  const result = await pool.query(query, [id]);
-  return result.rows[0];
-};
-
-export const activar_rol = async (id) => {
-  const query = `
-  UPDATE roles
-  SET estado = 'activo'
-  WHERE id = $1
-  RETURNING *;
-  `;
-  const result = await pool.query(query, [id]);
+  const result = await pool.query(query, [estado, id]);
   return result.rows[0];
 };
 

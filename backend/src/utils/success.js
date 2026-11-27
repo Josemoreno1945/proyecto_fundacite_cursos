@@ -63,6 +63,10 @@ export const success_messages = {
     status: 200,
     message: "Institución desactivada con éxito",
   },
+  institucion_estado_actualizado: {
+    status: 200,
+    message: "Estado de la institución actualizado con éxito",
+  },
 
   // Menores
   menor_creado: {
@@ -80,6 +84,10 @@ export const success_messages = {
   menor_desactivado: {
     status: 200,
     message: "Menor desactivado con éxito",
+  },
+  menor_estado_actualizado: {
+    status: 200,
+    message: "Estado del menor actualizado con éxito",
   },
 
   // Talleres
@@ -228,6 +236,10 @@ export const success_messages = {
   rol_desactivado: {
     status: 200,
     message: "Rol desactivado con éxito",
+  },
+  rol_estado_actualizado: {
+    status: 200,
+    message: "Estado del rol actualizado con éxito",
   },
   permiso_asignado: {
     status: 200,

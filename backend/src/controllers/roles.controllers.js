@@ -6,8 +6,7 @@ import {
   get_rol_por_nombre,
   post_rol,
   put_rol,
-  desactivar_rol,
-  activar_rol,
+  cambiar_estado_rol,
   filtro_nombre_rol,
   get_permisos_de_rol,
   asignar_permiso_a_rol,
@@ -162,43 +161,35 @@ export const c_put_rol = async (req, res, next) => {
   }
 };
 
-//-------------------------------Desactivar-----------------------------------------
-export const c_desactivar_rol = async (req, res, next) => {
+//-------------------------------Cambiar estado (activo / inactivo)-----------------------------------------
+export const c_cambiar_estado_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const rol_a_desactivar = await get_rol_id(id);
+    const { estado } = req.body;
 
-    if (!rol_a_desactivar) {
-      throwError(errors.rol_no_encontrado)
+    if (!estado) {
+      throwError(errors.campos_faltantes);
+    }
+
+    const estados_validos = ["activo", "inactivo"];
+    if (!estados_validos.includes(estado)) {
+      throwError(errors.datos_invalidos);
+    }
+
+    const rol = await get_rol_id(id);
+    if (!rol) {
+      throwError(errors.rol_no_encontrado);
     }
 
     if (
-      rol_a_desactivar.nombre === "superadmin" ||
-      rol_a_desactivar.nombre === "administrador"
+      estado === "inactivo" &&
+      (rol.nombre === "superadmin" || rol.nombre === "administrador")
     ) {
-      throwError(errors.rol_protegido)
-    }
-    
-
-    const row = await desactivar_rol(id);
-    return send_success(res, success_messages.rol_desactivado, row);
-  } catch (error) {
-    next(error);
-  }
-};
-
-//-------------------------------ACTIVAR-----------------------------------------
-export const c_activar_rol = async (req, res, next) => {
-  try {
-    const id = req.params.id;
-    const rol_a_activar = await get_rol_id(id);
-
-    if (!rol_a_activar) {
-      throwError(errors.rol_no_encontrado)
+      throwError(errors.rol_protegido);
     }
 
-    const row = await activar_rol(id);
-    return send_success(res, success_messages.rol_activado, row);
+    const row = await cambiar_estado_rol(id, estado);
+    return send_success(res, success_messages.rol_estado_actualizado, row);
   } catch (error) {
     next(error);
   }
