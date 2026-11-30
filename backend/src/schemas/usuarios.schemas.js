@@ -6,6 +6,8 @@ export const base_usuario_schemas = z.object({
 
   profesion_id: z.string().uuid("El ID de la profesión debe ser un UUID válido").optional().nullable(),
 
+  institucion_id: z.string().uuid("El ID de la institución debe ser un UUID válido").optional().nullable(),
+
   nombre_usuario: z
     .string()
     .min(1, "El nombre de usuario no puede estar vacío")
@@ -31,7 +33,7 @@ export const base_usuario_schemas = z.object({
 
   nivel_instruccion: z.enum(["primaria", "bachiller", "tsu", "universitario", "postgrado", "otro"]),
 
-  estado: z.enum(["activo", "inactivo"]),
+  estado: z.enum(["activo", "inactivo"]).default("activo"),
 
   correo: z
     .string()
@@ -56,6 +58,7 @@ const usuario_schemas = base_usuario_schemas.refine((data) => data.correo || dat
 
 export const usuario_put_schemas = base_usuario_schemas
   .omit({ contrasena: true })
-  .partial();
+  .partial()
+  .extend({ estado: base_usuario_schemas.shape.estado.removeDefault().optional() });
 
 export default usuario_schemas;

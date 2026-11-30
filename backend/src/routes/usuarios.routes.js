@@ -23,6 +23,7 @@ import {
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
 import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
+import { login_limiter, olvido_contrasena_limiter } from "../middlewares/rate_limit.js";
 
 const router = Router();
 
@@ -52,13 +53,13 @@ router.put("/cambiar_estado_usuario/:id", verifyToken, isAdmin, evitar_duplicado
 
 //---------------------------------Autenticación y Registro Público-----------
 
-router.post("/login", evitar_duplicados(1), login);
+router.post("/login", login_limiter, evitar_duplicados(1), login);
 router.post("/registro", evitar_duplicados(3), registro);
 router.get("/roles_usuarios", c_get_roles_disponibles);
 
 //---------------------------------Recuperación de Contraseña-----------------
 
-router.post("/olvido_contrasena", evitar_duplicados(5), olvido_contrasena);
+router.post("/olvido_contrasena", olvido_contrasena_limiter, evitar_duplicados(5), olvido_contrasena);
 router.post("/cambiar_contrasena", evitar_duplicados(3), cambiar_contrasena);
 
 export default router;

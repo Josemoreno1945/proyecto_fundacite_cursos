@@ -104,6 +104,9 @@ export const get_inscripcion_id = async (id) => {
   const query = `
     SELECT
         i.id,
+        i.taller_id,
+        i.usuario_id,
+        i.inscrito_por,
         t.nombre AS taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
@@ -236,18 +239,20 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       throwError(errors.inscripcion_no_encontrada);
     }
 
-    if (inscripcion.estado !== "cancelado" && nuevo_estado === "cancelado") {
+    const estado_anterior = inscripcion.estado;
+
+    if (estado_anterior === "confirmado" && nuevo_estado !== "confirmado") {
       await client.query(
         "UPDATE talleres SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW() WHERE id = $1 AND cupos_disponibles < cupos_totales",
         [inscripcion.taller_id]
       );
-    } else if (inscripcion.estado === "cancelado" && nuevo_estado === "confirmado") {
+    } else if (estado_anterior !== "confirmado" && nuevo_estado === "confirmado") {
       const tallerRes = await client.query(
         "SELECT id, cupos_disponibles FROM talleres WHERE id = $1 FOR UPDATE",
         [inscripcion.taller_id]
       );
       const taller = tallerRes.rows[0];
-      if (taller.cupos_disponibles <= 0) {
+      if (!taller || taller.cupos_disponibles <= 0) {
         throwError(errors.taller_sin_cupos);
       }
       await client.query(

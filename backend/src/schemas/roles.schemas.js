@@ -19,7 +19,10 @@ const roles_schemas = z.object({
 
   estado: z
     .enum(["activo", "inactivo"])
+    .default("activo"),
 });
 
-export const roles_put_schemas = roles_schemas.partial();
+export const roles_put_schemas = roles_schemas
+  .partial()
+  .extend({ estado: roles_schemas.shape.estado.removeDefault().optional() });
 export default roles_schemas;

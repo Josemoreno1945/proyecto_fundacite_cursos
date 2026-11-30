@@ -27,7 +27,7 @@ const app = express();
 
 app.use(helmet());
 app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
     credentials: true
 }));
 app.use(express.json());
@@ -63,6 +63,7 @@ app.use('/api',notificaciones_routes);
 
 // Mapeo de códigos de error nativos de PostgreSQL a las definiciones de errors.js
 const PG_ERRORS = {
+    '23505': errors.registro_duplicado,
     '23503': errors.violacion_de_llave_foranea,
     '23502': errors.violacion_de_no_nulo,
     '22P02': errors.incoherencia_de_tipo_de_dato,

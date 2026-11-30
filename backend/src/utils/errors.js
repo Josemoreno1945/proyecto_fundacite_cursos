@@ -258,6 +258,10 @@ export const errors = {
     status: 400,
     message: "Error de sintaxis SQL",
   },
+  registro_duplicado: {
+    status: 409,
+    message: "El registro ya existe en el sistema",
+  },
   violacion_de_llave_foranea: {
     status: 409,
     message: "Violación de llave foránea",
@@ -303,6 +307,14 @@ export const errors = {
   peticion_duplicada: {
     status: 429,
     message: "Petición duplicada detectada. Por favor espera un momento antes de reintentar.",
+  },
+  demasiados_intentos_login: {
+    status: 429,
+    message: "Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 15 minutos.",
+  },
+  demasiados_intentos_recuperacion: {
+    status: 429,
+    message: "Demasiadas solicitudes de recuperación de contraseña. Por favor intenta de nuevo en 1 hora.",
   },
 };
 

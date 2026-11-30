@@ -179,6 +179,14 @@ export const c_put_menor = async (req, res, next) => {
       throwError(errors.menor_no_encontrado);
     }
 
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    if (!es_admin && menor_actual.representante_id !== req.usuarios?.id) {
+      throwError(errors.usuario_protegido);
+    }
+
     //--------------------------------------------------------------
     if (data.representante_id) {
       const representante = await get_usuario_id(data.representante_id);

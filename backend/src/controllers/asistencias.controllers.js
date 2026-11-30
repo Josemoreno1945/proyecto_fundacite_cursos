@@ -127,6 +127,14 @@ export const c_post_asistencia = async (req, res, next) => {
       throwError(errors.inscripcion_no_encontrada);
     }
 
+    if (clase.taller_id !== inscripcion.taller_id) {
+      throwError(errors.datos_invalidos);
+    }
+
+    if (inscripcion.estado === "cancelado") {
+      throwError(errors.datos_invalidos);
+    }
+
     const asistencia_existe = await get_asistencia_por_clase_e_inscripcion(
       data.clase_id,
       data.inscripcion_id
@@ -163,7 +171,7 @@ export const c_put_asistencia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(data).length === 0 || !parseA.data.asistio) {
       throwError(errors.campos_faltantes);
     }
 

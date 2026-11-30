@@ -137,12 +137,20 @@ export const c_post_inscripcion = async (req, res, next) => {
       });
     }
 
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
     //-------------------------------------------------------------
     // 1. Validar participante y evitar duplicados
     if (parseI.data.usuario_id) {
       const usuario = await get_usuario_id(parseI.data.usuario_id);
       if (!usuario) {
         throwError(errors.usuario_no_encontrado);
+      }
+
+      if (!es_admin && parseI.data.usuario_id !== req.usuarios.id) {
+        throwError(errors.usuario_protegido);
       }
 
       const ya_inscrito = await verificar_inscripcion_adulto(
@@ -156,6 +164,10 @@ export const c_post_inscripcion = async (req, res, next) => {
       const menor = await get_menor_id(parseI.data.menor_id);
       if (!menor) {
         throwError(errors.menor_no_encontrado);
+      }
+
+      if (!es_admin && menor.representante_id !== req.usuarios.id) {
+        throwError(errors.usuario_protegido);
       }
 
       const ya_inscrito = await verificar_inscripcion_menor(
@@ -195,6 +207,27 @@ export const c_cambiar_estado_inscripcion = async (req, res, next) => {
     const estados_validos = ["confirmado", "cancelado", "lista_espera"];
     if (!estados_validos.includes(estado)) {
       throwError(errors.datos_invalidos);
+    }
+
+    const inscripcion_actual = await get_inscripcion_id(id);
+    if (!inscripcion_actual) {
+      throwError(errors.inscripcion_no_encontrada);
+    }
+
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    const es_dueno =
+      (inscripcion_actual.usuario_id && inscripcion_actual.usuario_id === req.usuarios?.id) ||
+      (inscripcion_actual.inscrito_por && inscripcion_actual.inscrito_por === req.usuarios?.id);
+
+    if (!es_admin && !es_dueno) {
+      throwError(errors.usuario_protegido);
+    }
+
+    if (!es_admin && estado !== "cancelado") {
+      throwError(errors.no_autorizado);
     }
 
     const row = await cambiar_estado_inscripcion(id, estado);

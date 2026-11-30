@@ -98,6 +98,7 @@ export const get_menor_id = async (id) => {
   const query = `
     SELECT
         m.id,
+        m.representante_id,
         u.nombre_usuario AS representante,
         i.nombre AS institucion,
         m.cedula,

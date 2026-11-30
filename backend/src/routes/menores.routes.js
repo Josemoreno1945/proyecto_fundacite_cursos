@@ -29,7 +29,7 @@ router.get("/f_nombre_menor", verifyToken, isAdmin, c_filtrar_nombre_menor);
 router.get("/menores", verifyToken, isAdmin, c_get_menores);
 router.get("/menores_activos", verifyToken, isAdmin, c_get_menores_activos);
 router.get("/menores_inactivos", verifyToken, isAdmin, c_get_menores_inactivos);
-router.get("/menor_por_cedula",verifyToken,isAdmin,c_get_menor_por_cedula);
+router.get("/menor_por_cedula/:cedula",verifyToken,isAdmin,c_get_menor_por_cedula);
 
 // Consulta de menores asignados al usuario en sesión (padre o representante institucional)
 router.get(

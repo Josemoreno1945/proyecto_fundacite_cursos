@@ -24,6 +24,7 @@ import contrasena_schemas from "../schemas/contrasena.schemas.js";
 import login_schemas from "../schemas/login.schemas.js";
 import registro_schemas from "../schemas/registro.schemas.js";
 import nodemailer from "nodemailer";
+import { get_institucion_id } from "../models/instituciones.models.js";
 
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
@@ -186,6 +187,12 @@ export const c_post_usuario = async (req, res, next) => {
     if (nombreusuario_existe) {
       throwError(errors.usuario_duplicado);
     }
+    if (data.institucion_id) {
+      const institucion = await get_institucion_id(data.institucion_id);
+      if (!institucion) {
+        throwError(errors.institucion_no_encontrada);
+      }
+    }
     //--------------------------------------------------------------
 
     // Hashear contraseña
@@ -223,7 +230,7 @@ export const c_editar_usuario = async (req, res, next) => {
       });
     }
     //--------------------------------------------------------------
-    if (Object.keys(parseU.data).length === 0) {
+    if (Object.keys(data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -246,11 +253,18 @@ export const c_editar_usuario = async (req, res, next) => {
         throwError(errors.usuario_telefono_duplicado);
       }
     }
+    if (data.institucion_id) {
+      const institucion = await get_institucion_id(data.institucion_id);
+      if (!institucion) {
+        throwError(errors.institucion_no_encontrada);
+      }
+    }
 
     //--------------------------------------------------------------
     const datos_a_actualizar = {};
     if (data.correo !== undefined) datos_a_actualizar.correo = data.correo;
     if (data.telefono !== undefined) datos_a_actualizar.telefono = data.telefono;
+    if (data.institucion_id !== undefined) datos_a_actualizar.institucion_id = data.institucion_id;
 
     if (Object.keys(datos_a_actualizar).length === 0) {
       throwError(errors.campos_faltantes);
@@ -408,6 +422,12 @@ export const registro = async (req, res, next) => {
     const nombreusuario_existe = await get_usuario_por_nombreusuario(data.nombre_usuario);
     if (nombreusuario_existe) {
       throwError(errors.usuario_duplicado);
+    }
+    if (data.institucion_id) {
+      const institucion = await get_institucion_id(data.institucion_id);
+      if (!institucion) {
+        throwError(errors.institucion_no_encontrada);
+      }
     }
     //--------------------------------------------------------------
 

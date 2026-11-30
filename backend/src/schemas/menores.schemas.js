@@ -43,8 +43,11 @@ const menor_schemas = z.object({
     ]),
 
   estado: z
-    .enum(["activo", "inactivo"]),
+    .enum(["activo", "inactivo"])
+    .default("activo"),
 });
 
-export const menor_put_schemas = menor_schemas.partial();
+export const menor_put_schemas = menor_schemas
+  .partial()
+  .extend({ estado: menor_schemas.shape.estado.removeDefault().optional() });
 export default menor_schemas;
