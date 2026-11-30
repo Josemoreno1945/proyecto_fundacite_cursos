@@ -209,14 +209,17 @@ export const c_cambiar_estado_inscripcion = async (req, res, next) => {
       throwError(errors.datos_invalidos);
     }
 
-    const inscripcion_actual = await get_inscripcion_id(id);
-    if (!inscripcion_actual) {
-      throwError(errors.inscripcion_no_encontrada);
-    }
-
     const es_admin =
       req.usuarios?.rol === "superadmin" ||
       req.usuarios?.rol === "administrador";
+
+    const inscripcion_actual = await get_inscripcion_id(id).catch(() => null);
+    if (!inscripcion_actual) {
+      if (!es_admin) {
+        throwError(errors.usuario_protegido);
+      }
+      throwError(errors.inscripcion_no_encontrada);
+    }
 
     const es_dueno =
       (inscripcion_actual.usuario_id && inscripcion_actual.usuario_id === req.usuarios?.id) ||

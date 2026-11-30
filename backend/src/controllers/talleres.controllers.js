@@ -184,14 +184,14 @@ export const c_cambiar_estado_taller = async (req, res, next) => {
       throwError(errors.campos_faltantes);
     }
 
-    const taller = await get_taller_id(id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
-    }
-
     const estados_validos = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
     if (!estados_validos.includes(estado)) {
       throwError(errors.datos_invalidos);
+    }
+
+    const taller = await get_taller_id(id);
+    if (!taller) {
+      throwError(errors.taller_no_encontrado);
     }
 
     const row = await cambiar_estado_taller(id, estado);

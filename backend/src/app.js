@@ -61,19 +61,18 @@ app.use('/api',notificaciones_routes);
 
 
 
-// Mapeo de códigos de error nativos de PostgreSQL a las definiciones de errors.js
+// errores de postgres
 const PG_ERRORS = {
     '23505': errors.registro_duplicado,
     '23503': errors.violacion_de_llave_foranea,
     '23502': errors.violacion_de_no_nulo,
-    '22P02': errors.incoherencia_de_tipo_de_dato,
+    '22P02': errors.fila_no_encontrada,
     '42601': errors.error_de_sintaxis_sql,
     '08006': errors.error_de_conexion_bdd,
     '08001': errors.error_de_conexion_bdd,
 };
 
 app.use((err, req, res, next) => {
-    // Si es un error de Postgres mapeado en errors.js
     if (err.code && PG_ERRORS[err.code]) {
         const errorDef = PG_ERRORS[err.code];
         return res.status(errorDef.status).json({

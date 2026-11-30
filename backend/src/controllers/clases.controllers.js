@@ -297,14 +297,14 @@ export const c_cambiar_estado_clase = async (req, res, next) => {
       throwError(errors.campos_faltantes);
     }
 
-    const clase = await get_clase_id(id);
-    if (!clase) {
-      throwError(errors.clase_no_encontrada);
-    }
-
     const estados_validos = ["pendiente", "en_curso", "culminada", "cancelada"];
     if (!estados_validos.includes(estado)) {
       throwError(errors.datos_invalidos);
+    }
+
+    const clase = await get_clase_id(id);
+    if (!clase) {
+      throwError(errors.clase_no_encontrada);
     }
 
     const row = await cambiar_estado_clase(id, estado);
