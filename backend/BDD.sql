@@ -185,7 +185,6 @@ CREATE TABLE "usuarios" (
   "rol_id" uuid NOT NULL,
   "profesion_id" uuid,
   "institucion_id" uuid,                -- Solo aplica para representante_institucional y facilitador (su sede)
-  "nombre_usuario" varchar(50) UNIQUE NOT NULL,
   "cedula" varchar(15) UNIQUE NOT NULL,
   "primer_nombre" varchar(100) NOT NULL,
   "primer_apellido" varchar(100) NOT NULL,

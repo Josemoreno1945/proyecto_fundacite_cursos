@@ -310,7 +310,7 @@ export const errors = {
   },
   demasiados_intentos_login: {
     status: 429,
-    message: "Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 15 minutos.",
+    message: "Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 1 minutos.",
   },
   demasiados_intentos_recuperacion: {
     status: 429,

@@ -8,11 +8,6 @@ export const base_usuario_schemas = z.object({
 
   institucion_id: z.string().uuid("El ID de la institución debe ser un UUID válido").optional().nullable(),
 
-  nombre_usuario: z
-    .string()
-    .min(1, "El nombre de usuario no puede estar vacío")
-    .max(50, "El nombre de usuario no debe exceder los 50 caracteres"),
-
   primer_nombre: z
     .string()
     .min(1, "El primer nombre no puede estar vacío")

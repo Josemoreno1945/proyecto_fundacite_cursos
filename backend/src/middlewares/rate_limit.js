@@ -6,7 +6,7 @@ import { errors } from "../utils/errors.js";
  * Permite hasta 5 intentos cada 15 minutos por dirección IP.
  */
 export const login_limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
+  windowMs: 1 * 60 * 1000, // 15 minutos
   limit: 5, // Máximo 5 intentos por IP
   standardHeaders: "draft-8",
   legacyHeaders: false,

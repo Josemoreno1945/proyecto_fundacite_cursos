@@ -4,14 +4,13 @@ import {
   get_usuario,
   get_usuario_id,
   get_usuario_por_correo,
-  get_usuario_por_nombreusuario,
   get_usuario_por_cedula,
   get_usuario_por_telefono,
   get_roles_disponibles,
   post_usuario,
   put_usuario,
   put_contrasena,
-  filtro_nombre_usuario,
+  filtro_cedula,
   filtro_correo,
   filtro_rol,
   cambiar_estado_usuario,
@@ -30,15 +29,13 @@ import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Filtro------------------------------------
-export const c_filtrar_nombre_usuario = async (req, res, next) => {
+export const c_filtrar_cedula = async (req, res, next) => {
   try {
-    const { nombre_usuario } = req.query;
-
-    if (!nombre_usuario) {
+    const { cedula } = req.query;
+    if (!cedula) {
       throwError(errors.campos_faltantes);
     }
-
-    const rows = await filtro_nombre_usuario(nombre_usuario);
+    const rows = await filtro_cedula(cedula);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -123,7 +120,7 @@ export const c_get_usuarios_activos = async (req, res, next) => {
 };
 
 
-//--------------------------------------get por email---------------------------
+//--------------------------------------get por correo---------------------------
 export const c_get_correo = async (req, res, next) => {
   try {
     const correo = req.params.correo;
@@ -137,11 +134,12 @@ export const c_get_correo = async (req, res, next) => {
     next(error);
   }
 };
-//--------------------------------------get por usuario---------------------------
-export const c_get_usuario_por_nombreusuario = async (req, res, next) => {
+
+//--------------------------------------get por cedula---------------------------
+export const c_get_usuario_por_cedula = async (req, res, next) => {
   try {
-    const nombre_usuario = req.params.nombre_usuario;
-    const rows = await get_usuario_por_nombreusuario(nombre_usuario);
+    const cedula = req.params.cedula;
+    const rows = await get_usuario_por_cedula(cedula);
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }
@@ -151,7 +149,6 @@ export const c_get_usuario_por_nombreusuario = async (req, res, next) => {
     next(error);
   }
 };
-
 //-------------------------------Post-----------------------------------------
 export const c_post_usuario = async (req, res, next) => {
   try {
@@ -182,10 +179,6 @@ export const c_post_usuario = async (req, res, next) => {
       if (telefono_existe) {
         throwError(errors.usuario_telefono_duplicado);
       }
-    }
-    const nombreusuario_existe = await get_usuario_por_nombreusuario(data.nombre_usuario);
-    if (nombreusuario_existe) {
-      throwError(errors.usuario_duplicado);
     }
     if (data.institucion_id) {
       const institucion = await get_institucion_id(data.institucion_id);
@@ -334,8 +327,8 @@ export const login = async (req, res, next) => {
       });
     }
     //---------------------------------------------------------------------
-    // 2. Buscar al usuario
-    const usuario = await get_usuario_por_nombreusuario(data.nombre_usuario);
+    // 2. Buscar al usuario por cédula
+    const usuario = await get_usuario_por_cedula(data.cedula);
     if (!usuario) {
       throwError(errors.usuario_no_encontrado);
     }
@@ -351,22 +344,22 @@ export const login = async (req, res, next) => {
       throwError(errors.contrasena_invalida);
     }
 
-    // 4. Generar el token
+    // 5. Generar el token
     const token = jwt.sign(
-      { id: usuario.id, 
-        username: usuario.nombre_usuario, 
-        rol: usuario.rol 
+      { id: usuario.id,
+        cedula: usuario.cedula,
+        rol: usuario.rol
       },
       process.env.JWT_SECRET,
       { expiresIn: "24h" }
     );
 
-    // 5. Responder
+    // 6. Responder
     res.json({
       token,
       usuario: {
         id: usuario.id,
-        username: usuario.nombre_usuario,
+        cedula: usuario.cedula,
         rol_id: usuario.rol_id,
         rol: usuario.rol,
       },
@@ -418,10 +411,6 @@ export const registro = async (req, res, next) => {
       if (telefono_existe) {
         throwError(errors.usuario_telefono_duplicado);
       }
-    }
-    const nombreusuario_existe = await get_usuario_por_nombreusuario(data.nombre_usuario);
-    if (nombreusuario_existe) {
-      throwError(errors.usuario_duplicado);
     }
     if (data.institucion_id) {
       const institucion = await get_institucion_id(data.institucion_id);

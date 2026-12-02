@@ -67,7 +67,7 @@ describe('Pruebas Generales del Sistema', () => {
     const res = await request(app)
       .post('/api/login')
       .send({
-        nombre_usuario: 'usuario_inexistente_xyz',
+        cedula: '999999999',
         contrasena: 'ClaveInvalida1234'
       });
 

@@ -1,0 +1,233 @@
+/* ── Variables de color ──────────────────────────────────── */
+:root {
+  --auth-azul-oscuro:   #0d2e6e;
+  --auth-azul-medio:    #1a4fa0;
+  --auth-azul-claro:    #3b82f6;
+  --auth-azul-suave:    #dbeafe;
+  --auth-blanco:        #ffffff;
+  --auth-texto-oscuro:  #1e293b;
+  --auth-texto-suave:   #64748b;
+  --auth-sombra:        0 20px 60px rgba(13, 46, 110, 0.35);
+  --auth-radio:         14px;
+  --auth-transicion:    0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Página completa ─────────────────────────────────────── */
+.auth_page {
+  position: relative;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(135deg, var(--auth-azul-oscuro) 0%, var(--auth-azul-medio) 100%);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+.auth_page::-webkit-scrollbar {
+  width: 6px;
+}
+
+.auth_page::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auth_page::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+
+.auth_page::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ── Contenedor deslizante (compacto y proporcionado) ─────── */
+.auth_page_slider {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  margin: auto 0;
+  width: min(460px, 100%);
+  overflow: hidden;
+  border-radius: var(--auth-radio);
+  box-shadow: var(--auth-sombra);
+  background: var(--auth-blanco);
+}
+
+/* ── Paneles (CCard) ─────────────────────────────────────── */
+.auth_page_panel {
+  min-width: 100%;
+  width: 100%;
+  background: var(--auth-blanco);
+  will-change: transform, opacity;
+  transition: transform var(--auth-transicion), opacity 0.18s ease-out;
+  padding: 20px 24px;
+}
+
+/* Desliza ambos paneles al activar registro */
+.auth_page_slider--register .auth_page_panel {
+  transform: translateX(-100%);
+}
+
+/* Evita que el panel inactivo estire verticalmente el contenedor */
+.auth_page_slider--login .auth_page_panel--register,
+.auth_page_slider--register .auth_page_panel--login {
+  height: 0;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ── Logo / marca (CCardHeader) ──────────────────────────── */
+.auth_page_logo {
+  padding: 0 0 8px;
+}
+
+.auth_page_logo_img {
+  max-width: 220px;
+  max-height: 80px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ── Formulario (CForm + CCardBody + CCardFooter) ────────── */
+.auth_form {
+  width: 100%;
+}
+
+.auth_form_body {
+  padding: 0 0 14px;
+}
+
+.auth_form_footer {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth_form_titulo {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--auth-texto-oscuro);
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.auth_form_label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--auth-texto-oscuro);
+  margin-bottom: 4px;
+}
+
+.auth_form_addon {
+  background: var(--auth-azul-suave);
+  border-color: #cbd5e1;
+  color: var(--auth-azul-oscuro);
+}
+
+.auth_form_input {
+  border: 1.5px solid #cbd5e1;
+  font-size: 13.5px;
+  color: var(--auth-texto-oscuro);
+  background: var(--auth-azul-suave);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.auth_form_input:focus {
+  border-color: var(--auth-azul-claro);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  background: #fff;
+}
+
+/* ── Botón principal (CButton) ───────────────────────────── */
+.auth_form_btn {
+  width: 100%;
+  padding: 10.5px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+}
+
+.auth_form_btn--primario {
+  background: linear-gradient(135deg, var(--auth-azul-oscuro) 0%, var(--auth-azul-claro) 100%);
+  color: var(--auth-blanco);
+  box-shadow: 0 4px 14px rgba(26, 79, 160, 0.35);
+}
+
+.auth_form_btn--primario:hover,
+.auth_form_btn--primario:focus-visible {
+  background: linear-gradient(135deg, var(--auth-azul-medio) 0%, var(--auth-azul-claro) 100%);
+  color: var(--auth-blanco);
+  box-shadow: 0 6px 18px rgba(26, 79, 160, 0.45);
+  transform: translateY(-1px);
+}
+
+.auth_form_btn--primario:active {
+  transform: translateY(0);
+}
+
+.auth_form_btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Pie del formulario (enlace) ─────────────────────────── */
+.auth_form_pie {
+  font-size: 12.5px;
+  color: var(--auth-texto-suave);
+  text-align: center;
+  margin: 0;
+}
+
+.auth_form_enlace {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--auth-azul-claro);
+  padding: 0;
+  vertical-align: baseline;
+}
+
+.auth_form_enlace:hover {
+  color: var(--auth-azul-oscuro);
+}
+
+/* ── Responsive: Móviles y Tablets pequeñas ──────────────── */
+@media (max-width: 480px) {
+  .auth_page {
+    padding: 12px;
+    align-items: flex-start;
+  }
+
+  .auth_page_slider {
+    width: 100%;
+    margin: auto 0;
+  }
+
+  .auth_page_panel {
+    padding: 20px 16px;
+  }
+
+  .auth_page_logo_img {
+    max-width: 160px;
+    max-height: 48px;
+  }
+
+  .auth_form_titulo {
+    font-size: 18px;
+  }
+}

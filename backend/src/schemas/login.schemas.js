@@ -2,13 +2,11 @@ import { z } from "zod";
 import { contrasena_schemas } from "../schemas/contrasena.schemas.js";
 
 const login_schemas = z.object({
-   nombre_usuario: z
+  cedula: z
     .string()
-    .min(1, "El nombre de usuario no puede estar vacío")
-    .max(50, "El nombre de usuario no debe exceder los 50 caracteres"),
-    
+    .min(1, "La cédula no puede estar vacía")
+    .max(15, "La cédula no debe exceder los 15 caracteres"),
 })
-
-.merge(contrasena_schemas)
+.merge(contrasena_schemas);
 
 export default login_schemas;

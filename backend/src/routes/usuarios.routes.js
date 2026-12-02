@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-  c_filtrar_nombre_usuario,
+  c_filtrar_cedula,
   c_filtrar_correo,
   c_filtrar_rol,
   c_get_usuarios_en_sesion,
@@ -9,7 +9,7 @@ import {
   c_get_usuarios_inactivos,
   c_get_usuarios_activos,
   c_get_correo,
-  c_get_usuario_por_nombreusuario,
+  c_get_usuario_por_cedula,
   c_post_usuario,
   c_editar_usuario,
   c_cambiar_estado_usuario,
@@ -29,7 +29,7 @@ const router = Router();
 
 //---------------------------------Filtros------------------------------------
 
-router.get("/f_nombre_usuario", verifyToken, isAdmin, c_filtrar_nombre_usuario);
+router.get("/f_cedula", verifyToken, isAdmin, c_filtrar_cedula);
 router.get("/f_correo", verifyToken, isAdmin, c_filtrar_correo);
 router.get("/f_rol", verifyToken, isAdmin, c_filtrar_rol);
 
@@ -42,7 +42,7 @@ router.get("/usuarios_en_sesion", verifyToken, c_get_usuarios_en_sesion);
 router.get("/usuarios_id/:id", verifyToken, isAdmin, c_get_usuarios_id);
 router.get("/usuarios_ver/:id", verifyToken, isAdmin, c_get_usuarios_id);
 
-router.get("/usuario_por_nombreusuario/:nombre_usuario", verifyToken, isAdmin, c_get_usuario_por_nombreusuario);
+router.get("/usuario_por_cedula/:cedula", verifyToken, isAdmin, c_get_usuario_por_cedula);
 router.get("/usuario_por_correo/:correo", verifyToken, isAdmin, c_get_correo);
 
 //---------------------------------Acciones (POST / PUT)----------------------

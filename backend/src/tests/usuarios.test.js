@@ -9,7 +9,7 @@ import app from '../app.js';
 const tokenAdmin = jwt.sign(
   {
     id: 'c476dd23-7a6a-462d-a21d-2336e3d3be70',
-    username: 'superadmin',
+    cedula: '00000001',
     rol: 'superadmin'
   },
   process.env.JWT_SECRET || 'secret',
@@ -19,7 +19,7 @@ const tokenAdmin = jwt.sign(
 const tokenParticipante = jwt.sign(
   {
     id: 'd2ed4522-4fc4-4a88-a74c-04f86daeeb3e',
-    username: 'participante_test',
+    cedula: '00000002',
     rol: 'participante'
   },
   process.env.JWT_SECRET || 'secret',
@@ -55,7 +55,7 @@ describe('Módulo Usuarios', () => {
     const res = await request(app)
       .post('/api/post_usuario')
       .set('Authorization', `Bearer ${tokenParticipante}`)
-      .send({ nombre_usuario: 'nuevo_usuario' });
+      .send({ cedula: '12345678' });
     expect(res.status).toBe(403);
     expect(res.body).toHaveProperty('error');
   });
@@ -111,20 +111,27 @@ describe('Módulo Usuarios', () => {
   });
 
   // --- 3. FILTROS ---
-  it('GET /api/f_nombre_usuario - el administrador filtra usuarios por coincidencia de nombre', async () => {
+  it('GET /api/f_cedula - el administrador filtra usuarios por coincidencia de cédula', async () => {
     const res = await request(app)
-      .get('/api/f_nombre_usuario?nombre_usuario=admin')
+      .get('/api/f_cedula?cedula=1020')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/f_nombre_usuario - notificar error si no se envía el parámetro de búsqueda', async () => {
+  it('GET /api/f_cedula - notificar error si no se envía el parámetro de búsqueda', async () => {
     const res = await request(app)
-      .get('/api/f_nombre_usuario')
+      .get('/api/f_cedula')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
+  });
+
+  it('GET /api/usuario_por_cedula/:cedula - el administrador obtiene un usuario por cédula exacta', async () => {
+    const res = await request(app)
+      .get('/api/usuario_por_cedula/10200300')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect([200, 404]).toContain(res.status);
   });
 
   it('GET /api/f_correo - el administrador filtra usuarios por correo electrónico', async () => {
@@ -161,19 +168,18 @@ describe('Módulo Usuarios', () => {
     expect(res.body).toHaveProperty('error');
   });
 
-  it('POST /api/post_usuario - rechazar registro de usuario con nombre de usuario duplicado', async () => {
+  it('POST /api/post_usuario - rechazar registro de usuario con cédula duplicada', async () => {
     const res = await request(app)
       .post('/api/post_usuario')
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
-        nombre_usuario: 'superadmin',
-        cedula: '99999999',
+        cedula: '10200300',
         primer_nombre: 'Test',
         primer_apellido: 'Duplicado',
         sexo: 'masculino',
         nivel_instruccion: 'bachiller',
         estado: 'activo',
-        correo: 'superadmin_duplicado@test.com',
+        correo: 'cedula_duplicada@test.com',
         contrasena: 'Clave1234!',
         rol_id: '19a0c8be-eec3-42e5-a344-08a17c46df9a'
       });
