@@ -10,13 +10,17 @@ import {
   CSpinner,
 } from '@coreui/react'
 import { cilCreditCard } from '@coreui/icons'
+import { useNavigate } from 'react-router-dom'
 import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
+import { obtener_mensaje_error } from '../../utils/errores.js'
 
 const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
-
   
+  const navigate = useNavigate()
   const [cargando, set_cargando] = useState(false)
+
+
   const [form_data, set_form_data] = useState({
     cedula: '',
     contrasena: '',
@@ -43,33 +47,23 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
 
       localStorage.setItem('token', response.data.token)
       localStorage.setItem('usuario', JSON.stringify(response.data.usuario))
-
       on_notificacion({
         tipo: 'exito',
         mensaje: response.data.message || 'Inicio de sesión exitoso',
       })
+
+      navigate('/inicio', { replace: true })
+
     } catch (err) {
-      if (err.response?.data?.errors?.length > 0) {
-        const mensajes = err.response.data.errors.map((issue) => issue.message)
-        on_notificacion({
-          tipo: 'error',
-          mensaje: mensajes.length === 1 ? mensajes[0] : mensajes,
-        })
-      } else if (err.response?.data?.error) {
-        on_notificacion({
-          tipo: 'error',
-          mensaje: err.response.data.error,
-        })
-      } else {
-        on_notificacion({
-          tipo: 'error',
-          mensaje: err.response ? 'Error al iniciar sesión' : 'No se pudo conectar con el servidor',
-        })
-      }
+      on_notificacion({
+        tipo: 'error',
+        mensaje: obtener_mensaje_error(err, 'Error al iniciar sesión'),
+      })
     } finally {
       set_cargando(false)
     }
   }
+  
 
 
 
