@@ -23,11 +23,9 @@ router.get("/f_tipo_institucion", verifyToken, c_filtrar_tipo_institucion);
 
 //---------------------------------Consultas (GET)---------------------------------------
 
-// Listados administrativos
 router.get("/instituciones", verifyToken, isAdmin, c_get_instituciones);
 router.get("/instituciones_inactivas", verifyToken, isAdmin, c_get_instituciones_inactivas);
 
-// Consulta de instituciones activas y por ID (accesible para representantes institucionales y usuarios autenticados)
 router.get("/instituciones_activas", verifyToken, c_get_instituciones_activas);
 router.get("/institucion_id/:id", verifyToken, c_get_institucion_id);
 

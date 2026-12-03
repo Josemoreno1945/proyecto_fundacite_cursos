@@ -31,7 +31,6 @@ router.get("/menores_activos", verifyToken, isAdmin, c_get_menores_activos);
 router.get("/menores_inactivos", verifyToken, isAdmin, c_get_menores_inactivos);
 router.get("/menor_por_cedula/:cedula",verifyToken,isAdmin,c_get_menor_por_cedula);
 
-// Consulta de menores asignados al usuario en sesión (padre o representante institucional)
 router.get(
   "/menores_propios",
   verifyToken,
@@ -39,7 +38,6 @@ router.get(
   c_get_menores_propios
 );
 
-// Consulta administrativa por representante específico
 router.get(
   "/menores_por_representante/:representante_id",
   verifyToken,
@@ -51,7 +49,6 @@ router.get("/menor_id/:id", verifyToken, c_get_menor_id);
 
 //---------------------------------Creación (POST)---------------------------------------
 
-// Pueden registrar tanto administradores como representantes familiares o institucionales
 router.post(
   "/post_menor",
   verifyToken,

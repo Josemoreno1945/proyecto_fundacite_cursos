@@ -41,7 +41,6 @@ const Message_banner = ({ mensaje, tipo = 'error', duracion = 4000, on_cerrar })
         <span className="message_banner_texto">{mensaje}</span>
       )}
 
-      {/* Barra de progreso */}
       <span
         key={`${clave_animacion}-${tipo}`}
         className="message_banner_barra"

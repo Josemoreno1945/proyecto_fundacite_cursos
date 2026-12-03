@@ -180,7 +180,6 @@ export const post_inscripcion = async (data) => {
       throwError(errors.taller_sin_cupos);
     }
 
-    // Validar concordancia de audiencia (adultos vs niños)
     if (taller.dirigido_a === "adultos" && !data.usuario_id) {
       throwError(errors.taller_solo_adultos);
     }
@@ -188,7 +187,6 @@ export const post_inscripcion = async (data) => {
       throwError(errors.taller_solo_ninos);
     }
 
-    // Insertar inscripción
     const queryInscripcion = `
       INSERT INTO inscripciones(
           taller_id,
@@ -208,7 +206,6 @@ export const post_inscripcion = async (data) => {
     ];
     const inscripcionRes = await client.query(queryInscripcion, valuesInscripcion);
 
-    // Descontar cupo
     await client.query(
       "UPDATE talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
       [data.taller_id]

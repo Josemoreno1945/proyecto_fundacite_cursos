@@ -6,15 +6,16 @@ import {
   CCardFooter,
   CCol,
   CForm,
-  CFormInput,
-  CFormLabel,
-  CInputGroup,
   CRow,
   CSpinner,
 } from '@coreui/react'
+import { cilCreditCard } from '@coreui/icons'
+import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
 
 const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
+
+  
   const [cargando, set_cargando] = useState(false)
   const [form_data, set_form_data] = useState({
     cedula: '',
@@ -70,66 +71,75 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
     }
   }
 
+
+
+
+
+
+
+
   return (
-    <CForm className="auth_form" onSubmit={post_login} noValidate>
-      <CCardBody className="auth_form_body">
-        <h2 className="auth_form_titulo">Iniciar sesión</h2>
+    <CForm className="auth_form auth_form--login" onSubmit={post_login} noValidate>
+      <CCardBody className="auth_form_main">
+        <h2 className="auth_heading">Iniciar sesión</h2>
 
         <CRow className="g-3">
           <CCol xs={12}>
-            <CFormLabel className="auth_form_label" htmlFor="login_cedula">
-              Cédula
-            </CFormLabel>
-            <CInputGroup>
-              <CFormInput
-                id="login_cedula"
-                name="cedula"
-                className="auth_form_input"
-                type="text"
-                placeholder="Ej: V-12345678"
-                autoComplete="off"
-                value={form_data.cedula}
-                onChange={handle_input_change}
-              />
-            </CInputGroup>
+            <Auth_field
+              id="login_cedula"
+              name="cedula"
+              label="Cédula"
+              type="text"
+              placeholder="Ej: V-12345678"
+              value={form_data.cedula}
+              on_change={handle_input_change}
+              icono={cilCreditCard}
+            />
           </CCol>
 
           <CCol xs={12}>
-            <CFormLabel className="auth_form_label" htmlFor="login_contrasena">
-              Contraseña
-            </CFormLabel>
-            <CInputGroup>
-              <CFormInput
-                id="login_contrasena"
-                name="contrasena"
-                className="auth_form_input"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="current-password"
-                value={form_data.contrasena}
-                onChange={handle_input_change}
-              />
-            </CInputGroup>
+            <Auth_field
+              id="login_contrasena"
+              name="contrasena"
+              label="Contraseña"
+              type="password"
+              placeholder="••••••••"
+              auto_complete="current-password"
+              value={form_data.contrasena}
+              on_change={handle_input_change}
+              permitir_ver_clave
+            />
+            <div className="auth_form_recuperar_wrap">
+              <CButton
+                type="button"
+                color="link"
+                className="auth_form_enlace auth_form_enlace--secundario"
+              >
+                ¿Olvidaste tu contraseña?
+              </CButton>
+            </div>
+          </CCol>
+
+          <CCol xs={12}>
+            <CButton
+              type="submit"
+              className="auth_form_btn auth_form_btn--primario"
+              disabled={cargando}
+            >
+              {cargando ? (
+                <>
+                  <CSpinner size="sm" className="me-2" />
+                  Cargando...
+                </>
+              ) : (
+                'Entrar'
+              )}
+            </CButton>
           </CCol>
         </CRow>
       </CCardBody>
 
       <CCardFooter className="auth_form_footer border-0 bg-transparent">
-        <CButton
-          type="submit"
-          className="auth_form_btn auth_form_btn--primario"
-          disabled={cargando}
-        >
-          {cargando ? (
-            <>
-              <CSpinner size="sm" className="me-2" />
-              Cargando...
-            </>
-          ) : (
-            'Entrar'
-          )}
-        </CButton>
-
         <p className="auth_form_pie">
           ¿No tienes cuenta?{' '}
           <CButton

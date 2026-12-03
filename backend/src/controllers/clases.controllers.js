@@ -252,13 +252,11 @@ export const c_put_clases = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    // Solo se puede editar si la clase está en estado 'pendiente'
     if (clase_actual.estado !== "pendiente") {
       throwError(errors.clase_no_editable);
     }
 
     //--------------------------------------------------------------
-    // Inmutabilidad: no se permite cambiar el taller_id
     if (parseC.data.taller_id && parseC.data.taller_id !== clase_actual.taller_id) {
       throwError(errors.clase_taller_inmutable);
     }

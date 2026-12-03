@@ -150,7 +150,6 @@ export const c_editar_taller = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    // Solo se puede editar si el taller está en 'borrador' o 'inactivo'
     if (!["borrador", "inactivo"].includes(taller_actual.estado)) {
       throwError(errors.taller_no_editable);
     }

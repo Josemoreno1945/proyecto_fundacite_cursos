@@ -285,9 +285,6 @@ CREATE TABLE "clases" (
 
 -- ------------------------------------------------------------
 --  FACILITADORES POR CLASE
---  Tabla separada para soportar 1 o más facilitadores por clase
---  sin romper la normalización. Si en el futuro son más de 2,
---  no hay que cambiar nada en la estructura.
 -- ------------------------------------------------------------
 CREATE TABLE "clase_facilitadores" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -314,9 +311,6 @@ CREATE TABLE "inscripciones" (
 
 -- ------------------------------------------------------------
 --  ASISTENCIAS
---  Se registra por clase. El facilitador o administrador
---  marca si cada inscripto asistió o no.
---  El participante puede consultar su historial desde su perfil.
 -- ------------------------------------------------------------
 CREATE TABLE "asistencias" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),

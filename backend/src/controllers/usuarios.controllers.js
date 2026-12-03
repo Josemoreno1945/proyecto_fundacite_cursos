@@ -188,7 +188,6 @@ export const c_post_usuario = async (req, res, next) => {
     }
     //--------------------------------------------------------------
 
-    // Hashear contraseña
     const salt = await bcrypt.genSalt(10);
     const contrasena_hasheada = await bcrypt.hash(parseU.data.contrasena, salt);
     const datos_para_guardar = {
@@ -316,7 +315,6 @@ export const login = async (req, res, next) => {
   try {
     const data = req.body;
 
-    //VERIFICAR SI EL USUARIO ESTA ACTIVO O NO
     
     // 1. Validar con Zod
     const parseL = login_schemas.safeParse(data);
@@ -333,7 +331,7 @@ export const login = async (req, res, next) => {
       throwError(errors.usuario_no_encontrado);
     }
 
-    // 3. Verificar estado ANTES de comparar contraseña (evita timing attack + mejor UX)
+    // 3. Verificar estado ANTES de comparar contraseña
     if (usuario.estado !== 'activo') {
       throwError(errors.cuenta_inactiva);
     }
@@ -476,7 +474,6 @@ export const olvido_contrasena = async (req, res, next) => {
     const baseUrl = frontendUrl.endsWith('/') ? frontendUrl : `${frontendUrl}/`;
     const resetUrl = `${baseUrl}#/reset-password?token=${token}`;
 
-    // Configuración de Nodemailer
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT) || 587,
@@ -487,7 +484,6 @@ export const olvido_contrasena = async (req, res, next) => {
       },
     });
 
-    // Estructura del correo
     const mailOptions = {
       from: process.env.FROM_EMAIL,
       to: correo,
@@ -500,7 +496,6 @@ export const olvido_contrasena = async (req, res, next) => {
       `,
     };
 
-    // Envío del correo
     await transporter.sendMail(mailOptions);
     return send_success(res, success_messages.correo_recuperacion_enviado);
   } catch (error) {

@@ -142,7 +142,6 @@ export const c_post_inscripcion = async (req, res, next) => {
       req.usuarios?.rol === "administrador";
 
     //-------------------------------------------------------------
-    // 1. Validar participante y evitar duplicados
     if (parseI.data.usuario_id) {
       const usuario = await get_usuario_id(parseI.data.usuario_id);
       if (!usuario) {
@@ -180,7 +179,6 @@ export const c_post_inscripcion = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    // 2. Registrar inscripción y descontar cupo de forma transaccional (ACID)
     const datos_para_guardar = {
       ...parseI.data,
       inscrito_por: req.usuarios.id,
