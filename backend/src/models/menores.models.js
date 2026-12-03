@@ -5,7 +5,7 @@ export const get_menores = async () => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -27,7 +27,7 @@ export const get_menores_activos = async () => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -50,7 +50,7 @@ export const get_menores_inactivos = async () => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -74,7 +74,7 @@ export const get_menores_por_representante = async (representante_id) => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -99,7 +99,7 @@ export const get_menor_id = async (id) => {
     SELECT
         m.id,
         m.representante_id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -122,7 +122,7 @@ export const get_menor_por_cedula = async (cedula, id = null) => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
@@ -229,7 +229,7 @@ export const filtro_nombre_menor = async (nombre) => {
   const query = `
     SELECT
         m.id,
-        u.nombre_usuario AS representante,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,

@@ -5,7 +5,7 @@ export const get_notificaciones = async () => {
   const query = `
     SELECT
         n.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         t.nombre AS taller,
         n.tipo,
         n.mensaje,
@@ -48,7 +48,7 @@ export const get_notificaciones_pendientes = async () => {
   const query = `
     SELECT
         n.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         t.nombre AS taller,
         n.tipo,
         n.mensaje,
@@ -70,7 +70,7 @@ export const get_notificacion_id = async (id) => {
   const query = `
     SELECT
         n.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         t.nombre AS taller,
         n.tipo,
         n.mensaje,
@@ -142,7 +142,7 @@ export const filtro_notificaciones_por_canal = async (canal) => {
   const query = `
     SELECT
         n.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         t.nombre AS taller,
         n.tipo,
         n.mensaje,

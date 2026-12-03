@@ -16,20 +16,214 @@ import {
   cilCheck,
   cilCreditCard,
   cilEnvelopeClosed,
-  cilPeople,
   cilPhone,
-  cilSchool,
   cilUser,
 } from '@coreui/icons'
 import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
 import { obtener_mensaje_error } from '../../utils/errores.js'
 
+const PASOS_WIZARD = [
+  { numero: 1, etiqueta: 'Datos' },
+  { numero: 2, etiqueta: 'Contacto' },
+  { numero: 3, etiqueta: 'Rol' },
+  { numero: 4, etiqueta: 'Clave' },
+]
 
+const formatear_etiqueta = (valor) => {
+  if (valor === 'tsu') return 'TSU'
+  return valor.charAt(0).toUpperCase() + valor.slice(1)
+}
+
+const ESTADO_INICIAL = {
+  primer_nombre: '',
+  primer_apellido: '',
+  cedula: '',
+  sexo: '',
+  nivel_instruccion: '',
+  correo: '',
+  telefono: '',
+  rol_id: '',
+  contrasena: '',
+  confirmar_contrasena: '',
+}
 
 const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
-  
-    
+  const [paso_actual, set_paso_actual] = useState(1)
+  const [cargando, set_cargando] = useState(false)
+  const [catalogos, set_catalogos] = useState({
+    sexo: [],
+    nivel_instruccion: [],
+    roles: [],
+  })
+  const [cargando_catalogos, set_cargando_catalogos] = useState(true)
+  const [error_catalogos, set_error_catalogos] = useState('')
+  const [form_data, set_form_data] = useState(ESTADO_INICIAL)
+
+  const cargar_catalogos = async () => {
+    set_cargando_catalogos(true)
+    set_error_catalogos('')
+    try {
+      const response = await api.get('/catalogos_registro')
+      set_catalogos({
+        sexo: Array.isArray(response.data?.sexo) ? response.data.sexo : [],
+        nivel_instruccion: Array.isArray(response.data?.nivel_instruccion)
+          ? response.data.nivel_instruccion
+          : [],
+        roles: Array.isArray(response.data?.roles) ? response.data.roles : [],
+      })
+    } catch (err) {
+      const msg = obtener_mensaje_error(err, 'No se pudieron cargar los datos del registro')
+      set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
+    } finally {
+      set_cargando_catalogos(false)
+    }
+  }
+
+  useEffect(() => {
+    let activo = true
+
+    api
+      .get('/catalogos_registro')
+      .then((response) => {
+        if (!activo) return
+        set_catalogos({
+          sexo: Array.isArray(response.data?.sexo) ? response.data.sexo : [],
+          nivel_instruccion: Array.isArray(response.data?.nivel_instruccion)
+            ? response.data.nivel_instruccion
+            : [],
+          roles: Array.isArray(response.data?.roles) ? response.data.roles : [],
+        })
+      })
+      .catch((err) => {
+        if (!activo) return
+        const msg = obtener_mensaje_error(err, 'No se pudieron cargar los datos del registro')
+        set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
+      })
+      .finally(() => {
+        if (!activo) return
+        set_cargando_catalogos(false)
+      })
+
+    return () => {
+      activo = false
+    }
+  }, [])
+
+  useEffect(() => {
+    on_cambio_paso?.(paso_actual)
+  }, [paso_actual, on_cambio_paso])
+
+  const handle_input_change = (e) => {
+    const { name, value } = e.target
+    set_form_data((prev_state) => ({
+      ...prev_state,
+      [name]: value,
+    }))
+  }
+
+  const seleccionar_rol = (rol_id) => {
+    on_notificacion(null)
+    set_form_data((prev_state) => ({
+      ...prev_state,
+      rol_id,
+    }))
+  }
+
+  const ir_paso_anterior = () => {
+    on_notificacion(null)
+    set_paso_actual((prev) => Math.max(1, prev - 1))
+  }
+
+  const ir_siguiente_paso = async () => {
+    on_notificacion(null)
+    set_cargando(true)
+
+    try {
+      await api.post('/validar_registro', {
+        paso: paso_actual,
+        primer_nombre: form_data.primer_nombre.trim(),
+        primer_apellido: form_data.primer_apellido.trim(),
+        cedula: form_data.cedula.trim(),
+        sexo: form_data.sexo,
+        nivel_instruccion: form_data.nivel_instruccion,
+        correo: form_data.correo.trim(),
+        telefono: form_data.telefono.trim(),
+        rol_id: form_data.rol_id,
+      })
+
+      set_paso_actual((prev) => Math.min(4, prev + 1))
+    } catch (err) {
+      on_notificacion({
+        tipo: 'error',
+        mensaje: obtener_mensaje_error(err, 'Completa los campos requeridos para continuar'),
+      })
+    } finally {
+      set_cargando(false)
+    }
+  }
+
+  const opciones_sexo = [
+    { value: '', label: '— Seleccionar —' },
+    ...catalogos.sexo.map((valor) => ({
+      value: valor,
+      label: formatear_etiqueta(valor),
+    })),
+  ]
+
+  const opciones_nivel = [
+    { value: '', label: '— Seleccionar —' },
+    ...catalogos.nivel_instruccion.map((valor) => ({
+      value: valor,
+      label: formatear_etiqueta(valor),
+    })),
+  ]
+
+  const post_registro = async (e) => {
+    e.preventDefault()
+    on_notificacion(null)
+
+    if (form_data.contrasena !== form_data.confirmar_contrasena) {
+      on_notificacion({
+        tipo: 'error',
+        mensaje: 'Las contraseñas no coinciden',
+      })
+      return
+    }
+
+    set_cargando(true)
+
+    try {
+      const response = await api.post('/registro', {
+        primer_nombre: form_data.primer_nombre.trim(),
+        primer_apellido: form_data.primer_apellido.trim(),
+        cedula: form_data.cedula.trim(),
+        sexo: form_data.sexo,
+        nivel_instruccion: form_data.nivel_instruccion,
+        correo: form_data.correo.trim(),
+        telefono: form_data.telefono.trim(),
+        rol_id: form_data.rol_id,
+        contrasena: form_data.contrasena,
+      })
+
+      set_form_data(ESTADO_INICIAL)
+      set_paso_actual(1)
+
+      on_notificacion({
+        tipo: 'exito',
+        mensaje: response.data.message || 'Usuario registrado con éxito',
+      })
+      on_ir_a_login(false)
+    } catch (err) {
+      on_notificacion({
+        tipo: 'error',
+        mensaje: obtener_mensaje_error(err, 'Error al registrar usuario'),
+      })
+    } finally {
+      set_cargando(false)
+    }
+  }
+
   return (
     <CForm className="auth_form auth_form--register" onSubmit={post_registro} noValidate>
       <CCardBody className="auth_form_main">
@@ -117,7 +311,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                   value={form_data.sexo}
                   on_change={handle_input_change}
                   es_select
-                  opciones={OPCIONES_SEXO}
+                  opciones={opciones_sexo}
                 />
               </CCol>
 
@@ -129,7 +323,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                   value={form_data.nivel_instruccion}
                   on_change={handle_input_change}
                   es_select
-                  opciones={OPCIONES_NIVEL}
+                  opciones={opciones_nivel}
                 />
               </CCol>
             </CRow>
@@ -176,31 +370,26 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
 
           {paso_actual === 3 && (
             <CRow className="g-2">
-              {cargando_roles ? (
+              {cargando_catalogos ? (
                 <CCol xs={12} className="auth_roles_estado">
                   <CSpinner size="sm" color="primary" className="me-2" />
                   <span>Cargando tipos de usuario...</span>
                 </CCol>
-              ) : error_roles ? (
+              ) : error_catalogos ? (
                 <CCol xs={12} className="auth_roles_error">
-                  <p>{error_roles}</p>
+                  <p>{error_catalogos}</p>
                   <CButton
                     type="button"
                     size="sm"
                     color="primary"
                     variant="outline"
-                    onClick={reintentar_cargar_roles}
+                    onClick={cargar_catalogos}
                   >
                     Reintentar
                   </CButton>
                 </CCol>
               ) : (
-                roles_disponibles.map((rol) => {
-                  const meta = INFO_ROLES[rol.nombre] || {
-                    titulo: rol.nombre,
-                    descripcion: 'Rol disponible para registro público.',
-                    icono: cilUser,
-                  }
+                catalogos.roles.map((rol) => {
                   const seleccionado = form_data.rol_id === rol.id
 
                   return (
@@ -211,11 +400,15 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                         onClick={() => seleccionar_rol(rol.id)}
                       >
                         <span className="auth_rol_icon">
-                          <CIcon icon={meta.icono} />
+                          <CIcon icon={cilUser} />
                         </span>
                         <span className="auth_rol_info">
-                          <span className="auth_rol_titulo">{meta.titulo}</span>
-                          <span className="auth_rol_desc">{meta.descripcion}</span>
+                          <span className="auth_rol_titulo">
+                            {formatear_etiqueta(rol.nombre)}
+                          </span>
+                          {rol.descripcion && (
+                            <span className="auth_rol_desc">{rol.descripcion}</span>
+                          )}
                         </span>
                         <span className="auth_rol_radio" aria-hidden="true" />
                       </button>
@@ -255,20 +448,6 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                   permitir_ver_clave
                 />
               </CCol>
-
-              <CCol xs={12}>
-                <ul className="auth_clave_reglas">
-                  {reglas_clave.map((regla) => (
-                    <li
-                      key={regla.texto}
-                      className={`auth_clave_regla ${regla.cumple ? 'auth_clave_regla--ok' : ''}`}
-                    >
-                      <CIcon icon={cilCheck} size="sm" />
-                      <span>{regla.texto}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CCol>
             </CRow>
           )}
         </div>
@@ -295,9 +474,19 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                 type="button"
                 className="auth_form_btn auth_form_btn--primario"
                 onClick={ir_siguiente_paso}
+                disabled={cargando}
               >
-                Siguiente
-                <CIcon icon={cilArrowRight} size="sm" className="ms-1" />
+                {cargando ? (
+                  <>
+                    <CSpinner size="sm" className="me-2" />
+                    Validando...
+                  </>
+                ) : (
+                  <>
+                    Siguiente
+                    <CIcon icon={cilArrowRight} size="sm" className="ms-1" />
+                  </>
+                )}
               </CButton>
             ) : (
               <CButton

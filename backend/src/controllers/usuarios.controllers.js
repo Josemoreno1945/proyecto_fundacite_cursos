@@ -7,6 +7,7 @@ import {
   get_usuario_por_cedula,
   get_usuario_por_telefono,
   get_roles_disponibles,
+  get_catalogos_registro,
   post_usuario,
   put_usuario,
   put_contrasena,
@@ -18,7 +19,7 @@ import {
 
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import usuario_schemas, { usuario_put_schemas } from "../schemas/usuarios.schemas.js";
+import usuario_schemas, { base_usuario_schemas, usuario_put_schemas } from "../schemas/usuarios.schemas.js";
 import contrasena_schemas from "../schemas/contrasena.schemas.js";
 import login_schemas from "../schemas/login.schemas.js";
 import registro_schemas from "../schemas/registro.schemas.js";
@@ -444,6 +445,82 @@ export const c_get_roles_disponibles = async (req, res, next) => {
   try {
     const roles = await get_roles_disponibles();
     return res.json(roles);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const c_get_catalogos_registro = async (req, res, next) => {
+  try {
+    const catalogos = await get_catalogos_registro();
+    return res.json(catalogos);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const c_validar_paso_registro = async (req, res, next) => {
+  try {
+    const { paso, ...data } = req.body;
+
+    const esquemas_por_paso = {
+      1: base_usuario_schemas.pick({
+        primer_nombre: true,
+        primer_apellido: true,
+        cedula: true,
+        sexo: true,
+        nivel_instruccion: true,
+      }),
+      2: base_usuario_schemas
+        .pick({
+          correo: true,
+          telefono: true,
+        })
+        .refine((d) => d.correo || d.telefono, {
+          message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
+          path: ["correo"],
+        }),
+      3: base_usuario_schemas.pick({
+        rol_id: true,
+      }),
+    };
+
+    const esquema = esquemas_por_paso[paso];
+    if (!esquema) {
+      throwError(errors.datos_invalidos);
+    }
+
+    const parse_paso = esquema.safeParse(data);
+    if (!parse_paso.success) {
+      return res.status(400).json({
+        error: parse_paso.error.issues[0]?.message || "Datos inválidos",
+        errors: parse_paso.error.issues,
+      });
+    }
+
+    if (paso === 1) {
+      const cedula_existe = await get_usuario_por_cedula(data.cedula);
+      if (cedula_existe) {
+        throwError(errors.usuario_cedula_duplicada);
+      }
+    }
+
+    if (paso === 2) {
+      if (data.correo) {
+        const correo_existe = await get_usuario_por_correo(data.correo);
+        if (correo_existe) {
+          throwError(errors.usuario_correo_duplicado);
+        }
+      }
+      if (data.telefono) {
+        const telefono_existe = await get_usuario_por_telefono(data.telefono);
+        if (telefono_existe) {
+          throwError(errors.usuario_telefono_duplicado);
+        }
+      }
+    }
+
+    return res.json({ valido: true });
   } catch (error) {
     next(error);
   }

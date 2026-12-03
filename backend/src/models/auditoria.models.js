@@ -5,7 +5,7 @@ export const get_auditoria = async () => {
   const query = `
     SELECT
         a.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         a.accion,
         a.modulo,
         a.tabla_afectada,
@@ -28,7 +28,7 @@ export const get_auditoria_id = async (id) => {
   const query = `
     SELECT
         a.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         a.accion,
         a.modulo,
         a.tabla_afectada,
@@ -51,7 +51,7 @@ export const get_auditoria_por_usuario = async (usuario_id) => {
   const query = `
     SELECT
         a.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         a.accion,
         a.modulo,
         a.tabla_afectada,
@@ -106,7 +106,7 @@ export const filtro_auditoria_por_modulo = async (modulo) => {
   const query = `
     SELECT
         a.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         a.accion,
         a.modulo,
         a.tabla_afectada,
@@ -128,7 +128,7 @@ export const filtro_auditoria_por_tabla = async (tabla_afectada) => {
   const query = `
     SELECT
         a.id,
-        u.nombre_usuario AS usuario,
+        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         a.accion,
         a.modulo,
         a.tabla_afectada,

@@ -16,11 +16,8 @@ import api from '../../services/api.js'
 import { obtener_mensaje_error } from '../../utils/errores.js'
 
 const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
-  
   const navigate = useNavigate()
   const [cargando, set_cargando] = useState(false)
-
-
   const [form_data, set_form_data] = useState({
     cedula: '',
     contrasena: '',
@@ -47,13 +44,13 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
 
       localStorage.setItem('token', response.data.token)
       localStorage.setItem('usuario', JSON.stringify(response.data.usuario))
+
       on_notificacion({
         tipo: 'exito',
         mensaje: response.data.message || 'Inicio de sesión exitoso',
       })
 
       navigate('/inicio', { replace: true })
-
     } catch (err) {
       on_notificacion({
         tipo: 'error',
@@ -63,14 +60,6 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
       set_cargando(false)
     }
   }
-  
-
-
-
-
-
-
-
 
   return (
     <CForm className="auth_form auth_form--login" onSubmit={post_login} noValidate>

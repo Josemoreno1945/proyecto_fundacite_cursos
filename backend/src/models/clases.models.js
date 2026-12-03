@@ -239,7 +239,7 @@ export const get_facilitadores_de_clase = async (clase_id) => {
   const query = `
     SELECT
         u.id AS facilitador_id,
-        u.nombre_usuario,
+        u.cedula,
         u.primer_nombre,
         u.primer_apellido,
         u.correo,

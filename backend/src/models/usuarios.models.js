@@ -338,11 +338,29 @@ export const get_roles_disponibles = async () => {
   const query = `
     SELECT 
       id, 
-      nombre
+      nombre,
+      descripcion
     FROM roles 
     WHERE nombre::text IN ('participante', 'facilitador', 'representante')
     ORDER BY nombre ASC;
   `;
   const result = await pool.query(query);
   return result.rows;
+};
+
+export const get_catalogos_registro = async () => {
+  const [enums_result, roles] = await Promise.all([
+    pool.query(`
+      SELECT
+        enum_range(NULL::genero)::text[] AS sexo,
+        enum_range(NULL::nivel_instruccion)::text[] AS nivel_instruccion;
+    `),
+    get_roles_disponibles(),
+  ]);
+
+  return {
+    sexo: enums_result.rows[0]?.sexo || [],
+    nivel_instruccion: enums_result.rows[0]?.nivel_instruccion || [],
+    roles,
+  };
 };

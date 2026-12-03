@@ -2,7 +2,10 @@ import { z } from "zod";
 import { contrasena_schemas } from "../schemas/contrasena.schemas.js";
 
 export const base_usuario_schemas = z.object({
-  rol_id: z.string().uuid("El ID del rol debe ser un UUID válido"),
+  rol_id: z
+    .string()
+    .min(1, "Debes seleccionar un tipo de usuario")
+    .uuid("El ID del rol debe ser un UUID válido"),
 
   profesion_id: z.string().uuid("El ID de la profesión debe ser un UUID válido").optional().nullable(),
 
@@ -24,9 +27,13 @@ export const base_usuario_schemas = z.object({
     .max(15, "La cédula no debe exceder los 15 caracteres")
     .regex(/^[0-9]+$/, "La cédula debe contener solo números"),
 
-  sexo: z.enum(["femenino", "masculino", "otro"]),
+  sexo: z.enum(["femenino", "masculino", "otro"], {
+    message: "Debes seleccionar el sexo",
+  }),
 
-  nivel_instruccion: z.enum(["primaria", "bachiller", "tsu", "universitario", "postgrado", "otro"]),
+  nivel_instruccion: z.enum(["primaria", "bachiller", "tsu", "universitario", "postgrado", "otro"], {
+    message: "Debes seleccionar el nivel de instrucción",
+  }),
 
   estado: z.enum(["activo", "inactivo"]).default("activo"),
 
