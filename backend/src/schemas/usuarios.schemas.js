@@ -61,7 +61,7 @@ const usuario_schemas = base_usuario_schemas.refine((data) => data.correo || dat
 });
 
 export const usuario_put_schemas = base_usuario_schemas
-  .omit({ contrasena: true, estado: true })
+  .pick({ correo: true, telefono: true, institucion_id: true })
   .partial();
 
 export default usuario_schemas;

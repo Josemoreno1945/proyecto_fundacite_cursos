@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+const es_fecha_calendario_valida = (val) => {
+  const [anio, mes, dia] = val.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    fecha.getUTCFullYear() === anio &&
+    fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia
+  );
+};
+
+const hoy_local_iso = () => {
+  const ahora = new Date();
+  const anio = ahora.getFullYear();
+  const mes = String(ahora.getMonth() + 1).padStart(2, "0");
+  const dia = String(ahora.getDate()).padStart(2, "0");
+  return `${anio}-${mes}-${dia}`;
+};
+
 const menor_schemas = z.object({
   representante_id: z
     .string()
@@ -32,7 +50,8 @@ const menor_schemas = z.object({
   fecha_nacimiento: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato YYYY-MM-DD")
-    .refine((val) => !Number.isNaN(Date.parse(val)), "La fecha no es válida"),
+    .refine(es_fecha_calendario_valida, "La fecha no es válida")
+    .refine((val) => val <= hoy_local_iso(), "La fecha de nacimiento no puede ser futura"),
 
   sexo: z
     .enum(["femenino", "masculino", "otro"]),

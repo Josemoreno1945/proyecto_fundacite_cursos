@@ -4,12 +4,14 @@ import {
   get_certificado_id,
   get_certificado_por_codigo,
   get_certificado_por_inscripcion,
+  calcular_porcentaje_asistencia,
   post_certificado,
   cambiar_estado_certificado,
   filtro_codigo_certificado,
 } from "../models/certificados.models.js";
 
 import { get_inscripcion_id } from "../models/inscripciones.models.js";
+import { get_taller_id } from "../models/talleres.models.js";
 
 import certificado_schemas from "../schemas/certificados.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
@@ -145,23 +147,49 @@ export const c_post_certificado = async (req, res, next) => {
       throwError(errors.inscripcion_no_confirmada);
     }
 
+    const taller = await get_taller_id(inscripcion.taller_id);
+    if (!taller) {
+      throwError(errors.taller_no_encontrado);
+    }
+
+    if (!["en_curso", "culminado"].includes(taller.estado)) {
+      throwError(errors.taller_no_certificable);
+    }
+
     const certificado_existe = await get_certificado_por_inscripcion(parseC.data.inscripcion_id);
     if (certificado_existe) {
       throwError(errors.certificado_duplicado);
     }
 
-    const codigo_final =
-      parseC.data.codigo_verificacion ||
-      `CERT-${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
-
-    const codigo_existe = await get_certificado_por_codigo(codigo_final);
-    if (codigo_existe) {
-      throwError(errors.certificado_duplicado);
+    let codigo_final = parseC.data.codigo_verificacion;
+    if (codigo_final) {
+      const codigo_existe = await get_certificado_por_codigo(codigo_final);
+      if (codigo_existe) {
+        throwError(errors.certificado_codigo_duplicado);
+      }
+    } else {
+      for (let intento = 0; intento < 5; intento++) {
+        const candidato = `CERT-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+        const codigo_existe = await get_certificado_por_codigo(candidato);
+        if (!codigo_existe) {
+          codigo_final = candidato;
+          break;
+        }
+      }
+      if (!codigo_final) {
+        throwError(errors.certificado_codigo_duplicado);
+      }
     }
+
+    const porcentaje_asistencia = await calcular_porcentaje_asistencia(
+      inscripcion.id,
+      inscripcion.taller_id
+    );
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
       ...parseC.data,
+      porcentaje_asistencia,
       codigo_verificacion: codigo_final,
       emitido_por: req.usuarios.id,
     };
@@ -177,7 +205,7 @@ export const c_post_certificado = async (req, res, next) => {
 export const c_cambiar_estado_certificado = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);

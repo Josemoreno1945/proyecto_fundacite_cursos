@@ -142,6 +142,10 @@ export const c_marcar_notificacion_enviada = async (req, res, next) => {
       throwError(errors.notificacion_no_encontrada);
     }
 
+    if (notificacion.estado === "enviado") {
+      throwError(errors.notificacion_ya_enviada);
+    }
+
     const row = await marcar_notificacion_enviada(id);
     return send_success(res, success_messages.notificacion_enviada, row);
   } catch (error) {
@@ -155,6 +159,10 @@ export const c_marcar_notificacion_fallida = async (req, res, next) => {
     const notificacion = await get_notificacion_id(id);
     if (!notificacion) {
       throwError(errors.notificacion_no_encontrada);
+    }
+
+    if (notificacion.estado === "enviado") {
+      throwError(errors.notificacion_ya_enviada);
     }
 
     const row = await marcar_notificacion_fallida(id);

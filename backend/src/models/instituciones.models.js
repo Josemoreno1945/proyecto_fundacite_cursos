@@ -156,7 +156,7 @@ export const cambiar_estado_institucion = async (id, estado) => {
 };
 
 //-------------------------------Filtros-----------------------------------------
-export const filtro_nombre_institucion = async (nombre) => {
+export const filtro_nombre_institucion = async (nombre, solo_activas = false) => {
   const query = `
     SELECT
         i.id,
@@ -168,13 +168,14 @@ export const filtro_nombre_institucion = async (nombre) => {
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
     WHERE unaccent(LOWER(i.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::boolean IS FALSE OR i.estado = 'activo')
     ORDER BY i.nombre ASC
   `;
-  const result = await pool.query(query, [nombre]);
+  const result = await pool.query(query, [nombre, solo_activas]);
   return result.rows;
 };
 
-export const filtro_tipo_institucion = async (tipo) => {
+export const filtro_tipo_institucion = async (tipo, solo_activas = false) => {
   const query = `
     SELECT
         i.id,
@@ -186,8 +187,9 @@ export const filtro_tipo_institucion = async (tipo) => {
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
     WHERE i.tipo::text = $1
+      AND ($2::boolean IS FALSE OR i.estado = 'activo')
     ORDER BY i.nombre ASC
   `;
-  const result = await pool.query(query, [tipo]);
+  const result = await pool.query(query, [tipo, solo_activas]);
   return result.rows;
 };

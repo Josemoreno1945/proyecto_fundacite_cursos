@@ -90,6 +90,7 @@ export const get_notificacion_id = async (id) => {
 
 //-------------------------------Post-----------------------------------------
 export const post_notificacion = async (data) => {
+  const estado_inicial = data.estado ?? "pendiente";
   const query = `
     INSERT INTO notificaciones(
         usuario_id,
@@ -98,8 +99,9 @@ export const post_notificacion = async (data) => {
         mensaje,
         canal,
         destino,
-        estado)
-    VALUES ($1, $2, $3, $4, $5, $6, $7)
+        estado,
+        enviado_en)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $7::estado_notificacion = 'enviado' THEN NOW() ELSE NULL END)
     RETURNING *
   `;
   const values = [
@@ -109,7 +111,7 @@ export const post_notificacion = async (data) => {
     data.mensaje,
     data.canal,
     data.destino,
-    data.estado ?? "pendiente",
+    estado_inicial,
   ];
   const result = await pool.query(query, values);
   return result.rows[0];

@@ -76,6 +76,27 @@ export const get_inscripciones_por_usuario = async (usuario_id) => {
   return result.rows;
 };
 
+export const get_inscripciones_por_usuario_y_facilitador = async (usuario_id, facilitador_id) => {
+  const query = `
+    SELECT DISTINCT
+        i.id,
+        t.nombre AS taller,
+        t.area,
+        t.dirigido_a,
+        t.estado AS estado_taller,
+        i.estado,
+        i.inscrito_en
+    FROM inscripciones i
+    JOIN talleres t ON t.id = i.taller_id
+    JOIN clases c ON c.taller_id = i.taller_id
+    JOIN clase_facilitadores cf ON cf.clase_id = c.id
+    WHERE i.usuario_id = $1 AND cf.facilitador_id = $2
+    ORDER BY i.inscrito_en DESC
+  `;
+  const result = await pool.query(query, [usuario_id, facilitador_id]);
+  return result.rows;
+};
+
 //---------------------------------Get por menor---------------------------------------
 export const get_inscripciones_por_menor = async (menor_id) => {
   const query = `
@@ -96,6 +117,30 @@ export const get_inscripciones_por_menor = async (menor_id) => {
     ORDER BY i.inscrito_en DESC
   `;
   const result = await pool.query(query, [menor_id]);
+  return result.rows;
+};
+
+export const get_inscripciones_por_menor_y_facilitador = async (menor_id, facilitador_id) => {
+  const query = `
+    SELECT DISTINCT
+        i.id,
+        t.nombre AS taller,
+        t.area,
+        t.dirigido_a,
+        t.estado AS estado_taller,
+        m.primer_nombre AS menor_nombre,
+        m.primer_apellido AS menor_apellido,
+        i.estado,
+        i.inscrito_en
+    FROM inscripciones i
+    JOIN talleres t ON t.id = i.taller_id
+    JOIN menores m ON m.id = i.menor_id
+    JOIN clases c ON c.taller_id = i.taller_id
+    JOIN clase_facilitadores cf ON cf.clase_id = c.id
+    WHERE i.menor_id = $1 AND cf.facilitador_id = $2
+    ORDER BY i.inscrito_en DESC
+  `;
+  const result = await pool.query(query, [menor_id, facilitador_id]);
   return result.rows;
 };
 
@@ -235,7 +280,7 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
     await client.query("BEGIN");
 
     const inscripcionRes = await client.query(
-      "SELECT id, taller_id, estado FROM inscripciones WHERE id = $1 FOR UPDATE",
+      "SELECT id, taller_id, usuario_id, menor_id, estado FROM inscripciones WHERE id = $1 FOR UPDATE",
       [id]
     );
     const inscripcion = inscripcionRes.rows[0];
@@ -244,28 +289,69 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
     }
 
     const estado_anterior = inscripcion.estado;
+    if (estado_anterior === nuevo_estado) {
+      await client.query("COMMIT");
+      return inscripcion;
+    }
+
+    const tallerRes = await client.query(
+      "SELECT id, cupos_disponibles, cupos_totales, estado FROM talleres WHERE id = $1 FOR UPDATE",
+      [inscripcion.taller_id]
+    );
+    const taller = tallerRes.rows[0];
+    if (!taller) {
+      throwError(errors.taller_no_encontrado);
+    }
+
+    if (nuevo_estado !== "cancelado" && taller.estado !== "activo") {
+      throwError(errors.taller_inactivo);
+    }
+
+    if (estado_anterior === "cancelado" && nuevo_estado !== "cancelado") {
+      const dupQuery = inscripcion.usuario_id
+        ? `SELECT id FROM inscripciones
+           WHERE taller_id = $1 AND usuario_id = $2 AND menor_id IS NULL
+             AND estado != 'cancelado' AND id != $3`
+        : `SELECT id FROM inscripciones
+           WHERE taller_id = $1 AND menor_id = $2
+             AND estado != 'cancelado' AND id != $3`;
+      const dupParam = inscripcion.usuario_id || inscripcion.menor_id;
+      const dupRes = await client.query(dupQuery, [inscripcion.taller_id, dupParam, id]);
+      if (dupRes.rows[0]) {
+        throwError(errors.inscripcion_duplicada);
+      }
+    }
+
+    const requiere_participante_activo =
+      nuevo_estado === "confirmado" ||
+      (estado_anterior === "cancelado" && nuevo_estado === "lista_espera");
+
+    if (requiere_participante_activo) {
+      if (inscripcion.usuario_id) {
+        const uRes = await client.query(
+          "SELECT estado FROM usuarios WHERE id = $1",
+          [inscripcion.usuario_id]
+        );
+        if (!uRes.rows[0] || uRes.rows[0].estado !== "activo") {
+          throwError(errors.cuenta_inactiva);
+        }
+      } else if (inscripcion.menor_id) {
+        const mRes = await client.query(
+          "SELECT estado FROM menores WHERE id = $1",
+          [inscripcion.menor_id]
+        );
+        if (!mRes.rows[0] || mRes.rows[0].estado !== "activo") {
+          throwError(errors.menor_inactivo);
+        }
+      }
+    }
 
     if (estado_anterior === "confirmado" && nuevo_estado !== "confirmado") {
-      await client.query(
-        "SELECT id FROM talleres WHERE id = $1 FOR UPDATE",
-        [inscripcion.taller_id]
-      );
       await client.query(
         "UPDATE talleres SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW() WHERE id = $1 AND cupos_disponibles < cupos_totales",
         [inscripcion.taller_id]
       );
     } else if (estado_anterior !== "confirmado" && nuevo_estado === "confirmado") {
-      const tallerRes = await client.query(
-        "SELECT id, cupos_disponibles, estado FROM talleres WHERE id = $1 FOR UPDATE",
-        [inscripcion.taller_id]
-      );
-      const taller = tallerRes.rows[0];
-      if (!taller) {
-        throwError(errors.taller_no_encontrado);
-      }
-      if (taller.estado !== "activo") {
-        throwError(errors.taller_inactivo);
-      }
       if (taller.cupos_disponibles <= 0) {
         throwError(errors.taller_sin_cupos);
       }

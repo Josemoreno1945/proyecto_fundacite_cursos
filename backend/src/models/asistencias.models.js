@@ -54,6 +54,7 @@ export const get_asistencia_id = async (id) => {
   const query = `
     SELECT
         a.id,
+        a.clase_id,
         a.asistio,
         a.registrado_en,
         c.estado AS clase_estado,

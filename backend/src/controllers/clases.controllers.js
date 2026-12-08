@@ -6,6 +6,7 @@ import {
   get_clases_por_estado,
   get_facilitadores_de_clase,
   get_facilitador_en_clase,
+  get_facilitador_en_taller,
   post_clase,
   put_clase,
   cambiar_estado_clase,
@@ -18,9 +19,21 @@ import { get_taller_id } from "../models/talleres.models.js";
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_institucion_id } from "../models/instituciones.models.js";
 
-import clases_schemas, { clases_put_schemas } from "../schemas/clases.schemas.js";
+import clases_schemas, {
+  clases_put_schemas,
+  hora_a_segundos,
+} from "../schemas/clases.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const ROLES_FACILITADOR = ["facilitador", "administrador", "superadmin"];
+
+const TRANSICIONES_CLASE = {
+  pendiente: ["en_curso", "cancelada"],
+  en_curso: ["culminada", "cancelada"],
+  culminada: [],
+  cancelada: [],
+};
 
 
 
@@ -100,6 +113,7 @@ export const c_get_clase_id = async (req, res, next) => {
     if (!rows) {
       throwError(errors.clase_no_encontrada);
     }
+    delete rows.institucion_id;
     res.json(rows);
   } catch (error) {
     next(error);
@@ -164,9 +178,25 @@ export const c_asignar_facilitador_a_clase = async (req, res, next) => {
       throwError(errors.clase_no_encontrada);
     }
 
+    if (clase.estado === "cancelada") {
+      throwError(errors.clase_cancelada);
+    }
+
+    if (clase.estado === "culminada") {
+      throwError(errors.clase_no_editable);
+    }
+
     const facilitador = await get_usuario_id(facilitador_id);
     if (!facilitador) {
       throwError(errors.usuario_no_encontrado);
+    }
+
+    if (!ROLES_FACILITADOR.includes(facilitador.rol)) {
+      throwError(errors.facilitador_rol_invalido);
+    }
+
+    if (facilitador.estado !== "activo") {
+      throwError(errors.cuenta_inactiva);
     }
 
     const ya_asignado = await get_facilitador_en_clase(clase_id, facilitador_id);
@@ -193,6 +223,14 @@ export const c_quitar_facilitador_a_clase = async (req, res, next) => {
     const clase = await get_clase_id(clase_id);
     if (!clase) {
       throwError(errors.clase_no_encontrada);
+    }
+
+    if (clase.estado === "cancelada") {
+      throwError(errors.clase_cancelada);
+    }
+
+    if (clase.estado === "culminada") {
+      throwError(errors.clase_no_editable);
     }
 
     const ya_asignado = await get_facilitador_en_clase(clase_id, facilitador_id);
@@ -226,6 +264,24 @@ export const c_post_clases = async (req, res, next) => {
       throwError(errors.taller_no_encontrado);
     }
 
+    if (["culminado", "cancelado"].includes(taller.estado)) {
+      throwError(errors.taller_inactivo);
+    }
+
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    if (!es_admin) {
+      const asignado_al_taller = await get_facilitador_en_taller(
+        parseC.data.taller_id,
+        req.usuarios.id
+      );
+      if (!asignado_al_taller) {
+        throwError(errors.acceso_denegado);
+      }
+    }
+
     const numero_existe = await get_clase_por_numero(parseC.data.taller_id, parseC.data.numero_clase);
     if (numero_existe) {
       throwError(errors.clase_numero_duplicado);
@@ -235,6 +291,9 @@ export const c_post_clases = async (req, res, next) => {
       const institucion = await get_institucion_id(parseC.data.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
+      }
+      if (institucion.estado !== "activo") {
+        throwError(errors.institucion_inactiva);
       }
     }
 
@@ -247,9 +306,13 @@ export const c_post_clases = async (req, res, next) => {
 
     const datos_para_guardar = {
       ...parseC.data,
+      estado: "pendiente",
     };
 
-    const row = await post_clase(datos_para_guardar);
+    const row = await post_clase(
+      datos_para_guardar,
+      es_admin ? null : req.usuarios.id
+    );
     return send_success(res, success_messages.clase_creada, row);
   } catch (error) {
     next(error);
@@ -281,6 +344,17 @@ export const c_put_clases = async (req, res, next) => {
       throwError(errors.clase_no_encontrada);
     }
 
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    if (!es_admin) {
+      const asignado = await get_facilitador_en_clase(id, req.usuarios.id);
+      if (!asignado) {
+        throwError(errors.acceso_denegado);
+      }
+    }
+
     //--------------------------------------------------------------
     if (clase_actual.estado !== "pendiente") {
       throwError(errors.clase_no_editable);
@@ -304,6 +378,34 @@ export const c_put_clases = async (req, res, next) => {
       }
     }
 
+    if (parseC.data.institucion_id) {
+      const institucion = await get_institucion_id(parseC.data.institucion_id);
+      if (!institucion) {
+        throwError(errors.institucion_no_encontrada);
+      }
+      if (institucion.estado !== "activo") {
+        throwError(errors.institucion_inactiva);
+      }
+    }
+
+    const modalidad_final = parseC.data.modalidad ?? clase_actual.modalidad;
+    const institucion_final =
+      parseC.data.institucion_id !== undefined
+        ? parseC.data.institucion_id
+        : clase_actual.institucion_id;
+    const enlace_final =
+      parseC.data.enlace_acceso !== undefined
+        ? parseC.data.enlace_acceso
+        : clase_actual.enlace_acceso;
+
+    validar_modalidad_clase(modalidad_final, institucion_final, enlace_final);
+
+    const hora_inicio_final = parseC.data.hora_inicio ?? clase_actual.hora_inicio;
+    const hora_fin_final = parseC.data.hora_fin ?? clase_actual.hora_fin;
+    if (hora_a_segundos(hora_fin_final) <= hora_a_segundos(hora_inicio_final)) {
+      throwError(errors.clase_horario_invalido);
+    }
+
     //--------------------------------------------------------------
     const rows = await put_clase(id, parseC.data);
     if (!rows) {
@@ -319,7 +421,7 @@ export const c_put_clases = async (req, res, next) => {
 export const c_cambiar_estado_clase = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);
@@ -333,6 +435,24 @@ export const c_cambiar_estado_clase = async (req, res, next) => {
     const clase = await get_clase_id(id);
     if (!clase) {
       throwError(errors.clase_no_encontrada);
+    }
+
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    if (!es_admin) {
+      const asignado = await get_facilitador_en_clase(id, req.usuarios.id);
+      if (!asignado) {
+        throwError(errors.acceso_denegado);
+      }
+    }
+
+    if (
+      clase.estado !== estado &&
+      !TRANSICIONES_CLASE[clase.estado]?.includes(estado)
+    ) {
+      throwError(errors.transicion_estado_invalida);
     }
 
     const row = await cambiar_estado_clase(id, estado);

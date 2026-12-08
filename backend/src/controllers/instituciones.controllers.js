@@ -27,7 +27,10 @@ export const c_filtrar_nombre_institucion = async (req, res, next) => {
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_nombre_institucion(nombre);
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+    const rows = await filtro_nombre_institucion(nombre, !es_admin);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -40,7 +43,10 @@ export const c_filtrar_tipo_institucion = async (req, res, next) => {
     if (!tipo) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_tipo_institucion(tipo);
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+    const rows = await filtro_tipo_institucion(tipo, !es_admin);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -78,8 +84,11 @@ export const c_get_instituciones_inactivas = async (req, res, next) => {
 export const c_get_institucion_id = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
     const rows = await get_institucion_id(id);
-    if (!rows) {
+    if (!rows || (!es_admin && rows.estado !== "activo")) {
       throwError(errors.institucion_no_encontrada);
     }
     res.json(rows);
@@ -176,7 +185,7 @@ export const c_put_institucion = async (req, res, next) => {
 export const c_cambiar_estado_institucion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);

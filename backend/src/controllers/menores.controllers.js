@@ -13,11 +13,19 @@ import {
 
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_institucion_id } from "../models/instituciones.models.js";
+import { get_facilitador_tiene_menor } from "../models/clases.models.js";
 
 import menor_schemas, { menor_put_schemas } from "../schemas/menores.schemas.js";
 
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const ROLES_REPRESENTANTE = [
+  "superadmin",
+  "administrador",
+  "representante",
+  "representante_institucional",
+];
 
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_menor = async (req, res, next) => {
@@ -95,13 +103,20 @@ export const c_get_menor_id = async (req, res, next) => {
       throwError(errors.menor_no_encontrado);
     }
 
-    const es_admin_o_facilitador =
+    const es_admin =
       req.usuarios?.rol === "superadmin" ||
-      req.usuarios?.rol === "administrador" ||
-      req.usuarios?.rol === "facilitador";
+      req.usuarios?.rol === "administrador";
+    const es_facilitador = req.usuarios?.rol === "facilitador";
     const es_representante = rows.representante_id === req.usuarios?.id;
 
-    if (!es_admin_o_facilitador && !es_representante) {
+    let es_facilitador_asignado = false;
+    if (es_facilitador && !es_representante) {
+      es_facilitador_asignado = Boolean(
+        await get_facilitador_tiene_menor(id, req.usuarios.id)
+      );
+    }
+
+    if (!es_admin && !es_representante && !es_facilitador_asignado) {
       throwError(errors.acceso_denegado);
     }
 
@@ -151,11 +166,20 @@ export const c_post_menor = async (req, res, next) => {
     if (!representante) {
       throwError(errors.usuario_no_encontrado);
     }
+    if (representante.estado !== "activo") {
+      throwError(errors.cuenta_inactiva);
+    }
+    if (!ROLES_REPRESENTANTE.includes(representante.rol)) {
+      throwError(errors.representante_rol_invalido);
+    }
 
     if (parseM.data.institucion_id) {
       const institucion = await get_institucion_id(parseM.data.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
+      }
+      if (institucion.estado !== "activo") {
+        throwError(errors.institucion_inactiva);
       }
     }
 
@@ -227,12 +251,21 @@ export const c_put_menor = async (req, res, next) => {
       if (!representante) {
         throwError(errors.usuario_no_encontrado);
       }
+      if (representante.estado !== "activo") {
+        throwError(errors.cuenta_inactiva);
+      }
+      if (!ROLES_REPRESENTANTE.includes(representante.rol)) {
+        throwError(errors.representante_rol_invalido);
+      }
     }
 
     if (parseM.data.institucion_id) {
       const institucion = await get_institucion_id(parseM.data.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
+      }
+      if (institucion.estado !== "activo") {
+        throwError(errors.institucion_inactiva);
       }
     }
 
@@ -258,7 +291,7 @@ export const c_put_menor = async (req, res, next) => {
 export const c_cambiar_estado_menor = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);

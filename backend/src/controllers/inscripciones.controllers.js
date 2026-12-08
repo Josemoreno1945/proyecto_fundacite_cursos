@@ -2,7 +2,9 @@ import {
   get_inscripciones,
   get_inscripciones_por_taller,
   get_inscripciones_por_usuario,
+  get_inscripciones_por_usuario_y_facilitador,
   get_inscripciones_por_menor,
+  get_inscripciones_por_menor_y_facilitador,
   get_inscripcion_id,
   verificar_inscripcion_adulto,
   verificar_inscripcion_menor,
@@ -15,6 +17,10 @@ import { get_taller_id } from "../models/talleres.models.js";
 
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_menor_id } from "../models/menores.models.js";
+import {
+  get_facilitador_tiene_usuario,
+  get_facilitador_tiene_menor,
+} from "../models/clases.models.js";
 
 import inscripcion_schemas from "../schemas/inscripciones.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
@@ -71,12 +77,19 @@ export const c_get_inscripciones_por_usuario = async (req, res, next) => {
     }
 
     const es_propio = req.usuarios?.id === usuario_id;
-    const es_admin_o_facilitador =
+    const es_admin =
       req.usuarios?.rol === "superadmin" ||
-      req.usuarios?.rol === "administrador" ||
-      req.usuarios?.rol === "facilitador";
+      req.usuarios?.rol === "administrador";
+    const es_facilitador = req.usuarios?.rol === "facilitador";
 
-    if (!es_propio && !es_admin_o_facilitador) {
+    let es_facilitador_asignado = false;
+    if (es_facilitador && !es_propio) {
+      es_facilitador_asignado = Boolean(
+        await get_facilitador_tiene_usuario(usuario_id, req.usuarios.id)
+      );
+    }
+
+    if (!es_propio && !es_admin && !es_facilitador_asignado) {
       throwError(errors.acceso_denegado);
     }
 
@@ -85,7 +98,10 @@ export const c_get_inscripciones_por_usuario = async (req, res, next) => {
       throwError(errors.usuario_no_encontrado);
     }
 
-    const rows = await get_inscripciones_por_usuario(usuario_id);
+    const rows =
+      es_facilitador && !es_propio
+        ? await get_inscripciones_por_usuario_y_facilitador(usuario_id, req.usuarios.id)
+        : await get_inscripciones_por_usuario(usuario_id);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -104,17 +120,27 @@ export const c_get_inscripciones_por_menor = async (req, res, next) => {
       throwError(errors.menor_no_encontrado);
     }
 
-    const es_admin_o_facilitador =
+    const es_admin =
       req.usuarios?.rol === "superadmin" ||
-      req.usuarios?.rol === "administrador" ||
-      req.usuarios?.rol === "facilitador";
+      req.usuarios?.rol === "administrador";
+    const es_facilitador = req.usuarios?.rol === "facilitador";
     const es_representante = menor.representante_id === req.usuarios?.id;
 
-    if (!es_admin_o_facilitador && !es_representante) {
+    let es_facilitador_asignado = false;
+    if (es_facilitador && !es_representante) {
+      es_facilitador_asignado = Boolean(
+        await get_facilitador_tiene_menor(menor_id, req.usuarios.id)
+      );
+    }
+
+    if (!es_admin && !es_representante && !es_facilitador_asignado) {
       throwError(errors.acceso_denegado);
     }
 
-    const rows = await get_inscripciones_por_menor(menor_id);
+    const rows =
+      es_facilitador && !es_representante
+        ? await get_inscripciones_por_menor_y_facilitador(menor_id, req.usuarios.id)
+        : await get_inscripciones_por_menor(menor_id);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -219,7 +245,7 @@ export const c_post_inscripcion = async (req, res, next) => {
 export const c_cambiar_estado_inscripcion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);
@@ -234,7 +260,7 @@ export const c_cambiar_estado_inscripcion = async (req, res, next) => {
       req.usuarios?.rol === "superadmin" ||
       req.usuarios?.rol === "administrador";
 
-    const inscripcion_actual = await get_inscripcion_id(id).catch(() => null);
+    const inscripcion_actual = await get_inscripcion_id(id);
     if (!inscripcion_actual) {
       if (!es_admin) {
         throwError(errors.acceso_denegado);

@@ -104,7 +104,7 @@ export const post_taller = async (data) => {
     data.total_horas ?? 0,
     data.cupos_totales,
     data.cupos_totales,
-    data.estado ?? "activo",
+    data.estado ?? "borrador",
     data.creado_por,
   ];
   const result = await pool.query(query, values);

@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const total_horas_schema = z
+  .number({ invalid_type_error: "El total de horas debe ser un número" })
+  .int("El total de horas debe ser un número entero")
+  .min(0, "El total de horas no puede ser negativo");
+
 const taller_schemas = z.object({
   nombre: z
     .string()
@@ -25,11 +30,7 @@ const taller_schemas = z.object({
   dirigido_a: z
     .enum(["adultos", "ninos"]),
 
-  total_horas: z
-    .number({ invalid_type_error: "El total de horas debe ser un número" })
-    .int("El total de horas debe ser un número entero")
-    .min(0, "El total de horas no puede ser negativo")
-    .default(0),
+  total_horas: total_horas_schema.default(0),
 
   cupos_totales: z
     .number({ invalid_type_error: "Los cupos totales deben ser un número" })
@@ -38,7 +39,8 @@ const taller_schemas = z.object({
 });
 
 export const taller_editar_schemas = taller_schemas
-  .pick({ nombre: true, descripcion: true, total_horas: true })
+  .pick({ nombre: true, descripcion: true })
+  .extend({ total_horas: total_horas_schema })
   .partial();
 
 export default taller_schemas;

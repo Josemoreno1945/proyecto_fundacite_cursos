@@ -11,6 +11,7 @@ export const get_u_activo = async () => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -18,6 +19,7 @@ export const get_u_activo = async () => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.estado='activo'
 `;
   const result = await pool.query(query);
@@ -34,6 +36,7 @@ export const get_u_inactivo = async () => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -41,6 +44,7 @@ export const get_u_inactivo = async () => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.estado='inactivo'
   `;
   const result = await pool.query(query);
@@ -58,6 +62,7 @@ export const get_usuario = async () => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -65,6 +70,7 @@ export const get_usuario = async () => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
 `;
   const result = await pool.query(query);
   return result.rows;
@@ -80,6 +86,7 @@ export const get_usuario_id = async (id) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -88,6 +95,7 @@ export const get_usuario_id = async (id) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.id= $1
   `;
   const result = await pool.query(query, [id]);
@@ -105,6 +113,7 @@ export const get_usuario_por_correo = async (correo, id = null) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -112,6 +121,7 @@ export const get_usuario_por_correo = async (correo, id = null) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.correo = $1 AND ($2::uuid IS NULL OR u.id != $2)
   `;
   const result = await pool.query(query, [correo, id]);
@@ -131,6 +141,7 @@ export const get_usuario_por_cedula = async (cedula, id = null) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -138,6 +149,7 @@ export const get_usuario_por_cedula = async (cedula, id = null) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.cedula = $1 AND ($2::uuid IS NULL OR u.id != $2)
   `;
   const result = await pool.query(query, [cedula, id]);
@@ -198,17 +210,9 @@ export const post_usuario = async (data) => {
 //--------------------------------Put----------------------------------------
 export const put_usuario = async (id, data) => {
   const columnas_permitidas = [
-    "rol_id",
-    "profesion_id",
-    "institucion_id",
-    "cedula",
-    "primer_nombre",
-    "primer_apellido",
-    "sexo",
-    "nivel_instruccion",
     "correo",
     "telefono",
-    "estado",
+    "institucion_id",
   ];
 
   const fields = [];
@@ -249,6 +253,7 @@ export const filtro_cedula = async (cedula) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -256,6 +261,7 @@ export const filtro_cedula = async (cedula) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.cedula LIKE '%' || $1 || '%'
   `;
   const result = await pool.query(query, [cedula]);
@@ -272,6 +278,7 @@ export const filtro_correo = async (correo) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -279,6 +286,7 @@ export const filtro_correo = async (correo) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE unaccent (LOWER(u.correo)) LIKE unaccent(LOWER('%' || $1 || '%')) 
   `;
   const result = await pool.query(query, [correo]);
@@ -295,6 +303,7 @@ export const filtro_rol = async (nombre) => {
         u.sexo, 
         u.nivel_instruccion, 
         p.nombre AS Profesion,
+        i.nombre AS institucion,
         u.correo, 
         u.telefono,
         r.nombre AS Rol,
@@ -302,6 +311,7 @@ export const filtro_rol = async (nombre) => {
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE unaccent(LOWER(r.nombre::text)) LIKE unaccent(LOWER('%' || $1 || '%'))
   `;
   const result = await pool.query(query, [nombre]);
@@ -342,6 +352,7 @@ export const get_roles_disponibles = async () => {
       descripcion
     FROM roles 
     WHERE nombre::text IN ('participante', 'facilitador', 'representante')
+      AND estado = 'activo'
     ORDER BY nombre ASC;
   `;
   const result = await pool.query(query);

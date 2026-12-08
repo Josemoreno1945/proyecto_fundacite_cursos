@@ -2,6 +2,21 @@ import { z } from "zod";
 
 const horas_regex = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
+const es_fecha_calendario_valida = (val) => {
+  const [anio, mes, dia] = val.split("-").map(Number);
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    fecha.getUTCFullYear() === anio &&
+    fecha.getUTCMonth() === mes - 1 &&
+    fecha.getUTCDate() === dia
+  );
+};
+
+export const hora_a_segundos = (hora) => {
+  const [hh, mm, ss = 0] = String(hora).split(":").map(Number);
+  return hh * 3600 + mm * 60 + ss;
+};
+
 export const base_clases_schemas = z.object({
   taller_id: z
     .string()
@@ -27,7 +42,7 @@ export const base_clases_schemas = z.object({
   fecha: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato YYYY-MM-DD")
-    .refine((val) => !Number.isNaN(Date.parse(val)), "La fecha no es válida"),
+    .refine(es_fecha_calendario_valida, "La fecha no es válida"),
 
   hora_inicio: z
     .string()
@@ -63,7 +78,10 @@ export const clases_put_schemas = base_clases_schemas
   .omit({ estado: true })
   .partial()
   .refine(
-    (data) => !data.hora_inicio || !data.hora_fin || data.hora_fin > data.hora_inicio,
+    (data) =>
+      !data.hora_inicio ||
+      !data.hora_fin ||
+      hora_a_segundos(data.hora_fin) > hora_a_segundos(data.hora_inicio),
     {
       message: "La hora de fin debe ser posterior a la hora de inicio",
       path: ["hora_fin"],
@@ -71,7 +89,7 @@ export const clases_put_schemas = base_clases_schemas
   );
 
 const clases_schemas = base_clases_schemas.refine(
-  (data) => data.hora_fin > data.hora_inicio,
+  (data) => hora_a_segundos(data.hora_fin) > hora_a_segundos(data.hora_inicio),
   {
     message: "La hora de fin debe ser posterior a la hora de inicio",
     path: ["hora_fin"],

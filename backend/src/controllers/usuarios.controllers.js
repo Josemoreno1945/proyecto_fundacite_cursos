@@ -49,6 +49,9 @@ const validar_institucion_para_rol = async (institucion_id, nombre_rol) => {
   if (!institucion) {
     throwError(errors.institucion_no_encontrada);
   }
+  if (institucion.estado !== "activo") {
+    throwError(errors.institucion_inactiva);
+  }
 };
 
 //---------------------------------Filtro------------------------------------
@@ -223,6 +226,14 @@ export const c_post_usuario = async (req, res, next) => {
       throwError(errors.rol_no_encontrado);
     }
 
+    if (rol_sel.estado !== "activo") {
+      throwError(errors.rol_inactivo);
+    }
+
+    if (rol_sel.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
+    }
+
   
     if (parseU.data.profesion_id) {
       const profesion = await get_profesion_id(parseU.data.profesion_id);
@@ -283,6 +294,10 @@ export const c_editar_usuario = async (req, res, next) => {
       throwError(errors.usuario_protegido);
     }
 
+    if (usuario_actual.rol === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.usuario_protegido);
+    }
+
     //--------------------------------------------------------------
     const { correo, telefono, institucion_id } = parseU.data;
 
@@ -334,7 +349,7 @@ export const c_editar_usuario = async (req, res, next) => {
 export const c_cambiar_estado_usuario = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);
@@ -351,6 +366,14 @@ export const c_cambiar_estado_usuario = async (req, res, next) => {
     }
 
     if (usuario_actual.usuario_protegido) {
+      throwError(errors.usuario_protegido);
+    }
+
+    if (usuario_actual.rol === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.usuario_protegido);
+    }
+
+    if (id === req.usuarios?.id && estado === "inactivo") {
       throwError(errors.usuario_protegido);
     }
 
@@ -516,7 +539,7 @@ export const c_get_roles_disponibles = async (req, res, next) => {
 //ESTO QUE ES ? OSEA PQ HAY MESSAGE ? siento q aplican un zod o algo directamente aqui , no teiene sentido 
 export const c_validar_paso_registro = async (req, res, next) => {
   try {
-    const { paso, ...data } = req.body;
+    const { paso, ...data } = req.body || {};
 
     const esquemas_por_paso = {
       1: base_usuario_schemas.pick({
@@ -587,7 +610,7 @@ export const c_validar_paso_registro = async (req, res, next) => {
 //-----------------olvido su contrasena-------------------------------------------------------
 export const olvido_contrasena = async (req, res, next) => {
   try {
-    const { correo } = req.body;
+    const { correo } = req.body || {};
     
     if (!correo) {
       throwError(errors.campos_faltantes);
@@ -596,6 +619,10 @@ export const olvido_contrasena = async (req, res, next) => {
     const user = await get_usuario_por_correo(correo);
     if (!user) {
       throwError(errors.usuario_correo_no_encontrado);
+    }
+
+    if (user.estado !== "activo") {
+      throwError(errors.cuenta_inactiva);
     }
 
 
@@ -643,7 +670,7 @@ export const olvido_contrasena = async (req, res, next) => {
 //-----------------cambiar su contrasena-------------------------------------------------------
 export const cambiar_contrasena = async (req, res, next) => {
   try {
-    const { token, password } = req.body;
+    const { token, password } = req.body || {};
     
     if (!token || !password) {
       throwError(errors.campos_faltantes);
@@ -666,6 +693,10 @@ export const cambiar_contrasena = async (req, res, next) => {
     const credencial = usuario ? await get_usuario_por_cedula(usuario.cedula) : null;
     if (!credencial) {
       throwError(errors.token_invalido);
+    }
+
+    if (usuario.estado !== "activo") {
+      throwError(errors.cuenta_inactiva);
     }
 
     let payload;

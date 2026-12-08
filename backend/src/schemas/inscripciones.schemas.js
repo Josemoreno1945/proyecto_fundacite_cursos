@@ -18,7 +18,7 @@ export const base_inscripcion_schemas = z.object({
     .nullable(),
 
   estado: z
-    .enum(["confirmado", "cancelado", "lista_espera"])
+    .enum(["confirmado", "lista_espera"])
     .default("confirmado"),
 });
 

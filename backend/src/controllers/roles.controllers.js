@@ -19,6 +19,8 @@ import roles_schemas, { roles_put_schemas } from "../schemas/roles.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
+const ROLES_PROTEGIDOS = ["superadmin", "administrador"];
+
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_rol = async (req, res, next) => {
   try {
@@ -104,6 +106,10 @@ export const c_post_rol = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
+    if (parseR.data.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
+    }
+
     const rol_existe = await get_rol_por_nombre(parseR.data.nombre);
     if (rol_existe) {
       throwError(errors.rol_duplicado);
@@ -142,6 +148,24 @@ export const c_put_rol = async (req, res, next) => {
       throwError(errors.campos_faltantes);
     }
 
+    const rol_actual = await get_rol_id(id);
+    if (!rol_actual) {
+      throwError(errors.rol_no_encontrado);
+    }
+
+    if (rol_actual.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
+    }
+
+    if (parseR.data.nombre && parseR.data.nombre !== rol_actual.nombre) {
+      if (ROLES_PROTEGIDOS.includes(rol_actual.nombre)) {
+        throwError(errors.rol_protegido);
+      }
+      if (parseR.data.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+        throwError(errors.acceso_denegado);
+      }
+    }
+
     //--------------------------------------------------------------
     if (parseR.data.nombre) {
       const rol_existe = await get_rol_por_nombre(parseR.data.nombre, id);
@@ -165,7 +189,7 @@ export const c_put_rol = async (req, res, next) => {
 export const c_cambiar_estado_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);
@@ -181,9 +205,13 @@ export const c_cambiar_estado_rol = async (req, res, next) => {
       throwError(errors.rol_no_encontrado);
     }
 
+    if (rol.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
+    }
+
     if (
       estado === "inactivo" &&
-      (rol.nombre === "superadmin" || rol.nombre === "administrador")
+      ROLES_PROTEGIDOS.includes(rol.nombre)
     ) {
       throwError(errors.rol_protegido);
     }
@@ -215,7 +243,7 @@ export const c_get_permisos_de_rol = async (req, res, next) => {
 export const c_asignar_permiso_a_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { permiso_id } = req.body;
+    const { permiso_id } = req.body || {};
 
     if (!permiso_id) {
       throwError(errors.campos_faltantes);
@@ -224,6 +252,10 @@ export const c_asignar_permiso_a_rol = async (req, res, next) => {
     const rol = await get_rol_id(id);
     if (!rol) {
       throwError(errors.rol_no_encontrado);
+    }
+
+    if (rol.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
     }
 
     const permiso = await get_permiso_id(permiso_id);
@@ -250,6 +282,10 @@ export const c_quitar_permiso_de_rol = async (req, res, next) => {
     const rol = await get_rol_id(id);
     if (!rol) {
       throwError(errors.rol_no_encontrado);
+    }
+
+    if (rol.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.acceso_denegado);
     }
 
     const rows = await quitar_permiso_de_rol(id, permiso_id);

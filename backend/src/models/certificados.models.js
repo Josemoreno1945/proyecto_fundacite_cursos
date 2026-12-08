@@ -110,6 +110,28 @@ export const get_certificado_por_inscripcion = async (inscripcion_id) => {
   return result.rows[0];
 };
 
+//---------------------------------Calcular porcentaje asistencia---------------------------------------
+export const calcular_porcentaje_asistencia = async (inscripcion_id, taller_id) => {
+  const query = `
+    SELECT
+      COUNT(c.id)::int AS total_clases,
+      COUNT(a.id) FILTER (WHERE a.asistio = 'asistio')::int AS clases_asistidas
+    FROM clases c
+    LEFT JOIN asistencias a
+      ON a.clase_id = c.id
+    AND a.inscripcion_id = $1
+    WHERE c.taller_id = $2
+      AND c.estado != 'cancelada'
+  `;
+  const result = await pool.query(query, [inscripcion_id, taller_id]);
+  const { total_clases, clases_asistidas } = result.rows[0] || {
+    total_clases: 0,
+    clases_asistidas: 0,
+  };
+  if (!total_clases) return null;
+  return Number(((clases_asistidas / total_clases) * 100).toFixed(2));
+};
+
 //-------------------------------Post-----------------------------------------
 export const post_certificado = async (data) => {
   const query = `

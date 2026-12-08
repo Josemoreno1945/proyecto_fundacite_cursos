@@ -57,6 +57,7 @@ export const get_clase_id = async (id) => {
     SELECT
         c.id,
         c.taller_id,
+        c.institucion_id,
         t.nombre AS taller,
         c.numero_clase,
         c.titulo,
@@ -94,7 +95,7 @@ export const get_clase_por_numero = async (taller_id, numero_clase, id = null) =
 };
 
 //-------------------------------Post-----------------------------------------
-export const post_clase = async (data) => {
+export const post_clase = async (data, facilitador_id = null) => {
   const query = `
     INSERT INTO clases(
         taller_id,
@@ -124,14 +125,34 @@ export const post_clase = async (data) => {
     data.enlace_acceso ?? null,
     data.estado ?? "pendiente",
   ];
-  const result = await pool.query(query, values);
-  return result.rows[0];
+
+  if (!facilitador_id) {
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(query, values);
+    const clase = result.rows[0];
+    await client.query(
+      `INSERT INTO clase_facilitadores(clase_id, facilitador_id) VALUES ($1, $2)`,
+      [clase.id, facilitador_id]
+    );
+    await client.query("COMMIT");
+    return clase;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 //--------------------------------Put----------------------------------------
 export const put_clase = async (id, data) => {
   const columnas_permitidas = [
-    "taller_id",
     "numero_clase",
     "titulo",
     "descripcion",
@@ -284,5 +305,43 @@ export const get_facilitador_en_clase = async (clase_id, facilitador_id) => {
     WHERE clase_id = $1 AND facilitador_id = $2
   `;
   const result = await pool.query(query, [clase_id, facilitador_id]);
+  return result.rows[0];
+};
+
+export const get_facilitador_en_taller = async (taller_id, facilitador_id) => {
+  const query = `
+    SELECT cf.id
+    FROM clase_facilitadores cf
+    JOIN clases c ON c.id = cf.clase_id
+    WHERE c.taller_id = $1 AND cf.facilitador_id = $2
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [taller_id, facilitador_id]);
+  return result.rows[0];
+};
+
+export const get_facilitador_tiene_menor = async (menor_id, facilitador_id) => {
+  const query = `
+    SELECT cf.id
+    FROM clase_facilitadores cf
+    JOIN clases c ON c.id = cf.clase_id
+    JOIN inscripciones i ON i.taller_id = c.taller_id
+    WHERE i.menor_id = $1 AND cf.facilitador_id = $2
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [menor_id, facilitador_id]);
+  return result.rows[0];
+};
+
+export const get_facilitador_tiene_usuario = async (usuario_id, facilitador_id) => {
+  const query = `
+    SELECT cf.id
+    FROM clase_facilitadores cf
+    JOIN clases c ON c.id = cf.clase_id
+    JOIN inscripciones i ON i.taller_id = c.taller_id
+    WHERE i.usuario_id = $1 AND cf.facilitador_id = $2
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [usuario_id, facilitador_id]);
   return result.rows[0];
 };

@@ -15,6 +15,15 @@ import taller_schemas, { taller_editar_schemas } from "../schemas/talleres.schem
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
+const TRANSICIONES_TALLER = {
+  borrador: ["activo", "inactivo", "cancelado"],
+  activo: ["inactivo", "en_curso", "cancelado"],
+  inactivo: ["borrador", "activo", "cancelado"],
+  en_curso: ["culminado", "cancelado"],
+  culminado: [],
+  cancelado: [],
+};
+
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_nombre_taller = async (req, res, next) => {
   try {
@@ -177,7 +186,7 @@ export const c_editar_taller = async (req, res, next) => {
 export const c_cambiar_estado_taller = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     if (!estado) {
       throwError(errors.campos_faltantes);
@@ -191,6 +200,13 @@ export const c_cambiar_estado_taller = async (req, res, next) => {
     const taller = await get_taller_id(id);
     if (!taller) {
       throwError(errors.taller_no_encontrado);
+    }
+
+    if (
+      taller.estado !== estado &&
+      !TRANSICIONES_TALLER[taller.estado]?.includes(estado)
+    ) {
+      throwError(errors.transicion_estado_invalida);
     }
 
     const row = await cambiar_estado_taller(id, estado);

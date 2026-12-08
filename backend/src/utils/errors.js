@@ -58,6 +58,10 @@ export const errors = {
     status: 409,
     message: "La institución ya está registrada",
   },
+  institucion_inactiva: {
+    status: 403,
+    message: "La institución se encuentra inactiva",
+  },
 
   // Menores
   menor_no_encontrado: {
@@ -71,6 +75,10 @@ export const errors = {
   menor_inactivo: {
     status: 403,
     message: "El menor se encuentra inactivo",
+  },
+  representante_rol_invalido: {
+    status: 400,
+    message: "El usuario asignado no tiene un rol válido para ser representante",
   },
 
   // Talleres
@@ -109,6 +117,14 @@ export const errors = {
   taller_no_editable: {
     status: 403,
     message: "Solo se pueden editar talleres en estado 'borrador' o 'inactivo'",
+  },
+  taller_no_certificable: {
+    status: 409,
+    message: "Solo se pueden emitir certificados para talleres en curso o culminados",
+  },
+  transicion_estado_invalida: {
+    status: 409,
+    message: "Transición de estado no permitida",
   },
 
   // Inscripciones
@@ -177,6 +193,10 @@ export const errors = {
     status: 409,
     message: "Ya existe un certificado para esta inscripción",
   },
+  certificado_codigo_duplicado: {
+    status: 409,
+    message: "El código de verificación ya está en uso",
+  },
   certificado_anulado: {
     status: 403,
     message: "El certificado está anulado y no puede usarse",
@@ -202,6 +222,10 @@ export const errors = {
   notificacion_no_encontrada: {
     status: 404,
     message: "Notificación no encontrada",
+  },
+  notificacion_ya_enviada: {
+    status: 409,
+    message: "La notificación ya fue enviada y no puede modificarse",
   },
 
   // Profesiones
@@ -269,6 +293,10 @@ export const errors = {
     status:400,
     message:'El rol seleccionado no está permitido para el registro',
   },
+  rol_inactivo: {
+    status: 403,
+    message: "El rol seleccionado se encuentra inactivo",
+  },
   
   permiso_no_asignado:{
     status:404,
@@ -314,7 +342,7 @@ export const errors = {
   // Errores de autenticación o token
   no_autorizado: {
     status: 403,
-    message: "Acceso exclusivo para administradores",
+    message: "Acceso denegado: solo administradores",
   },
   acceso_denegado: {
     status: 403,
@@ -322,10 +350,10 @@ export const errors = {
   },
   sin_token: {
     status: 401,
-    message: "No se proporcionó un token",
+    message: "No tienes el token",
   },
   token_invalido: {
-    status: 403,
+    status: 401,
     message: "Token inválido",
   },
 
@@ -335,6 +363,10 @@ export const errors = {
     message: "Campos obligatorios faltantes",
   },
   datos_invalidos: {
+    status: 400,
+    message: "Datos inválidos",
+  },
+  identificador_invalido: {
     status: 400,
     message: "Identificador inválido",
   },

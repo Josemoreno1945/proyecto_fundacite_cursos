@@ -1,3 +1,5 @@
+import { errors } from "../utils/errors.js";
+
 export const isAdmin = (req, res, next) => {
   if (
     req.usuarios &&
@@ -6,6 +8,6 @@ export const isAdmin = (req, res, next) => {
     return next();
   }
   return res
-    .status(403)
-    .json({ error: "Acceso denegado: solo administradores" });
+    .status(errors.no_autorizado.status)
+    .json({ error: errors.no_autorizado.message });
 };
