@@ -64,6 +64,19 @@ export const c_get_asistencias_por_inscripcion = async (req, res, next) => {
       throwError(errors.inscripcion_no_encontrada);
     }
 
+    const es_admin_o_facilitador =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador" ||
+      req.usuarios?.rol === "facilitador";
+    const es_propio =
+      inscripcion.usuario_id === req.usuarios?.id ||
+      inscripcion.inscrito_por === req.usuarios?.id ||
+      inscripcion.representante_id === req.usuarios?.id;
+
+    if (!es_admin_o_facilitador && !es_propio) {
+      throwError(errors.acceso_denegado);
+    }
+
     const rows = await get_asistencias_por_inscripcion(inscripcion_id);
     res.json(rows);
   } catch (error) {
@@ -74,10 +87,28 @@ export const c_get_asistencias_por_inscripcion = async (req, res, next) => {
 export const c_get_asistencia_id = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const es_admin_o_facilitador =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador" ||
+      req.usuarios?.rol === "facilitador";
+
     const row = await get_asistencia_id(id);
     if (!row) {
       throwError(errors.asistencia_no_encontrada);
     }
+
+    const es_propio =
+      row.usuario_id === req.usuarios?.id ||
+      row.inscrito_por === req.usuarios?.id ||
+      row.representante_id === req.usuarios?.id;
+
+    if (!es_admin_o_facilitador && !es_propio) {
+      throwError(errors.acceso_denegado);
+    }
+
+    delete row.usuario_id;
+    delete row.inscrito_por;
+    delete row.representante_id;
     res.json(row);
   } catch (error) {
     next(error);
@@ -117,12 +148,12 @@ export const c_post_asistencia = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const clase = await get_clase_id(data.clase_id);
+    const clase = await get_clase_id(parseA.data.clase_id);
     if (!clase) {
       throwError(errors.clase_no_encontrada);
     }
 
-    const inscripcion = await get_inscripcion_id(data.inscripcion_id);
+    const inscripcion = await get_inscripcion_id(parseA.data.inscripcion_id);
     if (!inscripcion) {
       throwError(errors.inscripcion_no_encontrada);
     }
@@ -131,13 +162,17 @@ export const c_post_asistencia = async (req, res, next) => {
       throwError(errors.datos_invalidos);
     }
 
-    if (inscripcion.estado === "cancelado") {
-      throwError(errors.datos_invalidos);
+    if (clase.estado === "cancelada") {
+      throwError(errors.clase_cancelada);
+    }
+
+    if (inscripcion.estado !== "confirmado") {
+      throwError(errors.inscripcion_no_confirmada);
     }
 
     const asistencia_existe = await get_asistencia_por_clase_e_inscripcion(
-      data.clase_id,
-      data.inscripcion_id
+      parseA.data.clase_id,
+      parseA.data.inscripcion_id
     );
     if (asistencia_existe) {
       throwError(errors.asistencia_duplicada);
@@ -171,7 +206,7 @@ export const c_put_asistencia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0 || !parseA.data.asistio) {
+    if (Object.keys(parseA.data).length === 0 || !parseA.data.asistio) {
       throwError(errors.campos_faltantes);
     }
 
@@ -179,6 +214,14 @@ export const c_put_asistencia = async (req, res, next) => {
     const asistencia_actual = await get_asistencia_id(id);
     if (!asistencia_actual) {
       throwError(errors.asistencia_no_encontrada);
+    }
+
+    if (asistencia_actual.clase_estado === "cancelada") {
+      throwError(errors.clase_cancelada);
+    }
+
+    if (asistencia_actual.inscripcion_estado !== "confirmado") {
+      throwError(errors.inscripcion_no_confirmada);
     }
 
     //--------------------------------------------------------------

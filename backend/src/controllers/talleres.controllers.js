@@ -105,7 +105,7 @@ export const c_post_taller = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const taller_existe = await get_taller_por_nombre(data.nombre);
+    const taller_existe = await get_taller_por_nombre(parseT.data.nombre);
     if (taller_existe) {
       throwError(errors.taller_duplicado);
     }

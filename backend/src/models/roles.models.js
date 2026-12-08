@@ -97,14 +97,17 @@ export const post_rol = async (data) => {
 
 //--------------------------------Put----------------------------------------
 export const put_rol = async (id, data) => {
+  const columnas_permitidas = ["nombre", "descripcion"];
   const fields = [];
   const values = [];
   let index = 1;
 
   for (const [key, value] of Object.entries(data)) {
-    fields.push(`${key} = $${index}`);
-    values.push(value);
-    index++;
+    if (columnas_permitidas.includes(key)) {
+      fields.push(`${key} = $${index}`);
+      values.push(value);
+      index++;
+    }
   }
   if (fields.length === 0) return null;
 

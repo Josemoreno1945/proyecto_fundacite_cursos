@@ -182,7 +182,6 @@ export const put_menor = async (id, data) => {
     "fecha_nacimiento",
     "sexo",
     "grado_escolar",
-    "estado",
   ];
 
   const fields = [];
@@ -216,7 +215,7 @@ export const put_menor = async (id, data) => {
 export const cambiar_estado_menor = async (id, estado) => {
   const query = `
   UPDATE menores
-  SET estado = $1
+  SET estado = $1, actualizado_en = NOW()
   WHERE id = $2
   RETURNING *;
   `;

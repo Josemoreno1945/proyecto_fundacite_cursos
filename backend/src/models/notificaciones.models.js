@@ -16,7 +16,7 @@ export const get_notificaciones = async () => {
     FROM notificaciones n
     JOIN usuarios u ON u.id = n.usuario_id
     JOIN talleres t ON t.id = n.taller_id
-    ORDER BY n.id DESC
+    ORDER BY n.enviado_en DESC NULLS FIRST
   `;
   const result = await pool.query(query);
   return result.rows;
@@ -37,7 +37,7 @@ export const get_notificaciones_por_usuario = async (usuario_id) => {
     FROM notificaciones n
     JOIN talleres t ON t.id = n.taller_id
     WHERE n.usuario_id = $1
-    ORDER BY n.id DESC
+    ORDER BY n.enviado_en DESC NULLS FIRST
   `;
   const result = await pool.query(query, [usuario_id]);
   return result.rows;
@@ -59,7 +59,7 @@ export const get_notificaciones_pendientes = async () => {
     JOIN usuarios u ON u.id = n.usuario_id
     JOIN talleres t ON t.id = n.taller_id
     WHERE n.estado = 'pendiente'
-    ORDER BY n.id ASC
+    ORDER BY n.enviado_en ASC NULLS FIRST
   `;
   const result = await pool.query(query);
   return result.rows;
@@ -70,6 +70,7 @@ export const get_notificacion_id = async (id) => {
   const query = `
     SELECT
         n.id,
+        n.usuario_id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
         t.nombre AS taller,
         n.tipo,
@@ -154,7 +155,7 @@ export const filtro_notificaciones_por_canal = async (canal) => {
     JOIN usuarios u ON u.id = n.usuario_id
     JOIN talleres t ON t.id = n.taller_id
     WHERE n.canal::text = $1
-    ORDER BY n.id DESC
+    ORDER BY n.enviado_en DESC NULLS FIRST
   `;
   const result = await pool.query(query, [canal]);
   return result.rows;

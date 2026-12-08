@@ -114,7 +114,6 @@ export const put_institucion = async (id, data) => {
     "direccion",
     "parroquia_id",
     "tipo",
-    "estado",
   ];
 
   const fields = [];
@@ -148,7 +147,7 @@ export const put_institucion = async (id, data) => {
 export const cambiar_estado_institucion = async (id, estado) => {
   const query = `
   UPDATE instituciones
-  SET estado = $1
+  SET estado = $1, actualizado_en = NOW()
   WHERE id = $2
   RETURNING *;
   `;

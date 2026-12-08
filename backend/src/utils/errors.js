@@ -39,6 +39,14 @@ export const errors = {
     status:403,
     message:"Tu cuenta se encuentra inactiva. Contacta al administrador",
   },
+  institucion_rol_no_permitida: {
+    status: 400,
+    message: "Solo los roles representante_institucional y facilitador pueden tener una institución asignada",
+  },
+  contacto_requerido: {
+    status: 400,
+    message: "Debe mantener al menos un correo electrónico o un número de teléfono.",
+  },
   
 
   // Instituciones
@@ -59,6 +67,10 @@ export const errors = {
   menor_cedula_duplicada: {
     status: 409,
     message: "Ya existe un menor registrado con esa cédula",
+  },
+  menor_inactivo: {
+    status: 403,
+    message: "El menor se encuentra inactivo",
   },
 
   // Talleres
@@ -108,6 +120,10 @@ export const errors = {
     status: 409,
     message: "El participante ya está inscrito en este taller",
   },
+  inscripcion_no_confirmada: {
+    status: 409,
+    message: "La inscripción debe estar confirmada (no cancelada ni en lista de espera)",
+  },
 
   // Clases
   clase_no_encontrada: {
@@ -125,6 +141,22 @@ export const errors = {
   clase_taller_inmutable: {
     status: 403,
     message: "No se puede cambiar el taller de una clase ya creada",
+  },
+  clase_cancelada: {
+    status: 409,
+    message: "La clase está cancelada",
+  },
+  clase_modalidad_incoherente: {
+    status: 400,
+    message: "Modalidad incoherente: presencial no admite enlace de acceso; virtual requiere enlace y no admite institución",
+  },
+  clase_horario_invalido: {
+    status: 400,
+    message: "La hora de fin debe ser posterior a la hora de inicio",
+  },
+  facilitador_rol_invalido: {
+    status: 400,
+    message: "Solo los roles facilitador, administrador o superadmin pueden asignarse a una clase",
   },
   facilitador_ya_asignado_a_clase: {
     status: 409,
@@ -283,6 +315,10 @@ export const errors = {
   no_autorizado: {
     status: 403,
     message: "Acceso exclusivo para administradores",
+  },
+  acceso_denegado: {
+    status: 403,
+    message: "No tienes permisos para acceder a este recurso",
   },
   sin_token: {
     status: 401,

@@ -77,7 +77,7 @@ export const c_get_inscripciones_por_usuario = async (req, res, next) => {
       req.usuarios?.rol === "facilitador";
 
     if (!es_propio && !es_admin_o_facilitador) {
-      throwError(errors.usuario_protegido);
+      throwError(errors.acceso_denegado);
     }
 
     const usuario = await get_usuario_id(usuario_id);
@@ -102,6 +102,16 @@ export const c_get_inscripciones_por_menor = async (req, res, next) => {
     const menor = await get_menor_id(menor_id);
     if (!menor) {
       throwError(errors.menor_no_encontrado);
+    }
+
+    const es_admin_o_facilitador =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador" ||
+      req.usuarios?.rol === "facilitador";
+    const es_representante = menor.representante_id === req.usuarios?.id;
+
+    if (!es_admin_o_facilitador && !es_representante) {
+      throwError(errors.acceso_denegado);
     }
 
     const rows = await get_inscripciones_por_menor(menor_id);
@@ -141,6 +151,11 @@ export const c_post_inscripcion = async (req, res, next) => {
       req.usuarios?.rol === "superadmin" ||
       req.usuarios?.rol === "administrador";
 
+    // Solo un admin puede definir el estado inicial; el resto siempre queda confirmado
+    if (!es_admin) {
+      parseI.data.estado = "confirmado";
+    }
+
     //-------------------------------------------------------------
     if (parseI.data.usuario_id) {
       const usuario = await get_usuario_id(parseI.data.usuario_id);
@@ -148,8 +163,12 @@ export const c_post_inscripcion = async (req, res, next) => {
         throwError(errors.usuario_no_encontrado);
       }
 
+      if (usuario.estado !== "activo") {
+        throwError(errors.cuenta_inactiva);
+      }
+
       if (!es_admin && parseI.data.usuario_id !== req.usuarios.id) {
-        throwError(errors.usuario_protegido);
+        throwError(errors.acceso_denegado);
       }
 
       const ya_inscrito = await verificar_inscripcion_adulto(
@@ -165,8 +184,12 @@ export const c_post_inscripcion = async (req, res, next) => {
         throwError(errors.menor_no_encontrado);
       }
 
+      if (menor.estado !== "activo") {
+        throwError(errors.menor_inactivo);
+      }
+
       if (!es_admin && menor.representante_id !== req.usuarios.id) {
-        throwError(errors.usuario_protegido);
+        throwError(errors.acceso_denegado);
       }
 
       const ya_inscrito = await verificar_inscripcion_menor(
@@ -214,17 +237,18 @@ export const c_cambiar_estado_inscripcion = async (req, res, next) => {
     const inscripcion_actual = await get_inscripcion_id(id).catch(() => null);
     if (!inscripcion_actual) {
       if (!es_admin) {
-        throwError(errors.usuario_protegido);
+        throwError(errors.acceso_denegado);
       }
       throwError(errors.inscripcion_no_encontrada);
     }
 
-    const es_dueno =
-      (inscripcion_actual.usuario_id && inscripcion_actual.usuario_id === req.usuarios?.id) ||
-      (inscripcion_actual.inscrito_por && inscripcion_actual.inscrito_por === req.usuarios?.id);
+    const es_propio =
+      inscripcion_actual.usuario_id === req.usuarios?.id ||
+      inscripcion_actual.inscrito_por === req.usuarios?.id ||
+      inscripcion_actual.representante_id === req.usuarios?.id;
 
-    if (!es_admin && !es_dueno) {
-      throwError(errors.usuario_protegido);
+    if (!es_admin && !es_propio) {
+      throwError(errors.acceso_denegado);
     }
 
     if (!es_admin && estado !== "cancelado") {

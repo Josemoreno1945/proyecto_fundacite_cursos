@@ -16,7 +16,6 @@ import {
   login,
   registro,
   c_get_roles_disponibles,
-  c_get_catalogos_registro,
   c_validar_paso_registro,
   olvido_contrasena,
   cambiar_contrasena,
@@ -59,7 +58,6 @@ router.post("/login", login_limiter, evitar_duplicados(1), login);
 router.post("/registro", evitar_duplicados(3), registro);
 router.post("/validar_registro", c_validar_paso_registro);
 router.get("/roles_usuarios", c_get_roles_disponibles);
-router.get("/catalogos_registro", c_get_catalogos_registro);
 
 //---------------------------------Recuperación de Contraseña-----------------
 

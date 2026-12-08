@@ -10,6 +10,7 @@ const institucion_schemas = z.object({
     .string()
     .max(500, "La dirección no debe exceder los 500 caracteres")
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
 
@@ -26,6 +27,6 @@ const institucion_schemas = z.object({
 });
 
 export const institucion_put_schemas = institucion_schemas
-  .partial()
-  .extend({ estado: institucion_schemas.shape.estado.removeDefault().optional() });
+  .omit({ estado: true })
+  .partial();
 export default institucion_schemas;

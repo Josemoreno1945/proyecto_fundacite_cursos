@@ -81,12 +81,12 @@ export const c_post_parroquia = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const municipio = await get_municipio_id(data.municipio_id);
+    const municipio = await get_municipio_id(parseP.data.municipio_id);
     if (!municipio) {
       throwError(errors.municipio_no_encontrado);
     }
 
-    const parroquia_existe = await get_parroquia_por_nombre(data.nombre, data.municipio_id);
+    const parroquia_existe = await get_parroquia_por_nombre(parseP.data.nombre, parseP.data.municipio_id);
     if (parroquia_existe) {
       throwError(errors.parroquia_duplicada);
     }
@@ -114,7 +114,7 @@ export const c_put_parroquia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseP.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -125,17 +125,17 @@ export const c_put_parroquia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (data.municipio_id) {
-      const municipio = await get_municipio_id(data.municipio_id);
+    if (parseP.data.municipio_id) {
+      const municipio = await get_municipio_id(parseP.data.municipio_id);
       if (!municipio) {
         throwError(errors.municipio_no_encontrado);
       }
     }
 
     //--------------------------------------------------------------
-    if (data.nombre || data.municipio_id) {
-      const municipio_id_a_usar = data.municipio_id ?? parroquia_actual.municipio_id;
-      const nombre_a_usar = data.nombre ?? parroquia_actual.nombre;
+    if (parseP.data.nombre || parseP.data.municipio_id) {
+      const municipio_id_a_usar = parseP.data.municipio_id ?? parroquia_actual.municipio_id;
+      const nombre_a_usar = parseP.data.nombre ?? parroquia_actual.nombre;
       const parroquia_existe = await get_parroquia_por_nombre(nombre_a_usar, municipio_id_a_usar, id);
       if (parroquia_existe) {
         throwError(errors.parroquia_duplicada);

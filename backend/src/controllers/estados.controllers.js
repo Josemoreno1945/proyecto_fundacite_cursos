@@ -62,7 +62,7 @@ export const c_post_estado = async (req, res, next) => {
       });
     }
     //-------------------------------------------------------------
-    const estado_existe = await get_estado_por_nombre(data.nombre);
+    const estado_existe = await get_estado_por_nombre(parseE.data.nombre);
     if (estado_existe) {
       throwError(errors.estado_duplicado);
     }
@@ -90,13 +90,13 @@ export const c_put_estado = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseE.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
     //--------------------------------------------------------------
-    if (data.nombre) {
-      const estado_existe = await get_estado_por_nombre(data.nombre, id);
+    if (parseE.data.nombre) {
+      const estado_existe = await get_estado_por_nombre(parseE.data.nombre, id);
       if (estado_existe) {
         throwError(errors.estado_duplicado);
       }

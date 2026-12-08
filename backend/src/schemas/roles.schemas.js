@@ -14,6 +14,7 @@ const roles_schemas = z.object({
     .string()
     .max(255, "La descripción no debe exceder los 255 caracteres")
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
 
@@ -23,6 +24,6 @@ const roles_schemas = z.object({
 });
 
 export const roles_put_schemas = roles_schemas
-  .partial()
-  .extend({ estado: roles_schemas.shape.estado.removeDefault().optional() });
+  .omit({ estado: true })
+  .partial();
 export default roles_schemas;

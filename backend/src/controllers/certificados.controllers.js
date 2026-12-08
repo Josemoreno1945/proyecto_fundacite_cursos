@@ -42,10 +42,27 @@ export const c_get_certificados = async (req, res, next) => {
 export const c_get_certificado_id = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
     const row = await get_certificado_id(id);
     if (!row) {
       throwError(errors.certificado_no_encontrado);
     }
+
+    const es_propio =
+      row.usuario_id === req.usuarios?.id ||
+      row.inscrito_por === req.usuarios?.id ||
+      row.representante_id === req.usuarios?.id;
+
+    if (!es_admin && !es_propio) {
+      throwError(errors.acceso_denegado);
+    }
+
+    delete row.usuario_id;
+    delete row.inscrito_por;
+    delete row.representante_id;
     res.json(row);
   } catch (error) {
     next(error);
@@ -83,6 +100,18 @@ export const c_get_certificado_por_inscripcion = async (req, res, next) => {
       throwError(errors.inscripcion_no_encontrada);
     }
 
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+    const es_propio =
+      inscripcion.usuario_id === req.usuarios?.id ||
+      inscripcion.inscrito_por === req.usuarios?.id ||
+      inscripcion.representante_id === req.usuarios?.id;
+
+    if (!es_admin && !es_propio) {
+      throwError(errors.acceso_denegado);
+    }
+
     const row = await get_certificado_por_inscripcion(inscripcion_id);
     if (!row) {
       throwError(errors.certificado_no_encontrado);
@@ -107,12 +136,16 @@ export const c_post_certificado = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const inscripcion = await get_inscripcion_id(data.inscripcion_id);
+    const inscripcion = await get_inscripcion_id(parseC.data.inscripcion_id);
     if (!inscripcion) {
       throwError(errors.inscripcion_no_encontrada);
     }
 
-    const certificado_existe = await get_certificado_por_inscripcion(data.inscripcion_id);
+    if (inscripcion.estado !== "confirmado") {
+      throwError(errors.inscripcion_no_confirmada);
+    }
+
+    const certificado_existe = await get_certificado_por_inscripcion(parseC.data.inscripcion_id);
     if (certificado_existe) {
       throwError(errors.certificado_duplicado);
     }

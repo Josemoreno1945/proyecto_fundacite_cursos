@@ -107,6 +107,7 @@ export const get_inscripcion_id = async (id) => {
         i.taller_id,
         i.usuario_id,
         i.inscrito_por,
+        m.representante_id,
         t.nombre AS taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
@@ -176,7 +177,9 @@ export const post_inscripcion = async (data) => {
       throwError(errors.taller_inactivo);
     }
 
-    if (taller.cupos_disponibles <= 0) {
+    const estado_inicial = data.estado ?? "confirmado";
+
+    if (estado_inicial === "confirmado" && taller.cupos_disponibles <= 0) {
       throwError(errors.taller_sin_cupos);
     }
 
@@ -202,14 +205,16 @@ export const post_inscripcion = async (data) => {
       data.usuario_id ?? null,
       data.menor_id ?? null,
       data.inscrito_por,
-      data.estado ?? "confirmado",
+      estado_inicial,
     ];
     const inscripcionRes = await client.query(queryInscripcion, valuesInscripcion);
 
-    await client.query(
-      "UPDATE talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
-      [data.taller_id]
-    );
+    if (estado_inicial === "confirmado") {
+      await client.query(
+        "UPDATE talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
+        [data.taller_id]
+      );
+    }
 
     await client.query("COMMIT");
     return inscripcionRes.rows[0];
@@ -221,6 +226,8 @@ export const post_inscripcion = async (data) => {
   }
 };
 
+
+//pq cambiar estado no es solo un update mejor , osea veo q es un coñazo 
 //-------------------------------Cambiar estado-----------------------------------------
 export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
   const client = await pool.connect();
@@ -240,16 +247,26 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
 
     if (estado_anterior === "confirmado" && nuevo_estado !== "confirmado") {
       await client.query(
+        "SELECT id FROM talleres WHERE id = $1 FOR UPDATE",
+        [inscripcion.taller_id]
+      );
+      await client.query(
         "UPDATE talleres SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW() WHERE id = $1 AND cupos_disponibles < cupos_totales",
         [inscripcion.taller_id]
       );
     } else if (estado_anterior !== "confirmado" && nuevo_estado === "confirmado") {
       const tallerRes = await client.query(
-        "SELECT id, cupos_disponibles FROM talleres WHERE id = $1 FOR UPDATE",
+        "SELECT id, cupos_disponibles, estado FROM talleres WHERE id = $1 FOR UPDATE",
         [inscripcion.taller_id]
       );
       const taller = tallerRes.rows[0];
-      if (!taller || taller.cupos_disponibles <= 0) {
+      if (!taller) {
+        throwError(errors.taller_no_encontrado);
+      }
+      if (taller.estado !== "activo") {
+        throwError(errors.taller_inactivo);
+      }
+      if (taller.cupos_disponibles <= 0) {
         throwError(errors.taller_sin_cupos);
       }
       await client.query(

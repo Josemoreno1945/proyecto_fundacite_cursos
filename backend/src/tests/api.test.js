@@ -37,16 +37,6 @@ describe('Pruebas Generales del Sistema', () => {
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/catalogos_registro - Catálogos reales (enums + roles) para registro', async () => {
-    const res = await request(app).get('/api/catalogos_registro');
-    expect(res.status).toBe(200);
-    expect(Array.isArray(res.body.sexo)).toBe(true);
-    expect(res.body.sexo.length).toBeGreaterThan(0);
-    expect(Array.isArray(res.body.nivel_instruccion)).toBe(true);
-    expect(res.body.nivel_instruccion.length).toBeGreaterThan(0);
-    expect(Array.isArray(res.body.roles)).toBe(true);
-  });
-
   it('POST /api/validar_registro - Rechazar paso 1 incompleto con errores Zod en español', async () => {
     const res = await request(app)
       .post('/api/validar_registro')

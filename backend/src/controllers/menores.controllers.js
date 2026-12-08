@@ -94,6 +94,17 @@ export const c_get_menor_id = async (req, res, next) => {
     if (!rows) {
       throwError(errors.menor_no_encontrado);
     }
+
+    const es_admin_o_facilitador =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador" ||
+      req.usuarios?.rol === "facilitador";
+    const es_representante = rows.representante_id === req.usuarios?.id;
+
+    if (!es_admin_o_facilitador && !es_representante) {
+      throwError(errors.acceso_denegado);
+    }
+
     res.json(rows);
   } catch (error) {
     next(error);
@@ -116,7 +127,16 @@ export const c_get_menor_por_cedula = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_menor = async (req, res, next) => {
   try {
-    const data = req.body;
+    const data = { ...req.body };
+
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
+    if (!es_admin) {
+      data.representante_id = req.usuarios.id;
+      data.estado = "activo";
+    }
 
     const parseM = menor_schemas.safeParse(data);
     if (!parseM.success) {
@@ -127,20 +147,20 @@ export const c_post_menor = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const representante = await get_usuario_id(data.representante_id);
+    const representante = await get_usuario_id(parseM.data.representante_id);
     if (!representante) {
       throwError(errors.usuario_no_encontrado);
     }
 
-    if (data.institucion_id) {
-      const institucion = await get_institucion_id(data.institucion_id);
+    if (parseM.data.institucion_id) {
+      const institucion = await get_institucion_id(parseM.data.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
       }
     }
 
-    if (data.cedula) {
-      const cedula_existe = await get_menor_por_cedula(data.cedula);
+    if (parseM.data.cedula) {
+      const cedula_existe = await get_menor_por_cedula(parseM.data.cedula);
       if (cedula_existe) {
         throwError(errors.menor_cedula_duplicada);
       }
@@ -169,7 +189,7 @@ export const c_put_menor = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseM.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -184,26 +204,40 @@ export const c_put_menor = async (req, res, next) => {
       req.usuarios?.rol === "administrador";
 
     if (!es_admin && menor_actual.representante_id !== req.usuarios?.id) {
-      throwError(errors.usuario_protegido);
+      throwError(errors.acceso_denegado);
+    }
+
+    if (!es_admin) {
+      if (
+        parseM.data.representante_id !== undefined &&
+        parseM.data.representante_id !== req.usuarios?.id
+      ) {
+        throwError(errors.no_autorizado);
+      }
+      delete parseM.data.representante_id;
+    }
+
+    if (Object.keys(parseM.data).length === 0) {
+      throwError(errors.campos_faltantes);
     }
 
     //--------------------------------------------------------------
-    if (data.representante_id) {
-      const representante = await get_usuario_id(data.representante_id);
+    if (parseM.data.representante_id) {
+      const representante = await get_usuario_id(parseM.data.representante_id);
       if (!representante) {
         throwError(errors.usuario_no_encontrado);
       }
     }
 
-    if (data.institucion_id) {
-      const institucion = await get_institucion_id(data.institucion_id);
+    if (parseM.data.institucion_id) {
+      const institucion = await get_institucion_id(parseM.data.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
       }
     }
 
-    if (data.cedula) {
-      const cedula_existe = await get_menor_por_cedula(data.cedula, id);
+    if (parseM.data.cedula) {
+      const cedula_existe = await get_menor_por_cedula(parseM.data.cedula, id);
       if (cedula_existe) {
         throwError(errors.menor_cedula_duplicada);
       }

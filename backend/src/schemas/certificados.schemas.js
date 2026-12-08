@@ -22,9 +22,9 @@ const certificado_schemas = z.object({
     .string()
     .url("El archivo debe ser una URL válida")
     .optional()
+    .nullable()
     .or(z.literal(""))
-    .transform((val) => (val === "" || val === undefined ? null : val)),
+    .transform((val) => (val === "" ? null : val)),
 });
 
-export const certificado_put_schemas = certificado_schemas.partial();
 export default certificado_schemas;

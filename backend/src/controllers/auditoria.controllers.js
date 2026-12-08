@@ -95,8 +95,8 @@ export const c_post_auditoria = async (req, res, next) => {
       });
     }
 
-    if (data.usuario_id) {
-      const usuario = await get_usuario_id(data.usuario_id);
+    if (parseA.data.usuario_id) {
+      const usuario = await get_usuario_id(parseA.data.usuario_id);
       if (!usuario) {
         throwError(errors.usuario_no_encontrado);
       }

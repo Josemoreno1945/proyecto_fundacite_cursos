@@ -42,6 +42,7 @@ export const base_usuario_schemas = z.object({
     .email("Debe ser un correo electrónico válido")
     .max(150, "El correo no debe exceder los 150 caracteres")
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
     
@@ -49,6 +50,7 @@ export const base_usuario_schemas = z.object({
     .string()
     .max(20, "El teléfono no debe exceder los 20 caracteres")
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
 }).merge(contrasena_schemas);
@@ -59,8 +61,7 @@ const usuario_schemas = base_usuario_schemas.refine((data) => data.correo || dat
 });
 
 export const usuario_put_schemas = base_usuario_schemas
-  .omit({ contrasena: true })
-  .partial()
-  .extend({ estado: base_usuario_schemas.shape.estado.removeDefault().optional() });
+  .omit({ contrasena: true, estado: true })
+  .partial();
 
 export default usuario_schemas;

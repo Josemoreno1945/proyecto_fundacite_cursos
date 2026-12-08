@@ -15,7 +15,9 @@ const menor_schemas = z.object({
     .string()
     .max(20, "La cédula no debe exceder los 20 caracteres")
     .optional()
-    .nullable(),
+    .nullable()
+    .or(z.literal(""))
+    .transform((val) => (val === "" ? null : val)),
 
   primer_nombre: z
     .string()
@@ -29,7 +31,8 @@ const menor_schemas = z.object({
 
   fecha_nacimiento: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato YYYY-MM-DD"),
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato YYYY-MM-DD")
+    .refine((val) => !Number.isNaN(Date.parse(val)), "La fecha no es válida"),
 
   sexo: z
     .enum(["femenino", "masculino", "otro"]),
@@ -48,6 +51,6 @@ const menor_schemas = z.object({
 });
 
 export const menor_put_schemas = menor_schemas
-  .partial()
-  .extend({ estado: menor_schemas.shape.estado.removeDefault().optional() });
+  .omit({ estado: true })
+  .partial();
 export default menor_schemas;

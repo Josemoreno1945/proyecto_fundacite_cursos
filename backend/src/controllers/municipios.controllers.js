@@ -81,12 +81,12 @@ export const c_post_municipio = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const estado = await get_estado_id(data.estado_id);
+    const estado = await get_estado_id(parseM.data.estado_id);
     if (!estado) {
       throwError(errors.estado_no_encontrado);
     }
 
-    const municipio_existe = await get_municipio_por_nombre(data.nombre, data.estado_id);
+    const municipio_existe = await get_municipio_por_nombre(parseM.data.nombre, parseM.data.estado_id);
     if (municipio_existe) {
       throwError(errors.municipio_duplicado);
     }
@@ -114,7 +114,7 @@ export const c_put_municipio = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseM.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -125,17 +125,17 @@ export const c_put_municipio = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (data.estado_id) {
-      const estado = await get_estado_id(data.estado_id);
+    if (parseM.data.estado_id) {
+      const estado = await get_estado_id(parseM.data.estado_id);
       if (!estado) {
         throwError(errors.estado_no_encontrado);
       }
     }
 
     //--------------------------------------------------------------
-    if (data.nombre || data.estado_id) {
-      const estado_id_a_usar = data.estado_id ?? municipio_actual.estado_id;
-      const nombre_a_usar = data.nombre ?? municipio_actual.nombre;
+    if (parseM.data.nombre || parseM.data.estado_id) {
+      const estado_id_a_usar = parseM.data.estado_id ?? municipio_actual.estado_id;
+      const nombre_a_usar = parseM.data.nombre ?? municipio_actual.nombre;
       const municipio_existe = await get_municipio_por_nombre(nombre_a_usar, estado_id_a_usar, id);
       if (municipio_existe) {
         throwError(errors.municipio_duplicado);

@@ -16,10 +16,27 @@ import {
 
 import { get_taller_id } from "../models/talleres.models.js";
 import { get_usuario_id } from "../models/usuarios.models.js";
+import { get_institucion_id } from "../models/instituciones.models.js";
 
 import clases_schemas, { clases_put_schemas } from "../schemas/clases.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+
+
+
+
+
+
+const validar_modalidad_clase = (modalidad, institucion_id, enlace_acceso) => {
+  if (modalidad === "presencial" && enlace_acceso) {
+    throwError(errors.clase_modalidad_incoherente);
+  }
+
+  if (modalidad === "virtual" && (!enlace_acceso || institucion_id)) {
+    throwError(errors.clase_modalidad_incoherente);
+  }
+};
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_titulo_clase = async (req, res, next) => {
@@ -204,15 +221,28 @@ export const c_post_clases = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const taller = await get_taller_id(data.taller_id);
+    const taller = await get_taller_id(parseC.data.taller_id);
     if (!taller) {
       throwError(errors.taller_no_encontrado);
     }
 
-    const numero_existe = await get_clase_por_numero(data.taller_id, data.numero_clase);
+    const numero_existe = await get_clase_por_numero(parseC.data.taller_id, parseC.data.numero_clase);
     if (numero_existe) {
       throwError(errors.clase_numero_duplicado);
     }
+
+    if (parseC.data.institucion_id) {
+      const institucion = await get_institucion_id(parseC.data.institucion_id);
+      if (!institucion) {
+        throwError(errors.institucion_no_encontrada);
+      }
+    }
+
+    validar_modalidad_clase(
+      parseC.data.modalidad,
+      parseC.data.institucion_id,
+      parseC.data.enlace_acceso
+    );
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
@@ -241,7 +271,7 @@ export const c_put_clases = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseC.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -267,7 +297,7 @@ export const c_put_clases = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-      if (parseC.data.numero_clase) {
+    if (parseC.data.numero_clase) {
       const numero_existe = await get_clase_por_numero(clase_actual.taller_id, parseC.data.numero_clase, id);
       if (numero_existe) {
         throwError(errors.clase_numero_duplicado);

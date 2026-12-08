@@ -46,7 +46,7 @@ export const c_post_permiso = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const permiso_existe = await get_permiso_por_nombre(data.nombre);
+    const permiso_existe = await get_permiso_por_nombre(parseP.data.nombre);
     if (permiso_existe) {
       throwError(errors.permiso_duplicado);
     }

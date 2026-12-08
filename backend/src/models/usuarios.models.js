@@ -312,7 +312,7 @@ export const filtro_rol = async (nombre) => {
 export const cambiar_estado_usuario = async (id, estado) => {
   const query = `
   UPDATE usuarios
-  SET estado = $1
+  SET estado = $1, actualizado_en = NOW()
   WHERE id = $2
   RETURNING *;
   `;
@@ -324,7 +324,7 @@ export const cambiar_estado_usuario = async (id, estado) => {
 export const put_contrasena = async (hashed, id) => {
   const query = `
         UPDATE usuarios 
-        SET contrasena = $1 
+        SET contrasena = $1, actualizado_en = NOW() 
         WHERE id = $2 
         RETURNING *
         `;
@@ -346,21 +346,4 @@ export const get_roles_disponibles = async () => {
   `;
   const result = await pool.query(query);
   return result.rows;
-};
-
-export const get_catalogos_registro = async () => {
-  const [enums_result, roles] = await Promise.all([
-    pool.query(`
-      SELECT
-        enum_range(NULL::genero)::text[] AS sexo,
-        enum_range(NULL::nivel_instruccion)::text[] AS nivel_instruccion;
-    `),
-    get_roles_disponibles(),
-  ]);
-
-  return {
-    sexo: enums_result.rows[0]?.sexo || [],
-    nivel_instruccion: enums_result.rows[0]?.nivel_instruccion || [],
-    roles,
-  };
 };

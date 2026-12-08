@@ -81,10 +81,20 @@ export const c_get_notificaciones_por_usuario = async (req, res, next) => {
 export const c_get_notificacion_id = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const es_admin =
+      req.usuarios?.rol === "superadmin" ||
+      req.usuarios?.rol === "administrador";
+
     const row = await get_notificacion_id(id);
     if (!row) {
       throwError(errors.notificacion_no_encontrada);
     }
+
+    if (!es_admin && row.usuario_id !== req.usuarios?.id) {
+      throwError(errors.acceso_denegado);
+    }
+
+    delete row.usuario_id;
     res.json(row);
   } catch (error) {
     next(error);
@@ -105,12 +115,12 @@ export const c_post_notificacion = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const usuario = await get_usuario_id(data.usuario_id);
+    const usuario = await get_usuario_id(parseN.data.usuario_id);
     if (!usuario) {
       throwError(errors.usuario_no_encontrado);
     }
 
-    const taller = await get_taller_id(data.taller_id);
+    const taller = await get_taller_id(parseN.data.taller_id);
     if (!taller) {
       throwError(errors.taller_no_encontrado);
     }

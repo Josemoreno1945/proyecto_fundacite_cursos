@@ -30,5 +30,4 @@ const inscripcion_schemas = base_inscripcion_schemas.refine(
   }
 );
 
-export const inscripcion_put_schemas = base_inscripcion_schemas.partial();
 export default inscripcion_schemas;

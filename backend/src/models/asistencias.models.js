@@ -55,8 +55,16 @@ export const get_asistencia_id = async (id) => {
     SELECT
         a.id,
         a.asistio,
-        a.registrado_en
+        a.registrado_en,
+        c.estado AS clase_estado,
+        i.estado AS inscripcion_estado,
+        i.usuario_id,
+        i.inscrito_por,
+        m.representante_id
     FROM asistencias a
+    JOIN clases c ON c.id = a.clase_id
+    JOIN inscripciones i ON i.id = a.inscripcion_id
+    LEFT JOIN menores m ON m.id = i.menor_id
     WHERE a.id = $1
   `;
   const result = await pool.query(query, [id]);

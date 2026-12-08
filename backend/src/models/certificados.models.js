@@ -49,7 +49,10 @@ export const get_certificado_id = async (id) => {
         m.primer_nombre AS menor_nombre,
         m.primer_apellido AS menor_apellido,
         m.cedula AS menor_cedula,
-        c.creado_en
+        c.creado_en,
+        i.usuario_id,
+        i.inscrito_por,
+        m.representante_id
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
     JOIN talleres t ON t.id = i.taller_id
@@ -76,10 +79,8 @@ export const get_certificado_por_codigo = async (codigo_verificacion) => {
         t.area,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
-        u.cedula AS usuario_cedula,
         m.primer_nombre AS menor_nombre,
-        m.primer_apellido AS menor_apellido,
-        m.cedula AS menor_cedula
+        m.primer_apellido AS menor_apellido
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
     JOIN talleres t ON t.id = i.taller_id

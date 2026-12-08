@@ -104,7 +104,7 @@ export const c_post_rol = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const rol_existe = await get_rol_por_nombre(data.nombre);
+    const rol_existe = await get_rol_por_nombre(parseR.data.nombre);
     if (rol_existe) {
       throwError(errors.rol_duplicado);
     }
@@ -138,13 +138,13 @@ export const c_put_rol = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseR.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
     //--------------------------------------------------------------
-    if (data.nombre) {
-      const rol_existe = await get_rol_por_nombre(data.nombre, id);
+    if (parseR.data.nombre) {
+      const rol_existe = await get_rol_por_nombre(parseR.data.nombre, id);
       if (rol_existe) {
         throwError(errors.rol_duplicado);
       }

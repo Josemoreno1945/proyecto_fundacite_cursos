@@ -20,8 +20,9 @@ export const base_clases_schemas = z.object({
   descripcion: z
     .string()
     .optional()
+    .nullable()
     .or(z.literal(""))
-    .transform((val) => (val === "" || val === undefined ? null : val)),
+    .transform((val) => (val === "" ? null : val)),
 
   fecha: z
     .string()
@@ -51,7 +52,7 @@ export const base_clases_schemas = z.object({
     .optional()
     .nullable()
     .or(z.literal(""))
-    .transform((val) => (val === "" || val === undefined ? null : val)),
+    .transform((val) => (val === "" ? null : val)),
 
   estado: z
     .enum(["pendiente", "en_curso", "culminada", "cancelada"])
@@ -59,6 +60,7 @@ export const base_clases_schemas = z.object({
 });
 
 export const clases_put_schemas = base_clases_schemas
+  .omit({ estado: true })
   .partial()
   .refine(
     (data) => !data.hora_inicio || !data.hora_fin || data.hora_fin > data.hora_inicio,

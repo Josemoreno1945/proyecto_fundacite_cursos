@@ -9,6 +9,7 @@ const permiso_schemas = z.object({
   descripcion: z
     .string()
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
 });

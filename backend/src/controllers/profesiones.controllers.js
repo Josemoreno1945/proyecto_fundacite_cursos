@@ -64,7 +64,7 @@ export const c_post_profesion = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const profesion_existe = await get_profesion_por_nombre(data.nombre);
+    const profesion_existe = await get_profesion_por_nombre(parseP.data.nombre);
     if (profesion_existe) {
       throwError(errors.profesion_duplicada);
     }
@@ -92,13 +92,13 @@ export const c_put_profesion = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseP.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
     //--------------------------------------------------------------
-    if (data.nombre) {
-      const profesion_existe = await get_profesion_por_nombre(data.nombre, id);
+    if (parseP.data.nombre) {
+      const profesion_existe = await get_profesion_por_nombre(parseP.data.nombre, id);
       if (profesion_existe) {
         throwError(errors.profesion_duplicada);
       }

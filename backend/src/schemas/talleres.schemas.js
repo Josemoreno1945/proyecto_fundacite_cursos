@@ -9,6 +9,7 @@ const taller_schemas = z.object({
   descripcion: z
     .string()
     .optional()
+    .nullable()
     .or(z.literal(""))
     .transform((val) => (val === "" ? null : val)),
 
@@ -18,7 +19,8 @@ const taller_schemas = z.object({
       "programacion", "electronica", "alfabetizacion_tecnologica",
       "telecomunicaciones", "agroecologia", "ciencias_naturales",
       "diseno_multimedia", "otro",
-    ]),
+    ])
+    .default("otro"),
 
   dirigido_a: z
     .enum(["adultos", "ninos"]),

@@ -141,7 +141,6 @@ export const put_clase = async (id, data) => {
     "modalidad",
     "institucion_id",
     "enlace_acceso",
-    "estado",
   ];
 
   const fields = [];

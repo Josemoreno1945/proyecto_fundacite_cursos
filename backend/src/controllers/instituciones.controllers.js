@@ -102,12 +102,12 @@ export const c_post_institucion = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const parroquia = await get_parroquia_id(data.parroquia_id);
+    const parroquia = await get_parroquia_id(parseI.data.parroquia_id);
     if (!parroquia) {
       throwError(errors.parroquia_no_encontrada);
     }
 
-    const institucion_existe = await get_institucion_por_nombre(data.nombre);
+    const institucion_existe = await get_institucion_por_nombre(parseI.data.nombre);
     if (institucion_existe) {
       throwError(errors.institucion_duplicada);
     }
@@ -135,7 +135,7 @@ export const c_put_institucion = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(data).length === 0) {
+    if (Object.keys(parseI.data).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -146,16 +146,16 @@ export const c_put_institucion = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (data.parroquia_id) {
-      const parroquia = await get_parroquia_id(data.parroquia_id);
+    if (parseI.data.parroquia_id) {
+      const parroquia = await get_parroquia_id(parseI.data.parroquia_id);
       if (!parroquia) {
         throwError(errors.parroquia_no_encontrada);
       }
     }
 
     //--------------------------------------------------------------
-    if (data.nombre) {
-      const institucion_existe = await get_institucion_por_nombre(data.nombre, id);
+    if (parseI.data.nombre) {
+      const institucion_existe = await get_institucion_por_nombre(parseI.data.nombre, id);
       if (institucion_existe) {
         throwError(errors.institucion_duplicada);
       }
