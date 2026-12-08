@@ -158,29 +158,6 @@ export const cambiar_estado_taller = async (id, estado) => {
   return result.rows[0];
 };
 
-//-------------------------------Descontar / restaurar cupo-----------------------------------------
-export const descontar_cupo = async (id) => {
-  const query = `
-  UPDATE talleres
-  SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW()
-  WHERE id = $1 AND cupos_disponibles > 0
-  RETURNING *;
-  `;
-  const result = await pool.query(query, [id]);
-  return result.rows[0];
-};
-
-export const restaurar_cupo = async (id) => {
-  const query = `
-  UPDATE talleres
-  SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW()
-  WHERE id = $1 AND cupos_disponibles < cupos_totales
-  RETURNING *;
-  `;
-  const result = await pool.query(query, [id]);
-  return result.rows[0];
-};
-
 //-------------------------------Filtros-----------------------------------------
 export const filtro_nombre_taller = async (nombre) => {
   const query = `

@@ -242,7 +242,7 @@ export const c_put_asistencia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (Object.keys(parseA.data).length === 0 || !parseA.data.asistio) {
+    if (!parseA.data.asistio) {
       throwError(errors.campos_faltantes);
     }
 

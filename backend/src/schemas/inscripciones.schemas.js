@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const base_inscripcion_schemas = z.object({
+const base_inscripcion_schemas = z.object({
   taller_id: z
     .string()
     .uuid("El ID del taller debe ser un UUID válido"),

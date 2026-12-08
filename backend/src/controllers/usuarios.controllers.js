@@ -162,7 +162,6 @@ export const c_get_correo = async (req, res, next) => {
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }
-    delete rows.contrasena;
     res.json(rows);
   } catch (error) {
     next(error);
@@ -177,7 +176,6 @@ export const c_get_usuario_por_cedula = async (req, res, next) => {
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }
-    delete rows.contrasena;
     res.json(rows);
   } catch (error) {
     next(error);
@@ -319,22 +317,13 @@ export const c_editar_usuario = async (req, res, next) => {
     await validar_institucion_para_rol(institucion_id, usuario_actual.rol);
 
     //--------------------------------------------------------------
-    const datos_a_actualizar = {};
-    if (correo !== undefined) datos_a_actualizar.correo = correo;
-    if (telefono !== undefined) datos_a_actualizar.telefono = telefono;
-    if (institucion_id !== undefined) datos_a_actualizar.institucion_id = institucion_id;
-
-    if (Object.keys(datos_a_actualizar).length === 0) {
-      throwError(errors.campos_faltantes);
-    }
-
     const correo_final = correo !== undefined ? correo : usuario_actual.correo;
     const telefono_final = telefono !== undefined ? telefono : usuario_actual.telefono;
     if (!correo_final && !telefono_final) {
       throwError(errors.contacto_requerido);
     }
 
-    const rows = await put_usuario(id, datos_a_actualizar);
+    const rows = await put_usuario(id, parseU.data);
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }

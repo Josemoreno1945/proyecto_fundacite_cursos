@@ -17,7 +17,7 @@ export const hora_a_segundos = (hora) => {
   return hh * 3600 + mm * 60 + ss;
 };
 
-export const base_clases_schemas = z.object({
+const base_clases_schemas = z.object({
   taller_id: z
     .string()
     .uuid("El ID del taller debe ser un UUID válido"),

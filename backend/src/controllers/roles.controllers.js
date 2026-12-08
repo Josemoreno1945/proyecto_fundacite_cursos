@@ -116,12 +116,7 @@ export const c_post_rol = async (req, res, next) => {
     }
     //--------------------------------------------------------------
 
-    const datos_para_guardar = {
-      ...parseR.data,
-      estado: parseR.data.estado,
-    };
-
-    const row = await post_rol(datos_para_guardar);
+    const row = await post_rol(parseR.data);
     return send_success(res, success_messages.rol_creado, row);
   } catch (error) {
     next(error);

@@ -122,6 +122,14 @@ export const errors = {
     status: 409,
     message: "Solo se pueden emitir certificados para talleres en curso o culminados",
   },
+  taller_sin_clases: {
+    status: 409,
+    message: "El taller no tiene clases válidas registradas para calcular la asistencia",
+  },
+  taller_sin_clases_realizadas: {
+    status: 409,
+    message: "El taller aún no tiene clases iniciadas o culminadas para emitir certificados",
+  },
   transicion_estado_invalida: {
     status: 409,
     message: "Transición de estado no permitida",
@@ -139,6 +147,14 @@ export const errors = {
   inscripcion_no_confirmada: {
     status: 409,
     message: "La inscripción debe estar confirmada (no cancelada ni en lista de espera)",
+  },
+  inscripcion_taller_finalizado: {
+    status: 409,
+    message: "No se puede modificar la inscripción porque el taller ya culminó o fue cancelado",
+  },
+  inscripcion_con_certificado: {
+    status: 409,
+    message: "No se puede modificar el estado de la inscripción porque tiene un certificado emitido",
   },
 
   // Clases
@@ -161,6 +177,10 @@ export const errors = {
   clase_cancelada: {
     status: 409,
     message: "La clase está cancelada",
+  },
+  clase_no_iniciada: {
+    status: 409,
+    message: "No se puede registrar ni modificar asistencia en una clase que aún está pendiente",
   },
   clase_modalidad_incoherente: {
     status: 400,
@@ -201,6 +221,10 @@ export const errors = {
     status: 403,
     message: "El certificado está anulado y no puede usarse",
   },
+  asistencia_insuficiente_certificado: {
+    status: 409,
+    message: "El participante no registra asistencias válidas en este taller para emitir el certificado",
+  },
 
   // Asistencias
   asistencia_no_encontrada: {
@@ -210,6 +234,10 @@ export const errors = {
   asistencia_duplicada: {
     status: 409,
     message: "Ya existe un registro de asistencia para esta clase e inscripción",
+  },
+  asistencia_bloqueada_por_certificado: {
+    status: 409,
+    message: "No se puede registrar ni modificar asistencia porque la inscripción ya tiene un certificado emitido",
   },
 
   // Auditoría
@@ -329,14 +357,6 @@ export const errors = {
   violacion_de_no_nulo: {
     status: 400,
     message: "El valor no puede ser nulo",
-  },
-  incoherencia_de_tipo_de_dato: {
-    status: 400,
-    message: "Tipo de dato incorrecto en la consulta",
-  },
-  fila_no_encontrada: {
-    status: 404,
-    message: "No se encontraron datos para la consulta",
   },
 
   // Errores de autenticación o token
