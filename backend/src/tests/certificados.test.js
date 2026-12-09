@@ -9,7 +9,7 @@ import app from '../app.js';
 const tokenAdmin = jwt.sign(
   {
     id: 'c476dd23-7a6a-462d-a21d-2336e3d3be70',
-    username: 'superadmin',
+    cedula: '31242343',
     rol: 'superadmin'
   },
   process.env.JWT_SECRET || 'secret',
@@ -19,7 +19,7 @@ const tokenAdmin = jwt.sign(
 const tokenParticipante = jwt.sign(
   {
     id: 'd2ed4522-4fc4-4a88-a74c-04f86daeeb3e',
-    username: 'participante_test',
+    cedula: '20000002',
     rol: 'participante'
   },
   process.env.JWT_SECRET || 'secret',
@@ -27,8 +27,8 @@ const tokenParticipante = jwt.sign(
 );
 
 // IDs reales de la base de datos para pruebas
-const CERTIFICADO_ID = 'ce1b2c3d-0001-0001-0001-000000000001';
-const INSCRIPCION_ID = 'in1b2c3d-0001-0001-0001-000000000001';
+const CERTIFICADO_ID = 'ce1b2c3d-0001-4001-8001-000000000001';
+const INSCRIPCION_ID = '1a1b2c3d-0001-4001-8001-000000000001';
 const CODIGO_VERIFICACION = 'CERT-TEST-0001';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
@@ -83,6 +83,14 @@ describe('Módulo Certificados', () => {
       .get('/api/certificado_verificar/CODIGO-INVALIDO-XYZ');
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Certificado no encontrado');
+  });
+
+  it('GET /api/certificado_verificar/:codigo_verificacion - verificación pública de certificado válido del seed', async () => {
+    const res = await request(app)
+      .get(`/api/certificado_verificar/${CODIGO_VERIFICACION}`);
+    expect(res.status).toBe(200);
+    expect(res.body.codigo_verificacion).toBe(CODIGO_VERIFICACION);
+    expect(res.body.estado).toBe('emitido');
   });
 
   it('GET /api/certificado_inscripcion/:inscripcion_id - notificar inscripción no encontrada si el ID no existe', async () => {

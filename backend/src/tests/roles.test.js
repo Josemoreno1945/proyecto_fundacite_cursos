@@ -9,7 +9,7 @@ import app from '../app.js';
 const tokenAdmin = jwt.sign(
   {
     id: 'c476dd23-7a6a-462d-a21d-2336e3d3be70',
-    username: 'superadmin',
+    cedula: '31242343',
     rol: 'superadmin'
   },
   process.env.JWT_SECRET || 'secret',
