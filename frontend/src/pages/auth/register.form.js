@@ -5,6 +5,7 @@ import {
   CCardBody,
   CCardFooter,
   CCol,
+  CContainer,
   CForm,
   CRow,
   CSpinner,
@@ -260,7 +261,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
           })}
         </CRow>
 
-        <div className="auth_wizard_body">
+        <CContainer fluid className="auth_wizard_body p-0">
           {paso_actual === 1 && (
             <CRow className="g-3">
               <CCol sm={6}>
@@ -394,8 +395,9 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
 
                   return (
                     <CCol xs={12} key={rol.id}>
-                      <button
+                      <CButton
                         type="button"
+                        color="light"
                         className={`auth_rol_card ${seleccionado ? 'auth_rol_card--activo' : ''}`}
                         onClick={() => seleccionar_rol(rol.id)}
                       >
@@ -411,7 +413,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                           )}
                         </span>
                         <span className="auth_rol_radio" aria-hidden="true" />
-                      </button>
+                      </CButton>
                     </CCol>
                   )
                 })
@@ -450,7 +452,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
               </CCol>
             </CRow>
           )}
-        </div>
+        </CContainer>
 
         <CRow className="g-2 auth_wizard_acciones">
           {paso_actual > 1 && (

@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
-import { CFormInput, CFormLabel, CFormSelect } from '@coreui/react'
+import {
+  CButton,
+  CFormInput,
+  CFormLabel,
+  CFormSelect,
+  CInputGroup,
+  CInputGroupText,
+} from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 
 const Auth_field = ({
@@ -30,33 +37,38 @@ const Auth_field = ({
 
   const toggle_clave = () => set_mostrar_clave((prev) => !prev)
 
+  const mostrar_toggle_clave = permitir_ver_clave && type === 'password'
+  const mostrar_icono_estatico = Boolean(icono) && !es_select && !mostrar_toggle_clave
+
   return (
-    <div className="auth_outlined_field">
+    <fieldset className="auth_outlined_field border-0 p-0 m-0">
       <CFormLabel className="auth_outlined_label" htmlFor={id}>
         {label}
       </CFormLabel>
 
-      <div className="auth_outlined_control_wrap">
-        {es_select ? (
-          <CFormSelect
-            id={id}
-            name={name}
-            className="auth_outlined_input auth_outlined_select"
-            value={value}
-            onChange={on_change}
-          >
-            {opciones.map((op) => (
-              <option key={op.value} value={op.value}>
-                {op.label}
-              </option>
-            ))}
-          </CFormSelect>
-        ) : (
+      {es_select ? (
+        <CFormSelect
+          id={id}
+          name={name}
+          className="auth_outlined_input auth_outlined_select"
+          value={value}
+          onChange={on_change}
+        >
+          {opciones.map((op) => (
+            <option key={op.value} value={op.value}>
+              {op.label}
+            </option>
+          ))}
+        </CFormSelect>
+      ) : (
+        <CInputGroup className="auth_input_group">
           <CFormInput
             id={id}
             name={name}
             className={`auth_outlined_input ${
-              icono || permitir_ver_clave ? 'auth_outlined_input--con_icono' : ''
+              mostrar_toggle_clave || mostrar_icono_estatico
+                ? 'auth_outlined_input--con_icono'
+                : ''
             }`}
             type={tipo_efectivo}
             placeholder={placeholder}
@@ -66,35 +78,58 @@ const Auth_field = ({
             value={value}
             onChange={on_change}
           />
-        )}
 
-        {permitir_ver_clave && type === 'password' ? (
-          <button
-            type="button"
-            className="auth_outlined_icon_btn"
-            onClick={toggle_clave}
-            aria-label={mostrar_clave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-          >
-            {mostrar_clave ? (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                <line x1="1" y1="1" x2="23" y2="23" />
-              </svg>
-            ) : (
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            )}
-          </button>
-        ) : icono && !es_select ? (
-          <span className="auth_outlined_icon" aria-hidden="true">
-            <CIcon icon={icono} />
-          </span>
-        ) : null}
-      </div>
-    </div>
+          {mostrar_toggle_clave && (
+            <CInputGroupText className="auth_input_addon">
+              <CButton
+                type="button"
+                color="link"
+                className="auth_outlined_icon_btn"
+                onClick={toggle_clave}
+                aria-label={mostrar_clave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {mostrar_clave ? (
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                ) : (
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </CButton>
+            </CInputGroupText>
+          )}
+
+          {mostrar_icono_estatico && (
+            <CInputGroupText className="auth_input_addon" aria-hidden="true">
+              <CIcon icon={icono} className="auth_outlined_icon" />
+            </CInputGroupText>
+          )}
+        </CInputGroup>
+      )}
+    </fieldset>
   )
 }
 

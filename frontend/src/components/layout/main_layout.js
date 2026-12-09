@@ -14,7 +14,7 @@ import { cilHome } from '@coreui/icons'
 import logo_fundacite from '../../assets/img/auth/fundacitelogo.jpg'
 import '../css/main_layout.css'
 
-const Main_layout = ({ children }) => {
+const Main_layout = ({ children, sin_padding = false }) => {
   return (
     <CContainer fluid className="main_layout p-0">
       <CHeader className="main_layout_header border-0">
@@ -22,9 +22,10 @@ const Main_layout = ({ children }) => {
           <CButton
             type="button"
             color="light"
+            variant="outline"
             className="main_layout_btn_inicio"
           >
-            <CIcon icon={cilHome} className="me-2" />
+            <CIcon icon={cilHome} size="sm" className="me-2" />
             Inicio
           </CButton>
 
@@ -38,7 +39,13 @@ const Main_layout = ({ children }) => {
         </CContainer>
       </CHeader>
 
-      <main className="main_layout_contenido">{children}</main>
+      <main
+        className={`main_layout_contenido ${
+          sin_padding ? 'main_layout_contenido--sin_padding' : ''
+        }`}
+      >
+        {children}
+      </main>
 
       <CFooter className="main_layout_footer border-0">
         <CContainer fluid className="main_layout_footer_inner">
@@ -51,7 +58,7 @@ const Main_layout = ({ children }) => {
             </CCol>
 
             <CCol xs={12} sm={6} md={4} className="d-flex justify-content-md-center">
-              <div>
+              <section className="main_layout_footer_bloque">
                 <h4 className="main_layout_footer_subtitulo">Áreas de formación</h4>
                 <ul className="main_layout_footer_lista">
                   <li>Robótica y Electrónica</li>
@@ -59,11 +66,11 @@ const Main_layout = ({ children }) => {
                   <li>Alfabetización Tecnológica</li>
                   <li>Telecomunicaciones y Agroecología</li>
                 </ul>
-              </div>
+              </section>
             </CCol>
 
-            <CCol xs={12} sm={6} md={4} className="d-flex justify-content-md-center">
-              <div>
+            <CCol xs={12} sm={6} md={4} className="d-flex justify-content-md-end">
+              <section className="main_layout_footer_bloque">
                 <h4 className="main_layout_footer_subtitulo">Accesos</h4>
                 <ul className="main_layout_footer_enlaces">
                   <li>
@@ -77,14 +84,18 @@ const Main_layout = ({ children }) => {
                     </CButton>
                   </li>
                 </ul>
-              </div>
+              </section>
             </CCol>
           </CRow>
 
-          <div className="main_layout_footer_base">
-            <span>© 2026 FUNDACITE</span>
-            <span>Modalidad presencial y virtual</span>
-          </div>
+          <CRow className="main_layout_footer_base g-2 align-items-center">
+            <CCol xs={12} sm="auto">
+              <span>© 2026 FUNDACITE</span>
+            </CCol>
+            <CCol xs={12} sm="auto" className="ms-sm-auto">
+              <span>Modalidad presencial y virtual</span>
+            </CCol>
+          </CRow>
         </CContainer>
       </CFooter>
     </CContainer>
@@ -93,6 +104,7 @@ const Main_layout = ({ children }) => {
 
 Main_layout.propTypes = {
   children: PropTypes.node.isRequired,
+  sin_padding: PropTypes.bool,
 }
 
 export default Main_layout

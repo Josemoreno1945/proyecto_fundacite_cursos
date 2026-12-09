@@ -92,15 +92,17 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
               on_change={handle_input_change}
               permitir_ver_clave
             />
-            <div className="auth_form_recuperar_wrap">
-              <CButton
-                type="button"
-                color="link"
-                className="auth_form_enlace auth_form_enlace--secundario"
-              >
-                ¿Olvidaste tu contraseña?
-              </CButton>
-            </div>
+            <CRow className="mt-1 g-0">
+              <CCol xs={12} className="auth_form_recuperar_wrap">
+                <CButton
+                  type="button"
+                  color="link"
+                  className="auth_form_enlace auth_form_enlace--secundario"
+                >
+                  ¿Olvidaste tu contraseña?
+                </CButton>
+              </CCol>
+            </CRow>
           </CCol>
 
           <CCol xs={12}>
