@@ -6,7 +6,7 @@ export const get_inscripciones = async () => {
   const query = `
     SELECT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -18,7 +18,7 @@ export const get_inscripciones = async () => {
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios resp ON resp.id = i.inscrito_por
@@ -28,12 +28,12 @@ export const get_inscripciones = async () => {
   return result.rows;
 };
 
-//---------------------------------Get por taller---------------------------------------
-export const get_inscripciones_por_taller = async (taller_id) => {
+//---------------------------------Get por curso/taller---------------------------------------
+export const get_inscripciones_por_curso_taller = async (curso_taller_id) => {
   const query = `
     SELECT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -45,14 +45,14 @@ export const get_inscripciones_por_taller = async (taller_id) => {
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios resp ON resp.id = i.inscrito_por
-    WHERE i.taller_id = $1
+    WHERE i.curso_taller_id = $1
     ORDER BY i.inscrito_en ASC
   `;
-  const result = await pool.query(query, [taller_id]);
+  const result = await pool.query(query, [curso_taller_id]);
   return result.rows;
 };
 
@@ -61,14 +61,14 @@ export const get_inscripciones_por_usuario = async (usuario_id) => {
   const query = `
     SELECT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
-        t.estado AS estado_taller,
+        t.estado AS estado_curso_taller,
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     WHERE i.usuario_id = $1
     ORDER BY i.inscrito_en DESC
   `;
@@ -80,15 +80,15 @@ export const get_inscripciones_por_usuario_y_facilitador = async (usuario_id, fa
   const query = `
     SELECT DISTINCT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
-        t.estado AS estado_taller,
+        t.estado AS estado_curso_taller,
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
-    JOIN clases c ON c.taller_id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
+    JOIN clases c ON c.curso_taller_id = i.curso_taller_id
     JOIN clase_facilitadores cf ON cf.clase_id = c.id
     WHERE i.usuario_id = $1 AND cf.facilitador_id = $2
     ORDER BY i.inscrito_en DESC
@@ -102,16 +102,16 @@ export const get_inscripciones_por_menor = async (menor_id) => {
   const query = `
     SELECT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
-        t.estado AS estado_taller,
+        t.estado AS estado_curso_taller,
         m.primer_nombre AS menor_nombre,
         m.primer_apellido AS menor_apellido,
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     JOIN menores m ON m.id = i.menor_id
     WHERE i.menor_id = $1
     ORDER BY i.inscrito_en DESC
@@ -124,18 +124,18 @@ export const get_inscripciones_por_menor_y_facilitador = async (menor_id, facili
   const query = `
     SELECT DISTINCT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
-        t.estado AS estado_taller,
+        t.estado AS estado_curso_taller,
         m.primer_nombre AS menor_nombre,
         m.primer_apellido AS menor_apellido,
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     JOIN menores m ON m.id = i.menor_id
-    JOIN clases c ON c.taller_id = i.taller_id
+    JOIN clases c ON c.curso_taller_id = i.curso_taller_id
     JOIN clase_facilitadores cf ON cf.clase_id = c.id
     WHERE i.menor_id = $1 AND cf.facilitador_id = $2
     ORDER BY i.inscrito_en DESC
@@ -149,11 +149,11 @@ export const get_inscripcion_id = async (id) => {
   const query = `
     SELECT
         i.id,
-        i.taller_id,
+        i.curso_taller_id,
         i.usuario_id,
         i.inscrito_por,
         m.representante_id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -165,7 +165,7 @@ export const get_inscripcion_id = async (id) => {
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios resp ON resp.id = i.inscrito_por
@@ -176,29 +176,29 @@ export const get_inscripcion_id = async (id) => {
 };
 
 //---------------------------------Verificar duplicados---------------------------------------
-export const verificar_inscripcion_adulto = async (taller_id, usuario_id, id = null) => {
+export const verificar_inscripcion_adulto = async (curso_taller_id, usuario_id, id = null) => {
   const query = `
     SELECT id, estado
     FROM inscripciones
-    WHERE taller_id = $1
+    WHERE curso_taller_id = $1
       AND usuario_id = $2
       AND estado != 'cancelado'
       AND ($3::uuid IS NULL OR id != $3)
   `;
-  const result = await pool.query(query, [taller_id, usuario_id, id]);
+  const result = await pool.query(query, [curso_taller_id, usuario_id, id]);
   return result.rows[0];
 };
 
-export const verificar_inscripcion_menor = async (taller_id, menor_id, id = null) => {
+export const verificar_inscripcion_menor = async (curso_taller_id, menor_id, id = null) => {
   const query = `
     SELECT id, estado
     FROM inscripciones
-    WHERE taller_id = $1
+    WHERE curso_taller_id = $1
       AND menor_id = $2
       AND estado != 'cancelado'
       AND ($3::uuid IS NULL OR id != $3)
   `;
-  const result = await pool.query(query, [taller_id, menor_id, id]);
+  const result = await pool.query(query, [curso_taller_id, menor_id, id]);
   return result.rows[0];
 };
 
@@ -208,36 +208,36 @@ export const post_inscripcion = async (data) => {
   try {
     await client.query("BEGIN");
 
-    // Bloquear la fila del taller para evitar sobreventa concurrente
-    const tallerRes = await client.query(
-      "SELECT id, cupos_disponibles, estado, dirigido_a FROM talleres WHERE id = $1 FOR UPDATE",
-      [data.taller_id]
+    // Bloquear la fila del curso/taller para evitar sobreventa concurrente
+    const cursoTallerRes = await client.query(
+      "SELECT id, cupos_disponibles, estado, dirigido_a FROM cursos_talleres WHERE id = $1 FOR UPDATE",
+      [data.curso_taller_id]
     );
-    const taller = tallerRes.rows[0];
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = cursoTallerRes.rows[0];
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (taller.estado !== "activo") {
-      throwError(errors.taller_inactivo);
+    if (curso_taller.estado !== "activo") {
+      throwError(errors.curso_taller_inactivo);
     }
 
     const estado_inicial = data.estado ?? "confirmado";
 
-    if (estado_inicial === "confirmado" && taller.cupos_disponibles <= 0) {
-      throwError(errors.taller_sin_cupos);
+    if (estado_inicial === "confirmado" && curso_taller.cupos_disponibles <= 0) {
+      throwError(errors.curso_taller_sin_cupos);
     }
 
-    if (taller.dirigido_a === "adultos" && !data.usuario_id) {
-      throwError(errors.taller_solo_adultos);
+    if (curso_taller.dirigido_a === "adultos" && !data.usuario_id) {
+      throwError(errors.curso_taller_solo_adultos);
     }
-    if (taller.dirigido_a === "ninos" && !data.menor_id) {
-      throwError(errors.taller_solo_ninos);
+    if (curso_taller.dirigido_a === "ninos" && !data.menor_id) {
+      throwError(errors.curso_taller_solo_ninos);
     }
 
     const queryInscripcion = `
       INSERT INTO inscripciones(
-          taller_id,
+          curso_taller_id,
           usuario_id,
           menor_id,
           inscrito_por,
@@ -246,7 +246,7 @@ export const post_inscripcion = async (data) => {
       RETURNING *
     `;
     const valuesInscripcion = [
-      data.taller_id,
+      data.curso_taller_id,
       data.usuario_id ?? null,
       data.menor_id ?? null,
       data.inscrito_por,
@@ -256,8 +256,8 @@ export const post_inscripcion = async (data) => {
 
     if (estado_inicial === "confirmado") {
       await client.query(
-        "UPDATE talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
-        [data.taller_id]
+        "UPDATE cursos_talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
+        [data.curso_taller_id]
       );
     }
 
@@ -280,7 +280,7 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
     await client.query("BEGIN");
 
     const inscripcionRes = await client.query(
-      "SELECT id, taller_id, usuario_id, menor_id, estado FROM inscripciones WHERE id = $1 FOR UPDATE",
+      "SELECT id, curso_taller_id, usuario_id, menor_id, estado FROM inscripciones WHERE id = $1 FOR UPDATE",
       [id]
     );
     const inscripcion = inscripcionRes.rows[0];
@@ -294,29 +294,29 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       return inscripcion;
     }
 
-    const tallerRes = await client.query(
-      "SELECT id, cupos_disponibles, cupos_totales, estado FROM talleres WHERE id = $1 FOR UPDATE",
-      [inscripcion.taller_id]
+    const cursoTallerRes = await client.query(
+      "SELECT id, cupos_disponibles, cupos_totales, estado FROM cursos_talleres WHERE id = $1 FOR UPDATE",
+      [inscripcion.curso_taller_id]
     );
-    const taller = tallerRes.rows[0];
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = cursoTallerRes.rows[0];
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (nuevo_estado !== "cancelado" && taller.estado !== "activo") {
-      throwError(errors.taller_inactivo);
+    if (nuevo_estado !== "cancelado" && curso_taller.estado !== "activo") {
+      throwError(errors.curso_taller_inactivo);
     }
 
     if (estado_anterior === "cancelado" && nuevo_estado !== "cancelado") {
       const dupQuery = inscripcion.usuario_id
         ? `SELECT id FROM inscripciones
-           WHERE taller_id = $1 AND usuario_id = $2 AND menor_id IS NULL
+           WHERE curso_taller_id = $1 AND usuario_id = $2 AND menor_id IS NULL
              AND estado != 'cancelado' AND id != $3`
         : `SELECT id FROM inscripciones
-           WHERE taller_id = $1 AND menor_id = $2
+           WHERE curso_taller_id = $1 AND menor_id = $2
              AND estado != 'cancelado' AND id != $3`;
       const dupParam = inscripcion.usuario_id || inscripcion.menor_id;
-      const dupRes = await client.query(dupQuery, [inscripcion.taller_id, dupParam, id]);
+      const dupRes = await client.query(dupQuery, [inscripcion.curso_taller_id, dupParam, id]);
       if (dupRes.rows[0]) {
         throwError(errors.inscripcion_duplicada);
       }
@@ -348,16 +348,16 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
 
     if (estado_anterior === "confirmado" && nuevo_estado !== "confirmado") {
       await client.query(
-        "UPDATE talleres SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW() WHERE id = $1 AND cupos_disponibles < cupos_totales",
-        [inscripcion.taller_id]
+        "UPDATE cursos_talleres SET cupos_disponibles = cupos_disponibles + 1, actualizado_en = NOW() WHERE id = $1 AND cupos_disponibles < cupos_totales",
+        [inscripcion.curso_taller_id]
       );
     } else if (estado_anterior !== "confirmado" && nuevo_estado === "confirmado") {
-      if (taller.cupos_disponibles <= 0) {
-        throwError(errors.taller_sin_cupos);
+      if (curso_taller.cupos_disponibles <= 0) {
+        throwError(errors.curso_taller_sin_cupos);
       }
       await client.query(
-        "UPDATE talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
-        [inscripcion.taller_id]
+        "UPDATE cursos_talleres SET cupos_disponibles = cupos_disponibles - 1, actualizado_en = NOW() WHERE id = $1",
+        [inscripcion.curso_taller_id]
       );
     }
 
@@ -381,7 +381,7 @@ export const filtro_estado_inscripcion = async (estado) => {
   const query = `
     SELECT
         i.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -392,7 +392,7 @@ export const filtro_estado_inscripcion = async (estado) => {
         i.estado,
         i.inscrito_en
     FROM inscripciones i
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios resp ON resp.id = i.inscrito_por

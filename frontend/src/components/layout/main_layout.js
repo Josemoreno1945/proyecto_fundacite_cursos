@@ -53,7 +53,7 @@ const Main_layout = ({ children, sin_padding = false }) => {
             <CCol xs={12} md={4}>
               <h3 className="main_layout_footer_titulo">FUNDACITE</h3>
               <p className="main_layout_footer_texto">
-                Plataforma de cursos / talleres de Fundacite Tachira.
+                Plataforma de cursos/talleres de Fundacite Tachira.
               </p>
             </CCol>
 
@@ -80,7 +80,7 @@ const Main_layout = ({ children, sin_padding = false }) => {
                   </li>
                   <li>
                     <CButton type="button" color="link" className="main_layout_footer_link">
-                      Talleres / cursos
+                      Cursos/talleres
                     </CButton>
                   </li>
                 </ul>

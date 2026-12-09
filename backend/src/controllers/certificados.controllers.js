@@ -11,7 +11,7 @@ import {
 } from "../models/certificados.models.js";
 
 import { get_inscripcion_id } from "../models/inscripciones.models.js";
-import { get_taller_id } from "../models/talleres.models.js";
+import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 
 import certificado_schemas from "../schemas/certificados.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
@@ -147,13 +147,13 @@ export const c_post_certificado = async (req, res, next) => {
       throwError(errors.inscripcion_no_confirmada);
     }
 
-    const taller = await get_taller_id(inscripcion.taller_id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = await get_curso_taller_id(inscripcion.curso_taller_id);
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (!["en_curso", "culminado"].includes(taller.estado)) {
-      throwError(errors.taller_no_certificable);
+    if (!["en_curso", "culminado"].includes(curso_taller.estado)) {
+      throwError(errors.curso_taller_no_certificable);
     }
 
     const certificado_existe = await get_certificado_por_inscripcion(parseC.data.inscripcion_id);
@@ -183,7 +183,7 @@ export const c_post_certificado = async (req, res, next) => {
 
     const porcentaje_asistencia = await calcular_porcentaje_asistencia(
       inscripcion.id,
-      inscripcion.taller_id
+      inscripcion.curso_taller_id
     );
     //--------------------------------------------------------------
 

@@ -27,34 +27,34 @@ const tokenParticipante = jwt.sign(
 );
 
 // IDs reales de la base de datos para pruebas
-const TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
-const TALLER_EDITABLE_ID = 'a1b2c3d4-0002-4002-8002-000000000002';
+const CURSO_TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
+const CURSO_TALLER_EDITABLE_ID = 'a1b2c3d4-0002-4002-8002-000000000002';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 // =========================================================================
-// MÓDULO TALLERES (SUITE COMPLETA)
+// MÓDULO CURSOS/TALLERES (SUITE COMPLETA)
 // =========================================================================
-describe('Módulo Talleres', () => {
+describe('Módulo Cursos/talleres', () => {
 
   // --- 1. SEGURIDAD Y PERMISOS ---
-  it('GET /api/talleres - el usuario intenta acceder sin token -> acceso denegado', async () => {
-    const res = await request(app).get('/api/talleres');
+  it('GET /api/cursos_talleres - el usuario intenta acceder sin token -> acceso denegado', async () => {
+    const res = await request(app).get('/api/cursos_talleres');
     expect(res.status).toBe(401);
     expect(res.body.error).toBe('No tienes el token');
   });
 
-  it('POST /api/post_taller - el participante intenta crear un taller -> acceso denegado por rol insuficiente', async () => {
+  it('POST /api/post_curso_taller - el participante intenta crear un curso/taller -> acceso denegado por rol insuficiente', async () => {
     const res = await request(app)
-      .post('/api/post_taller')
+      .post('/api/post_curso_taller')
       .set('Authorization', `Bearer ${tokenParticipante}`)
-      .send({ nombre: 'Taller Fantasma' });
+      .send({ nombre: 'Curso/taller Fantasma' });
     expect(res.status).toBe(403);
     expect(res.body).toHaveProperty('error');
   });
 
-  it('PUT /api/editar_taller/:id - el participante intenta editar un taller -> acceso denegado por rol insuficiente', async () => {
+  it('PUT /api/editar_curso_taller/:id - el participante intenta editar un curso/taller -> acceso denegado por rol insuficiente', async () => {
     const res = await request(app)
-      .put(`/api/editar_taller/${TALLER_ID}`)
+      .put(`/api/editar_curso_taller/${CURSO_TALLER_ID}`)
       .set('Authorization', `Bearer ${tokenParticipante}`)
       .send({ nombre: 'Nombre Modificado' });
     expect(res.status).toBe(403);
@@ -62,64 +62,64 @@ describe('Módulo Talleres', () => {
   });
 
   // --- 2. LECTURA (GET) ---
-  it('GET /api/talleres - el usuario autenticado lista todos los talleres disponibles', async () => {
+  it('GET /api/cursos_talleres - el usuario autenticado lista todos los cursos/talleres disponibles', async () => {
     const res = await request(app)
-      .get('/api/talleres')
+      .get('/api/cursos_talleres')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/talleres_por_estado/:estado - el usuario filtra talleres por estado válido', async () => {
+  it('GET /api/cursos_talleres_por_estado/:estado - el usuario filtra cursos/talleres por estado válido', async () => {
     const res = await request(app)
-      .get('/api/talleres_por_estado/activo')
+      .get('/api/cursos_talleres_por_estado/activo')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/taller_id/:id - notificar taller no encontrado si el ID no existe', async () => {
+  it('GET /api/curso_taller_id/:id - notificar curso/taller no encontrado si el ID no existe', async () => {
     const res = await request(app)
-      .get(`/api/taller_id/${UUID_INEXISTENTE}`)
+      .get(`/api/curso_taller_id/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   // --- 3. FILTROS ---
-  it('GET /api/f_nombre_taller - el usuario filtra talleres por nombre correctamente', async () => {
+  it('GET /api/f_nombre_curso_taller - el usuario filtra cursos/talleres por nombre correctamente', async () => {
     const res = await request(app)
-      .get('/api/f_nombre_taller?nombre=programacion')
+      .get('/api/f_nombre_curso_taller?nombre=programacion')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/f_nombre_taller - notificar error si no se envía el parámetro de búsqueda', async () => {
+  it('GET /api/f_nombre_curso_taller - notificar error si no se envía el parámetro de búsqueda', async () => {
     const res = await request(app)
-      .get('/api/f_nombre_taller')
+      .get('/api/f_nombre_curso_taller')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
 
-  it('GET /api/f_area_taller - el usuario filtra talleres por área temática', async () => {
+  it('GET /api/f_area_curso_taller - el usuario filtra cursos/talleres por área temática', async () => {
     const res = await request(app)
-      .get('/api/f_area_taller?area=programacion')
+      .get('/api/f_area_curso_taller?area=programacion')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
 
-  it('GET /api/f_area_taller - notificar error si no se envía el parámetro de área', async () => {
+  it('GET /api/f_area_curso_taller - notificar error si no se envía el parámetro de área', async () => {
     const res = await request(app)
-      .get('/api/f_area_taller')
+      .get('/api/f_area_curso_taller')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
 
-  it('GET /api/f_dirigido_a - el usuario filtra talleres por audiencia objetivo', async () => {
+  it('GET /api/f_dirigido_a - el usuario filtra cursos/talleres por audiencia objetivo', async () => {
     const res = await request(app)
       .get('/api/f_dirigido_a?dirigido_a=adultos')
       .set('Authorization', `Bearer ${tokenAdmin}`);
@@ -136,68 +136,68 @@ describe('Módulo Talleres', () => {
   });
 
   // --- 4. CREACIÓN (POST) ---
-  it('POST /api/post_taller - rechazar creación con datos vacíos o incompletos', async () => {
+  it('POST /api/post_curso_taller - rechazar creación con datos vacíos o incompletos', async () => {
     const res = await request(app)
-      .post('/api/post_taller')
+      .post('/api/post_curso_taller')
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({});
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
 
-  it('POST /api/post_taller - rechazar creación de taller con nombre ya existente', async () => {
+  it('POST /api/post_curso_taller - rechazar creación de curso/taller con nombre ya existente', async () => {
     const res = await request(app)
-      .post('/api/post_taller')
+      .post('/api/post_curso_taller')
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
         nombre: 'Introducción a la Programación',
-        descripcion: 'Taller duplicado de prueba',
+        descripcion: 'Curso/taller duplicado de prueba',
         area: 'programacion',
         dirigido_a: 'adultos',
         total_horas: 20,
         cupos_totales: 30
       });
     expect(res.status).toBe(409);
-    expect(res.body.error).toBe('Ya existe un taller con ese nombre');
+    expect(res.body.error).toBe('Ya existe un curso/taller con ese nombre');
   });
 
   // --- 5. EDICIÓN (PUT) ---
-  it('PUT /api/editar_taller/:id - notificar taller no encontrado al editar un ID inexistente', async () => {
+  it('PUT /api/editar_curso_taller/:id - notificar curso/taller no encontrado al editar un ID inexistente', async () => {
     const res = await request(app)
-      .put(`/api/editar_taller/${UUID_INEXISTENTE}`)
+      .put(`/api/editar_curso_taller/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
-      .send({ nombre: 'Taller Fantasma Editado' });
+      .send({ nombre: 'Curso/taller Fantasma Editado' });
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   // --- 6. CAMBIO DE ESTADO (PUT) ---
-  it('PUT /api/cambiar_estado_taller/:id - rechazar estado inválido al cambiar estado del taller', async () => {
+  it('PUT /api/cambiar_estado_curso_taller/:id - rechazar estado inválido al cambiar estado del curso/taller', async () => {
     const res = await request(app)
-      .put(`/api/cambiar_estado_taller/${TALLER_ID}`)
+      .put(`/api/cambiar_estado_curso_taller/${CURSO_TALLER_ID}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({ estado: 'publicado' });
     expect(res.status).toBe(400);
     expect(res.body).toHaveProperty('error');
   });
 
-  it('PUT /api/cambiar_estado_taller/:id - notificar taller no encontrado al cambiar estado con ID inexistente', async () => {
+  it('PUT /api/cambiar_estado_curso_taller/:id - notificar curso/taller no encontrado al cambiar estado con ID inexistente', async () => {
     const res = await request(app)
-      .put(`/api/cambiar_estado_taller/${UUID_INEXISTENTE}`)
+      .put(`/api/cambiar_estado_curso_taller/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({ estado: 'activo' });
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
-  it('PUT /api/cambiar_estado_taller/:id - el administrador cambia el estado del taller exitosamente', async () => {
+  it('PUT /api/cambiar_estado_curso_taller/:id - el administrador cambia el estado del curso/taller exitosamente', async () => {
     const res = await request(app)
-      .put(`/api/cambiar_estado_taller/${TALLER_EDITABLE_ID}`)
+      .put(`/api/cambiar_estado_curso_taller/${CURSO_TALLER_EDITABLE_ID}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({ estado: 'activo' });
     expect([200, 404]).toContain(res.status);
     if (res.status === 200) {
-      expect(res.body.message).toBe('Estado del taller actualizado con éxito');
+      expect(res.body.message).toBe('Estado del curso/taller actualizado con éxito');
     }
   });
 

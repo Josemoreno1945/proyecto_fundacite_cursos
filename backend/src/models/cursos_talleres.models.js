@@ -1,7 +1,7 @@
 import { pool } from "../db.js";
 
 //---------------------------------Get---------------------------------------
-export const get_talleres = async () => {
+export const get_cursos_talleres = async () => {
   const query = `
     SELECT
         t.id,
@@ -14,7 +14,7 @@ export const get_talleres = async () => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     ORDER BY t.nombre ASC
   `;
@@ -22,7 +22,7 @@ export const get_talleres = async () => {
   return result.rows;
 };
 
-export const get_talleres_por_estado = async (estado) => {
+export const get_cursos_talleres_por_estado = async (estado) => {
   const query = `
     SELECT
         t.id,
@@ -35,7 +35,7 @@ export const get_talleres_por_estado = async (estado) => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     WHERE t.estado::text = $1
     ORDER BY t.nombre ASC
@@ -45,7 +45,7 @@ export const get_talleres_por_estado = async (estado) => {
 };
 
 //---------------------------------Get por ID---------------------------------------
-export const get_taller_id = async (id) => {
+export const get_curso_taller_id = async (id) => {
   const query = `
     SELECT
         t.id,
@@ -58,7 +58,7 @@ export const get_taller_id = async (id) => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     WHERE t.id = $1
   `;
@@ -67,12 +67,12 @@ export const get_taller_id = async (id) => {
 };
 
 //---------------------------------Get por nombre---------------------------------------
-export const get_taller_por_nombre = async (nombre, id = null) => {
+export const get_curso_taller_por_nombre = async (nombre, id = null) => {
   const query = `
     SELECT
         t.id,
         t.nombre
-    FROM talleres t
+    FROM cursos_talleres t
     WHERE unaccent(LOWER(t.nombre)) = unaccent(LOWER($1)) AND ($2::uuid IS NULL OR t.id != $2)
   `;
   const result = await pool.query(query, [nombre, id]);
@@ -80,9 +80,9 @@ export const get_taller_por_nombre = async (nombre, id = null) => {
 };
 
 //-------------------------------Post-----------------------------------------
-export const post_taller = async (data) => {
+export const post_curso_taller = async (data) => {
   const query = `
-    INSERT INTO talleres(
+    INSERT INTO cursos_talleres(
         nombre,
         descripcion,
         area,
@@ -112,7 +112,7 @@ export const post_taller = async (data) => {
 };
 
 //--------------------------------Put (solo nombre, descripcion, total_horas)----------------------------------------
-export const put_taller = async (id, data) => {
+export const put_curso_taller = async (id, data) => {
   const columnas_permitidas = [
     "nombre",
     "descripcion",
@@ -136,7 +136,7 @@ export const put_taller = async (id, data) => {
   values.push(id);
 
   const query = `
-    UPDATE talleres
+    UPDATE cursos_talleres
       SET ${fields.join(", ")}
     WHERE id = $${index}
     RETURNING *
@@ -147,9 +147,9 @@ export const put_taller = async (id, data) => {
 };
 
 //-------------------------------Cambiar estado-----------------------------------------
-export const cambiar_estado_taller = async (id, estado) => {
+export const cambiar_estado_curso_taller = async (id, estado) => {
   const query = `
-  UPDATE talleres
+  UPDATE cursos_talleres
   SET estado = $1, actualizado_en = NOW()
   WHERE id = $2
   RETURNING *;
@@ -159,7 +159,7 @@ export const cambiar_estado_taller = async (id, estado) => {
 };
 
 //-------------------------------Filtros-----------------------------------------
-export const filtro_nombre_taller = async (nombre) => {
+export const filtro_nombre_curso_taller = async (nombre) => {
   const query = `
     SELECT
         t.id,
@@ -172,7 +172,7 @@ export const filtro_nombre_taller = async (nombre) => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     WHERE unaccent(LOWER(t.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
     ORDER BY t.nombre ASC
@@ -181,7 +181,7 @@ export const filtro_nombre_taller = async (nombre) => {
   return result.rows;
 };
 
-export const filtro_area_taller = async (area) => {
+export const filtro_area_curso_taller = async (area) => {
   const query = `
     SELECT
         t.id,
@@ -194,7 +194,7 @@ export const filtro_area_taller = async (area) => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     WHERE t.area::text = $1
     ORDER BY t.nombre ASC
@@ -203,7 +203,7 @@ export const filtro_area_taller = async (area) => {
   return result.rows;
 };
 
-export const filtro_dirigido_a_taller = async (dirigido_a) => {
+export const filtro_dirigido_a_curso_taller = async (dirigido_a) => {
   const query = `
     SELECT
         t.id,
@@ -216,7 +216,7 @@ export const filtro_dirigido_a_taller = async (dirigido_a) => {
         t.cupos_disponibles,
         t.estado,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS creado_por_usuario
-    FROM talleres t
+    FROM cursos_talleres t
     JOIN usuarios u ON u.id = t.creado_por
     WHERE t.dirigido_a::text = $1
     ORDER BY t.nombre ASC

@@ -11,7 +11,7 @@ import {
 import {
   get_clase_id,
   get_facilitador_en_clase,
-  get_facilitador_en_taller,
+  get_facilitador_en_curso_taller,
 } from "../models/clases.models.js";
 import { get_inscripcion_id } from "../models/inscripciones.models.js";
 
@@ -93,7 +93,7 @@ export const c_get_asistencias_por_inscripcion = async (req, res, next) => {
     let es_facilitador_asignado = false;
     if (es_facilitador && !es_propio) {
       es_facilitador_asignado = Boolean(
-        await get_facilitador_en_taller(inscripcion.taller_id, req.usuarios.id)
+        await get_facilitador_en_curso_taller(inscripcion.curso_taller_id, req.usuarios.id)
       );
     }
 
@@ -194,7 +194,7 @@ export const c_post_asistencia = async (req, res, next) => {
       throwError(errors.inscripcion_no_encontrada);
     }
 
-    if (clase.taller_id !== inscripcion.taller_id) {
+    if (clase.curso_taller_id !== inscripcion.curso_taller_id) {
       throwError(errors.datos_invalidos);
     }
 

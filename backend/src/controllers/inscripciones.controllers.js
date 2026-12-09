@@ -1,6 +1,6 @@
 import {
   get_inscripciones,
-  get_inscripciones_por_taller,
+  get_inscripciones_por_curso_taller,
   get_inscripciones_por_usuario,
   get_inscripciones_por_usuario_y_facilitador,
   get_inscripciones_por_menor,
@@ -13,7 +13,7 @@ import {
   filtro_estado_inscripcion,
 } from "../models/inscripciones.models.js";
 
-import { get_taller_id } from "../models/talleres.models.js";
+import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_menor_id } from "../models/menores.models.js";
@@ -50,19 +50,19 @@ export const c_get_inscripciones = async (req, res, next) => {
   }
 };
 
-export const c_get_inscripciones_por_taller = async (req, res, next) => {
+export const c_get_inscripciones_por_curso_taller = async (req, res, next) => {
   try {
-    const taller_id = req.params.taller_id || req.params.id;
-    if (!taller_id) {
+    const curso_taller_id = req.params.curso_taller_id || req.params.id;
+    if (!curso_taller_id) {
       throwError(errors.campos_faltantes);
     }
 
-    const taller = await get_taller_id(taller_id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = await get_curso_taller_id(curso_taller_id);
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
 
-    const rows = await get_inscripciones_por_taller(taller_id);
+    const rows = await get_inscripciones_por_curso_taller(curso_taller_id);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -198,7 +198,7 @@ export const c_post_inscripcion = async (req, res, next) => {
       }
 
       const ya_inscrito = await verificar_inscripcion_adulto(
-        parseI.data.taller_id,
+        parseI.data.curso_taller_id,
         parseI.data.usuario_id
       );
       if (ya_inscrito) {
@@ -219,7 +219,7 @@ export const c_post_inscripcion = async (req, res, next) => {
       }
 
       const ya_inscrito = await verificar_inscripcion_menor(
-        parseI.data.taller_id,
+        parseI.data.curso_taller_id,
         parseI.data.menor_id
       );
       if (ya_inscrito) {

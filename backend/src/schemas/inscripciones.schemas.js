@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 const base_inscripcion_schemas = z.object({
-  taller_id: z
+  curso_taller_id: z
     .string()
-    .uuid("El ID del taller debe ser un UUID válido"),
+    .uuid("El ID del curso/taller debe ser un UUID válido"),
 
   usuario_id: z
     .string()

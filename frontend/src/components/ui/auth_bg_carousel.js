@@ -5,7 +5,7 @@ import sala_computacion from '../../assets/img/auth/carrusel/sala_computacion.jp
 import edificio_institucion from '../../assets/img/auth/carrusel/edificio_institucion.jpg'
 import trabajo_equipo from '../../assets/img/auth/carrusel/trabajo_equipo.jpg'
 import laboratorio_ciencia from '../../assets/img/auth/carrusel/laboratorio_ciencia.jpg'
-import taller_programacion from '../../assets/img/auth/carrusel/taller_programacion.jpg'
+import curso_taller_programacion from '../../assets/img/auth/carrusel/curso_taller_programacion.jpg'
 import campus_tecnologico from '../../assets/img/auth/carrusel/campus_tecnologico.jpg'
 import '../css/auth_bg_carousel.css'
 
@@ -20,7 +20,7 @@ const FILAS_CARRUSEL = [
       { id: 'lab_robotica_1', src: laboratorio_robotica },
       { id: 'edificio_1', src: edificio_institucion },
       { id: 'equipo_1', src: trabajo_equipo },
-      { id: 'taller_1', src: taller_programacion },
+      { id: 'curso_taller_1', src: curso_taller_programacion },
     ],
   },
   {
@@ -30,7 +30,7 @@ const FILAS_CARRUSEL = [
     imagenes: [
       { id: 'sala_comp_2', src: sala_computacion },
       { id: 'campus_2', src: campus_tecnologico },
-      { id: 'taller_2', src: taller_programacion },
+      { id: 'curso_taller_2', src: curso_taller_programacion },
       { id: 'equipo_2', src: trabajo_equipo },
       { id: 'aula_2', src: aula_clases },
       { id: 'lab_robotica_2', src: laboratorio_robotica },
@@ -41,7 +41,7 @@ const FILAS_CARRUSEL = [
     direccion: 'izquierda',
     duracion: '58s',
     imagenes: [
-      { id: 'taller_3', src: taller_programacion },
+      { id: 'curso_taller_3', src: curso_taller_programacion },
       { id: 'campus_3', src: campus_tecnologico },
       { id: 'lab_ciencia_3', src: laboratorio_ciencia },
       { id: 'edificio_3', src: edificio_institucion },

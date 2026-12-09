@@ -11,7 +11,7 @@ import estados_routes from './routes/estados.routes.js'
 import municipios_routes from './routes/municipios.routes.js'
 import parroquias_routes from './routes/parroquias.routes.js'
 import instituciones_routes from './routes/instituciones.routes.js'
-import talleres_routes from './routes/talleres.routes.js'
+import cursos_talleres_routes from './routes/cursos_talleres.routes.js'
 import menores_routes from './routes/menores.routes.js'
 import clases_routes from './routes/clases.routes.js'
 import inscripciones_routes from './routes/inscripciones.routes.js'
@@ -49,7 +49,7 @@ app.use('/api',estados_routes);
 app.use('/api',municipios_routes);
 app.use('/api',parroquias_routes);
 app.use('/api',instituciones_routes);
-app.use('/api',talleres_routes);
+app.use('/api',cursos_talleres_routes);
 app.use('/api',menores_routes);
 app.use('/api',clases_routes);
 app.use('/api',inscripciones_routes);

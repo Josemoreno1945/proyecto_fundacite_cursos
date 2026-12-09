@@ -5,9 +5,9 @@ const notificacion_schemas = z.object({
     .string()
     .uuid("El ID del usuario debe ser un UUID válido"),
 
-  taller_id: z
+  curso_taller_id: z
     .string()
-    .uuid("El ID del taller debe ser un UUID válido"),
+    .uuid("El ID del curso/taller debe ser un UUID válido"),
 
   tipo: z
     .enum(["inscripcion_confirmada", "cupos_llenos_admin", "recordatorio_dia_anterior"]),

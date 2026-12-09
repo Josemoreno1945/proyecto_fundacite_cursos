@@ -90,18 +90,18 @@ export const success_messages = {
     message: "Estado del menor actualizado con éxito",
   },
 
-  // Talleres
-  taller_creado: {
+  // Cursos/talleres
+  curso_taller_creado: {
     status: 201,
-    message: "Taller registrado con éxito",
+    message: "Curso/taller registrado con éxito",
   },
-  taller_actualizado: {
+  curso_taller_actualizado: {
     status: 200,
-    message: "Taller actualizado con éxito",
+    message: "Curso/taller actualizado con éxito",
   },
-  taller_estado_actualizado: {
+  curso_taller_estado_actualizado: {
     status: 200,
-    message: "Estado del taller actualizado con éxito",
+    message: "Estado del curso/taller actualizado con éxito",
   },
 
   // Certificados

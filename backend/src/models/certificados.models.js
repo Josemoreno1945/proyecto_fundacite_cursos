@@ -11,7 +11,7 @@ export const get_certificados = async () => {
         c.porcentaje_asistencia,
         c.archivo_url,
         c.estado,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -21,7 +21,7 @@ export const get_certificados = async () => {
         c.creado_en
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios em ON em.id = c.emitido_por
@@ -42,7 +42,7 @@ export const get_certificado_id = async (id) => {
         c.porcentaje_asistencia,
         c.archivo_url,
         c.estado,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         u.cedula AS usuario_cedula,
@@ -55,7 +55,7 @@ export const get_certificado_id = async (id) => {
         m.representante_id
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     JOIN usuarios em ON em.id = c.emitido_por
@@ -74,7 +74,7 @@ export const get_certificado_por_codigo = async (codigo_verificacion) => {
         c.porcentaje_asistencia,
         c.archivo_url,
         c.estado,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         t.total_horas,
         t.area,
         u.primer_nombre AS usuario_nombre,
@@ -83,7 +83,7 @@ export const get_certificado_por_codigo = async (codigo_verificacion) => {
         m.primer_apellido AS menor_apellido
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     WHERE c.codigo_verificacion = $1
@@ -111,7 +111,7 @@ export const get_certificado_por_inscripcion = async (inscripcion_id) => {
 };
 
 //---------------------------------Calcular porcentaje asistencia---------------------------------------
-export const calcular_porcentaje_asistencia = async (inscripcion_id, taller_id) => {
+export const calcular_porcentaje_asistencia = async (inscripcion_id, curso_taller_id) => {
   const query = `
     SELECT
       COUNT(c.id)::int AS total_clases,
@@ -120,10 +120,10 @@ export const calcular_porcentaje_asistencia = async (inscripcion_id, taller_id) 
     LEFT JOIN asistencias a
       ON a.clase_id = c.id
     AND a.inscripcion_id = $1
-    WHERE c.taller_id = $2
+    WHERE c.curso_taller_id = $2
       AND c.estado != 'cancelada'
   `;
-  const result = await pool.query(query, [inscripcion_id, taller_id]);
+  const result = await pool.query(query, [inscripcion_id, curso_taller_id]);
   const { total_clases, clases_asistidas } = result.rows[0] || {
     total_clases: 0,
     clases_asistidas: 0,
@@ -174,14 +174,14 @@ export const filtro_codigo_certificado = async (codigo) => {
         c.codigo_verificacion,
         c.fecha_emision,
         c.estado,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         u.primer_nombre AS usuario_nombre,
         u.primer_apellido AS usuario_apellido,
         m.primer_nombre AS menor_nombre,
         m.primer_apellido AS menor_apellido
     FROM certificados c
     JOIN inscripciones i ON i.id = c.inscripcion_id
-    JOIN talleres t ON t.id = i.taller_id
+    JOIN cursos_talleres t ON t.id = i.curso_taller_id
     LEFT JOIN usuarios u ON u.id = i.usuario_id
     LEFT JOIN menores m ON m.id = i.menor_id
     WHERE unaccent(LOWER(c.codigo_verificacion)) LIKE unaccent(LOWER('%' || $1 || '%'))

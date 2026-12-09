@@ -31,7 +31,7 @@ CREATE TYPE "dirigido_a" AS ENUM (
 );
 
 
-CREATE TYPE "estado_taller" AS ENUM (
+CREATE TYPE "estado_curso_taller" AS ENUM (
   'borrador',
   'activo',
   'inactivo',
@@ -103,7 +103,7 @@ CREATE TYPE "tipo_institucion" AS ENUM (
 );
 
 
-CREATE TYPE "area_taller" AS ENUM (
+CREATE TYPE "area_curso_taller" AS ENUM (
   'matematicas',
   'fisica',
   'inteligencia_artificial',
@@ -249,16 +249,16 @@ CREATE TABLE "instituciones" (
 );
 
 
-CREATE TABLE "talleres" (
+CREATE TABLE "cursos_talleres" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "nombre" varchar(150) NOT NULL,
   "descripcion" text,
-  "area" area_taller NOT NULL DEFAULT 'otro',
+  "area" area_curso_taller NOT NULL DEFAULT 'otro',
   "dirigido_a" dirigido_a NOT NULL,     -- Define el público: adultos o niños
   "total_horas" int NOT NULL DEFAULT 0,
   "cupos_totales" int NOT NULL,
   "cupos_disponibles" int NOT NULL,     -- El backend descuenta 1 por cada inscripción confirmada
-  "estado" estado_taller NOT NULL DEFAULT 'borrador',
+  "estado" estado_curso_taller NOT NULL DEFAULT 'borrador',
   "creado_por" uuid NOT NULL,
   "creado_en" timestamp NOT NULL DEFAULT (now()),
   "actualizado_en" timestamp
@@ -268,7 +268,7 @@ CREATE TABLE "talleres" (
 
 CREATE TABLE "clases" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "taller_id" uuid NOT NULL,
+  "curso_taller_id" uuid NOT NULL,
   "numero_clase" int NOT NULL,
   "titulo" varchar(200) NOT NULL,
   "descripcion" text,
@@ -296,7 +296,7 @@ CREATE TABLE "clase_facilitadores" (
 
 CREATE TABLE "inscripciones" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  "taller_id" uuid NOT NULL,
+  "curso_taller_id" uuid NOT NULL,
   "usuario_id" uuid,                    -- Participante adulto (NULL si es menor)
   "menor_id" uuid,                      -- Participante menor  (NULL si es adulto)
   "inscrito_por" uuid NOT NULL,         -- Quien realizó la inscripción
@@ -327,7 +327,7 @@ CREATE TABLE "asistencias" (
 CREATE TABLE "notificaciones" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "usuario_id" uuid NOT NULL,
-  "taller_id" uuid NOT NULL,
+  "curso_taller_id" uuid NOT NULL,
   "tipo" tipo_notificacion NOT NULL,
   "mensaje" text NOT NULL,
   "canal" canal_notificacion NOT NULL,
@@ -373,15 +373,15 @@ CREATE TABLE "certificados" (
 
 CREATE UNIQUE INDEX "rol_permiso_unico" ON "rol_permisos" ("rol_id", "permiso_id");
 
--- No puede haber dos clases con el mismo número dentro del mismo taller
-CREATE UNIQUE INDEX "uq_clase_numero" ON "clases" ("taller_id", "numero_clase");
+-- No puede haber dos clases con el mismo número dentro del mismo curso/taller
+CREATE UNIQUE INDEX "uq_clase_numero" ON "clases" ("curso_taller_id", "numero_clase");
 
--- Un adulto no puede tener dos inscripciones activas al mismo taller
-CREATE UNIQUE INDEX "uq_inscripcion_adulto" ON "inscripciones" ("taller_id", "usuario_id")
+-- Un adulto no puede tener dos inscripciones activas al mismo curso/taller
+CREATE UNIQUE INDEX "uq_inscripcion_adulto" ON "inscripciones" ("curso_taller_id", "usuario_id")
   WHERE "menor_id" IS NULL AND "estado" != 'cancelado';
 
--- Un menor no puede tener dos inscripciones activas al mismo taller
-CREATE UNIQUE INDEX "uq_inscripcion_menor" ON "inscripciones" ("taller_id", "menor_id")
+-- Un menor no puede tener dos inscripciones activas al mismo curso/taller
+CREATE UNIQUE INDEX "uq_inscripcion_menor" ON "inscripciones" ("curso_taller_id", "menor_id")
   WHERE "menor_id" IS NOT NULL AND "estado" != 'cancelado';
 
 -- Un inscripto solo puede tener un registro de asistencia por clase
@@ -408,15 +408,15 @@ ALTER TABLE "municipios" ADD FOREIGN KEY ("estado_id") REFERENCES "estados" ("id
 ALTER TABLE "parroquias" ADD FOREIGN KEY ("municipio_id") REFERENCES "municipios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "instituciones" ADD FOREIGN KEY ("parroquia_id") REFERENCES "parroquias" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "talleres" ADD FOREIGN KEY ("creado_por") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "cursos_talleres" ADD FOREIGN KEY ("creado_por") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "clases" ADD FOREIGN KEY ("taller_id") REFERENCES "talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "clases" ADD FOREIGN KEY ("curso_taller_id") REFERENCES "cursos_talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "clases" ADD FOREIGN KEY ("institucion_id") REFERENCES "instituciones" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "clase_facilitadores" ADD FOREIGN KEY ("clase_id") REFERENCES "clases" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "clase_facilitadores" ADD FOREIGN KEY ("facilitador_id") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
-ALTER TABLE "inscripciones" ADD FOREIGN KEY ("taller_id") REFERENCES "talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "inscripciones" ADD FOREIGN KEY ("curso_taller_id") REFERENCES "cursos_talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "inscripciones" ADD FOREIGN KEY ("usuario_id") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "inscripciones" ADD FOREIGN KEY ("menor_id") REFERENCES "menores" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 ALTER TABLE "inscripciones" ADD FOREIGN KEY ("inscrito_por") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
@@ -429,6 +429,6 @@ ALTER TABLE "certificados" ADD FOREIGN KEY ("inscripcion_id") REFERENCES "inscri
 ALTER TABLE "certificados" ADD FOREIGN KEY ("emitido_por") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "notificaciones" ADD FOREIGN KEY ("usuario_id") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;
-ALTER TABLE "notificaciones" ADD FOREIGN KEY ("taller_id") REFERENCES "talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+ALTER TABLE "notificaciones" ADD FOREIGN KEY ("curso_taller_id") REFERENCES "cursos_talleres" ("id") DEFERRABLE INITIALLY IMMEDIATE;
 
 ALTER TABLE "auditoria" ADD FOREIGN KEY ("usuario_id") REFERENCES "usuarios" ("id") DEFERRABLE INITIALLY IMMEDIATE;

@@ -18,9 +18,9 @@ export const hora_a_segundos = (hora) => {
 };
 
 const base_clases_schemas = z.object({
-  taller_id: z
+  curso_taller_id: z
     .string()
-    .uuid("El ID del taller debe ser un UUID válido"),
+    .uuid("El ID del curso/taller debe ser un UUID válido"),
 
   numero_clase: z
     .number({ invalid_type_error: "El número de clase debe ser un número" })

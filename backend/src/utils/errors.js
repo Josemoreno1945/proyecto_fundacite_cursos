@@ -81,54 +81,54 @@ export const errors = {
     message: "El usuario asignado no tiene un rol válido para ser representante",
   },
 
-  // Talleres
-  taller_no_encontrado: {
+  // Cursos/talleres
+  curso_taller_no_encontrado: {
     status: 404,
-    message: "Taller no encontrado",
+    message: "Curso/taller no encontrado",
   },
-  taller_duplicado: {
+  curso_taller_duplicado: {
     status: 409,
-    message: "Ya existe un taller con ese nombre",
+    message: "Ya existe un curso/taller con ese nombre",
   },
-  taller_sin_cupos: {
+  curso_taller_sin_cupos: {
     status: 409,
-    message: "El taller no tiene cupos disponibles",
+    message: "El curso/taller no tiene cupos disponibles",
   },
-  taller_inactivo: {
+  curso_taller_inactivo: {
     status: 403,
-    message: "El taller no está disponible para inscripciones",
+    message: "El curso/taller no está disponible para inscripciones",
   },
-  taller_solo_adultos: {
+  curso_taller_solo_adultos: {
     status: 400,
-    message: "Este taller está dirigido exclusivamente a adultos",
+    message: "Este curso/taller está dirigido exclusivamente a adultos",
   },
-  taller_solo_ninos: {
+  curso_taller_solo_ninos: {
     status: 400,
-    message: "Este taller está dirigido exclusivamente a niños",
+    message: "Este curso/taller está dirigido exclusivamente a niños",
   },
-  taller_cupos_invalidos: {
+  curso_taller_cupos_invalidos: {
     status: 400,
     message: "No se puede reducir cupos por debajo de las inscripciones activas",
   },
-  taller_audiencia_inmutable: {
+  curso_taller_audiencia_inmutable: {
     status: 403,
-    message: "No se puede cambiar la audiencia del taller porque ya tiene inscritos",
+    message: "No se puede cambiar la audiencia del curso/taller porque ya tiene inscritos",
   },
-  taller_no_editable: {
+  curso_taller_no_editable: {
     status: 403,
-    message: "Solo se pueden editar talleres en estado 'borrador' o 'inactivo'",
+    message: "Solo se pueden editar cursos/talleres en estado 'borrador' o 'inactivo'",
   },
-  taller_no_certificable: {
+  curso_taller_no_certificable: {
     status: 409,
-    message: "Solo se pueden emitir certificados para talleres en curso o culminados",
+    message: "Solo se pueden emitir certificados para cursos/talleres en curso o culminados",
   },
-  taller_sin_clases: {
+  curso_taller_sin_clases: {
     status: 409,
-    message: "El taller no tiene clases válidas registradas para calcular la asistencia",
+    message: "El curso/taller no tiene clases válidas registradas para calcular la asistencia",
   },
-  taller_sin_clases_realizadas: {
+  curso_taller_sin_clases_realizadas: {
     status: 409,
-    message: "El taller aún no tiene clases iniciadas o culminadas para emitir certificados",
+    message: "El curso/taller aún no tiene clases iniciadas o culminadas para emitir certificados",
   },
   transicion_estado_invalida: {
     status: 409,
@@ -142,15 +142,15 @@ export const errors = {
   },
   inscripcion_duplicada: {
     status: 409,
-    message: "El participante ya está inscrito en este taller",
+    message: "El participante ya está inscrito en este curso/taller",
   },
   inscripcion_no_confirmada: {
     status: 409,
     message: "La inscripción debe estar confirmada (no cancelada ni en lista de espera)",
   },
-  inscripcion_taller_finalizado: {
+  inscripcion_curso_taller_finalizado: {
     status: 409,
-    message: "No se puede modificar la inscripción porque el taller ya culminó o fue cancelado",
+    message: "No se puede modificar la inscripción porque el curso/taller ya culminó o fue cancelado",
   },
   inscripcion_con_certificado: {
     status: 409,
@@ -164,15 +164,15 @@ export const errors = {
   },
   clase_numero_duplicado: {
     status: 409,
-    message: "Ya existe una clase con ese número en este taller",
+    message: "Ya existe una clase con ese número en este curso/taller",
   },
   clase_no_editable: {
     status: 403,
     message: "Solo se pueden editar clases en estado 'pendiente'",
   },
-  clase_taller_inmutable: {
+  clase_curso_taller_inmutable: {
     status: 403,
-    message: "No se puede cambiar el taller de una clase ya creada",
+    message: "No se puede cambiar el curso/taller de una clase ya creada",
   },
   clase_cancelada: {
     status: 409,
@@ -223,7 +223,7 @@ export const errors = {
   },
   asistencia_insuficiente_certificado: {
     status: 409,
-    message: "El participante no registra asistencias válidas en este taller para emitir el certificado",
+    message: "El participante no registra asistencias válidas en este curso/taller para emitir el certificado",
   },
 
   // Asistencias

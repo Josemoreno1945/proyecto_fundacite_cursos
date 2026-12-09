@@ -28,7 +28,7 @@ const tokenParticipante = jwt.sign(
 
 // IDs reales de la base de datos para pruebas
 const INSCRIPCION_ID = '1a1b2c3d-0001-4001-8001-000000000001';
-const TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
+const CURSO_TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
 const USUARIO_PARTICIPANTE_ID = 'd2ed4522-4fc4-4a88-a74c-04f86daeeb3e';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
@@ -78,12 +78,12 @@ describe('Módulo Inscripciones', () => {
     expect(res.body.error).toBe('Inscripción no encontrada');
   });
 
-  it('GET /api/inscripciones_por_taller/:taller_id - notificar taller no encontrado si el ID no existe', async () => {
+  it('GET /api/inscripciones_por_curso_taller/:curso_taller_id - notificar curso/taller no encontrado si el ID no existe', async () => {
     const res = await request(app)
-      .get(`/api/inscripciones_por_taller/${UUID_INEXISTENTE}`)
+      .get(`/api/inscripciones_por_curso_taller/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   it('GET /api/inscripciones_por_usuario/:usuario_id - el usuario consulta sus propias inscripciones', async () => {
@@ -129,12 +129,12 @@ describe('Módulo Inscripciones', () => {
     expect(res.body).toHaveProperty('error');
   });
 
-  it('POST /api/post_inscripcion - rechazar inscripción si el taller_id o usuario_id no existen', async () => {
+  it('POST /api/post_inscripcion - rechazar inscripción si el curso_taller_id o usuario_id no existen', async () => {
     const res = await request(app)
       .post('/api/post_inscripcion')
       .set('Authorization', `Bearer ${tokenParticipante}`)
       .send({
-        taller_id: UUID_INEXISTENTE,
+        curso_taller_id: UUID_INEXISTENTE,
         usuario_id: UUID_INEXISTENTE
       });
     expect([400, 404]).toContain(res.status);

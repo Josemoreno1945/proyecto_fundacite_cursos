@@ -66,7 +66,7 @@ const Login_page = ({ modo_inicial = 'login' }) => {
                 <p className="auth_brand_subtitle">
                   Por favor, ingresa tus datos
                   <br />
-                  Plataforma de Cursos y Talleres
+                  Plataforma de Cursos/Talleres
                 </p>
               </CCardHeader>
               <Login_form
@@ -83,7 +83,7 @@ const Login_page = ({ modo_inicial = 'login' }) => {
                   className="auth_brand_logo"
                 />
                 <p className="auth_brand_subtitle">
-                  Plataforma de Cursos y Talleres
+                  Plataforma de Cursos/Talleres
                 </p>
               </CCardHeader>
               <Register_form

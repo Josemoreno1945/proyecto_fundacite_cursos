@@ -6,7 +6,7 @@ export const get_notificaciones = async () => {
     SELECT
         n.id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         n.tipo,
         n.mensaje,
         n.canal,
@@ -15,7 +15,7 @@ export const get_notificaciones = async () => {
         n.enviado_en
     FROM notificaciones n
     JOIN usuarios u ON u.id = n.usuario_id
-    JOIN talleres t ON t.id = n.taller_id
+    JOIN cursos_talleres t ON t.id = n.curso_taller_id
     ORDER BY n.enviado_en DESC NULLS FIRST
   `;
   const result = await pool.query(query);
@@ -27,7 +27,7 @@ export const get_notificaciones_por_usuario = async (usuario_id) => {
   const query = `
     SELECT
         n.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         n.tipo,
         n.mensaje,
         n.canal,
@@ -35,7 +35,7 @@ export const get_notificaciones_por_usuario = async (usuario_id) => {
         n.estado,
         n.enviado_en
     FROM notificaciones n
-    JOIN talleres t ON t.id = n.taller_id
+    JOIN cursos_talleres t ON t.id = n.curso_taller_id
     WHERE n.usuario_id = $1
     ORDER BY n.enviado_en DESC NULLS FIRST
   `;
@@ -49,7 +49,7 @@ export const get_notificaciones_pendientes = async () => {
     SELECT
         n.id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         n.tipo,
         n.mensaje,
         n.canal,
@@ -57,7 +57,7 @@ export const get_notificaciones_pendientes = async () => {
         n.estado
     FROM notificaciones n
     JOIN usuarios u ON u.id = n.usuario_id
-    JOIN talleres t ON t.id = n.taller_id
+    JOIN cursos_talleres t ON t.id = n.curso_taller_id
     WHERE n.estado = 'pendiente'
     ORDER BY n.enviado_en ASC NULLS FIRST
   `;
@@ -72,7 +72,7 @@ export const get_notificacion_id = async (id) => {
         n.id,
         n.usuario_id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         n.tipo,
         n.mensaje,
         n.canal,
@@ -81,7 +81,7 @@ export const get_notificacion_id = async (id) => {
         n.enviado_en
     FROM notificaciones n
     JOIN usuarios u ON u.id = n.usuario_id
-    JOIN talleres t ON t.id = n.taller_id
+    JOIN cursos_talleres t ON t.id = n.curso_taller_id
     WHERE n.id = $1
   `;
   const result = await pool.query(query, [id]);
@@ -94,7 +94,7 @@ export const post_notificacion = async (data) => {
   const query = `
     INSERT INTO notificaciones(
         usuario_id,
-        taller_id,
+        curso_taller_id,
         tipo,
         mensaje,
         canal,
@@ -106,7 +106,7 @@ export const post_notificacion = async (data) => {
   `;
   const values = [
     data.usuario_id,
-    data.taller_id,
+    data.curso_taller_id,
     data.tipo,
     data.mensaje,
     data.canal,
@@ -146,7 +146,7 @@ export const filtro_notificaciones_por_canal = async (canal) => {
     SELECT
         n.id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS usuario,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         n.tipo,
         n.mensaje,
         n.canal,
@@ -155,7 +155,7 @@ export const filtro_notificaciones_por_canal = async (canal) => {
         n.enviado_en
     FROM notificaciones n
     JOIN usuarios u ON u.id = n.usuario_id
-    JOIN talleres t ON t.id = n.taller_id
+    JOIN cursos_talleres t ON t.id = n.curso_taller_id
     WHERE n.canal::text = $1
     ORDER BY n.enviado_en DESC NULLS FIRST
   `;

@@ -113,7 +113,7 @@ describe('Módulo Roles', () => {
       .put(`/api/editar_rol/${ROL_PARTICIPANTE_ID}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
-        descripcion: 'Rol asignado a participantes de los cursos'
+        descripcion: 'Rol asignado a participantes de los cursos/talleres'
       });
 
     expect(res.status).toBe(200);

@@ -5,7 +5,7 @@ const total_horas_schema = z
   .int("El total de horas debe ser un número entero")
   .min(0, "El total de horas no puede ser negativo");
 
-const taller_schemas = z.object({
+const curso_taller_schemas = z.object({
   nombre: z
     .string()
     .min(1, "El nombre no puede estar vacío")
@@ -38,9 +38,9 @@ const taller_schemas = z.object({
     .min(1, "Debe haber al menos 1 cupo"),
 });
 
-export const taller_editar_schemas = taller_schemas
+export const curso_taller_editar_schemas = curso_taller_schemas
   .pick({ nombre: true, descripcion: true })
   .extend({ total_horas: total_horas_schema })
   .partial();
 
-export default taller_schemas;
+export default curso_taller_schemas;

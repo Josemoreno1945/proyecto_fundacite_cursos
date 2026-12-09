@@ -5,7 +5,7 @@ export const get_clases = async () => {
   const query = `
     SELECT
         c.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         c.numero_clase,
         c.titulo,
         c.descripcion,
@@ -17,7 +17,7 @@ export const get_clases = async () => {
         c.enlace_acceso,
         c.estado
     FROM clases c
-    JOIN talleres t ON t.id = c.taller_id
+    JOIN cursos_talleres t ON t.id = c.curso_taller_id
     LEFT JOIN instituciones i ON i.id = c.institucion_id
     ORDER BY c.fecha ASC, c.hora_inicio ASC
   `;
@@ -25,12 +25,12 @@ export const get_clases = async () => {
   return result.rows;
 };
 
-//---------------------------------Get por taller---------------------------------------
-export const get_clases_por_taller = async (taller_id) => {
+//---------------------------------Get por curso/taller---------------------------------------
+export const get_clases_por_curso_taller = async (curso_taller_id) => {
   const query = `
     SELECT
         c.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         c.numero_clase,
         c.titulo,
         c.descripcion,
@@ -42,12 +42,12 @@ export const get_clases_por_taller = async (taller_id) => {
         c.enlace_acceso,
         c.estado
     FROM clases c
-    JOIN talleres t ON t.id = c.taller_id
+    JOIN cursos_talleres t ON t.id = c.curso_taller_id
     LEFT JOIN instituciones i ON i.id = c.institucion_id
-    WHERE c.taller_id = $1
+    WHERE c.curso_taller_id = $1
     ORDER BY c.numero_clase ASC
   `;
-  const result = await pool.query(query, [taller_id]);
+  const result = await pool.query(query, [curso_taller_id]);
   return result.rows;
 };
 
@@ -56,9 +56,9 @@ export const get_clase_id = async (id) => {
   const query = `
     SELECT
         c.id,
-        c.taller_id,
+        c.curso_taller_id,
         c.institucion_id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         c.numero_clase,
         c.titulo,
         c.descripcion,
@@ -70,7 +70,7 @@ export const get_clase_id = async (id) => {
         c.enlace_acceso,
         c.estado
     FROM clases c
-    JOIN talleres t ON t.id = c.taller_id
+    JOIN cursos_talleres t ON t.id = c.curso_taller_id
     LEFT JOIN instituciones i ON i.id = c.institucion_id
     WHERE c.id = $1
   `;
@@ -78,19 +78,19 @@ export const get_clase_id = async (id) => {
   return result.rows[0];
 };
 
-//---------------------------------Get por número dentro del taller---------------------------------------
-export const get_clase_por_numero = async (taller_id, numero_clase, id = null) => {
+//---------------------------------Get por número dentro del curso/taller---------------------------------------
+export const get_clase_por_numero = async (curso_taller_id, numero_clase, id = null) => {
   const query = `
     SELECT
         c.id,
         c.numero_clase,
         c.titulo
     FROM clases c
-    WHERE c.taller_id = $1
+    WHERE c.curso_taller_id = $1
       AND c.numero_clase = $2
       AND ($3::uuid IS NULL OR c.id != $3)
   `;
-  const result = await pool.query(query, [taller_id, numero_clase, id]);
+  const result = await pool.query(query, [curso_taller_id, numero_clase, id]);
   return result.rows[0];
 };
 
@@ -98,7 +98,7 @@ export const get_clase_por_numero = async (taller_id, numero_clase, id = null) =
 export const post_clase = async (data, facilitador_id = null) => {
   const query = `
     INSERT INTO clases(
-        taller_id,
+        curso_taller_id,
         numero_clase,
         titulo,
         descripcion,
@@ -113,7 +113,7 @@ export const post_clase = async (data, facilitador_id = null) => {
     RETURNING *
   `;
   const values = [
-    data.taller_id,
+    data.curso_taller_id,
     data.numero_clase,
     data.titulo,
     data.descripcion ?? null,
@@ -208,7 +208,7 @@ export const filtro_titulo_clase = async (titulo) => {
   const query = `
     SELECT
         c.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         c.numero_clase,
         c.titulo,
         c.descripcion,
@@ -220,7 +220,7 @@ export const filtro_titulo_clase = async (titulo) => {
         c.enlace_acceso,
         c.estado
     FROM clases c
-    JOIN talleres t ON t.id = c.taller_id
+    JOIN cursos_talleres t ON t.id = c.curso_taller_id
     LEFT JOIN instituciones i ON i.id = c.institucion_id
     WHERE unaccent(LOWER(c.titulo)) LIKE unaccent(LOWER('%' || $1 || '%'))
     ORDER BY c.fecha ASC, c.hora_inicio ASC
@@ -233,7 +233,7 @@ export const get_clases_por_estado = async (estado) => {
   const query = `
     SELECT
         c.id,
-        t.nombre AS taller,
+        t.nombre AS curso_taller,
         c.numero_clase,
         c.titulo,
         c.descripcion,
@@ -245,7 +245,7 @@ export const get_clases_por_estado = async (estado) => {
         c.enlace_acceso,
         c.estado
     FROM clases c
-    JOIN talleres t ON t.id = c.taller_id
+    JOIN cursos_talleres t ON t.id = c.curso_taller_id
     LEFT JOIN instituciones i ON i.id = c.institucion_id
     WHERE c.estado::text = $1
     ORDER BY c.fecha ASC, c.hora_inicio ASC
@@ -308,15 +308,15 @@ export const get_facilitador_en_clase = async (clase_id, facilitador_id) => {
   return result.rows[0];
 };
 
-export const get_facilitador_en_taller = async (taller_id, facilitador_id) => {
+export const get_facilitador_en_curso_taller = async (curso_taller_id, facilitador_id) => {
   const query = `
     SELECT cf.id
     FROM clase_facilitadores cf
     JOIN clases c ON c.id = cf.clase_id
-    WHERE c.taller_id = $1 AND cf.facilitador_id = $2
+    WHERE c.curso_taller_id = $1 AND cf.facilitador_id = $2
     LIMIT 1
   `;
-  const result = await pool.query(query, [taller_id, facilitador_id]);
+  const result = await pool.query(query, [curso_taller_id, facilitador_id]);
   return result.rows[0];
 };
 
@@ -325,7 +325,7 @@ export const get_facilitador_tiene_menor = async (menor_id, facilitador_id) => {
     SELECT cf.id
     FROM clase_facilitadores cf
     JOIN clases c ON c.id = cf.clase_id
-    JOIN inscripciones i ON i.taller_id = c.taller_id
+    JOIN inscripciones i ON i.curso_taller_id = c.curso_taller_id
     WHERE i.menor_id = $1 AND cf.facilitador_id = $2
     LIMIT 1
   `;
@@ -338,7 +338,7 @@ export const get_facilitador_tiene_usuario = async (usuario_id, facilitador_id) 
     SELECT cf.id
     FROM clase_facilitadores cf
     JOIN clases c ON c.id = cf.clase_id
-    JOIN inscripciones i ON i.taller_id = c.taller_id
+    JOIN inscripciones i ON i.curso_taller_id = c.curso_taller_id
     WHERE i.usuario_id = $1 AND cf.facilitador_id = $2
     LIMIT 1
   `;

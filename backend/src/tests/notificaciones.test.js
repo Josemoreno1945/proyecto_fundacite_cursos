@@ -29,7 +29,7 @@ const tokenParticipante = jwt.sign(
 // IDs reales de la base de datos para pruebas
 const NOTIFICACION_ID = 'f01b2c3d-0001-4001-8001-000000000001';
 const USUARIO_ADMIN_ID = 'c476dd23-7a6a-462d-a21d-2336e3d3be70';
-const TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
+const CURSO_TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
 // =========================================================================
@@ -135,7 +135,7 @@ describe('Módulo Notificaciones', () => {
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
         usuario_id: UUID_INEXISTENTE,
-        taller_id: TALLER_ID,
+        curso_taller_id: CURSO_TALLER_ID,
         tipo: 'inscripcion_confirmada',
         mensaje: 'Mensaje de prueba',
         canal: 'correo',
@@ -145,20 +145,20 @@ describe('Módulo Notificaciones', () => {
     expect(res.body.error).toBe('Usuario no encontrado');
   });
 
-  it('POST /api/post_notificacion - rechazar creación si el taller_id no existe', async () => {
+  it('POST /api/post_notificacion - rechazar creación si el curso_taller_id no existe', async () => {
     const res = await request(app)
       .post('/api/post_notificacion')
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
         usuario_id: USUARIO_ADMIN_ID,
-        taller_id: UUID_INEXISTENTE,
+        curso_taller_id: UUID_INEXISTENTE,
         tipo: 'inscripcion_confirmada',
         mensaje: 'Mensaje de prueba',
         canal: 'correo',
         destino: 'test@test.com'
       });
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   // --- 5. ACTUALIZAR ESTADO (PUT) ---

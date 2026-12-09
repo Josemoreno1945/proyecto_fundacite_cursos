@@ -29,7 +29,7 @@ const tokenParticipante = jwt.sign(
 // IDs reales de la base de datos para pruebas
 const CLASE_ID = 'c11b2c3d-0001-4001-8001-000000000001';
 const CLASE_EDITABLE_ID = 'c11b2c3d-0002-4002-8002-000000000002';
-const TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
+const CURSO_TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
 const FACILITADOR_ID = 'f4c11000-0001-4001-8001-000000000001';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
 
@@ -79,12 +79,12 @@ describe('Módulo Clases', () => {
     expect(res.body.error).toBe('Clase no encontrada');
   });
 
-  it('GET /api/clases_por_taller/:taller_id - notificar taller no encontrado si el ID del taller no existe', async () => {
+  it('GET /api/clases_por_curso_taller/:curso_taller_id - notificar curso/taller no encontrado si el ID del curso/taller no existe', async () => {
     const res = await request(app)
-      .get(`/api/clases_por_taller/${UUID_INEXISTENTE}`)
+      .get(`/api/clases_por_curso_taller/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   it('GET /api/clases_por_estado/:estado - el usuario lista clases filtradas por estado', async () => {
@@ -130,12 +130,12 @@ describe('Módulo Clases', () => {
     expect(res.body).toHaveProperty('error');
   });
 
-  it('POST /api/post_clases - rechazar creación si el taller_id no existe', async () => {
+  it('POST /api/post_clases - rechazar creación si el curso_taller_id no existe', async () => {
     const res = await request(app)
       .post('/api/post_clases')
       .set('Authorization', `Bearer ${tokenAdmin}`)
       .send({
-        taller_id: UUID_INEXISTENTE,
+        curso_taller_id: UUID_INEXISTENTE,
         numero_clase: 1,
         titulo: 'Clase de Prueba',
         fecha: '2025-06-01',
@@ -144,7 +144,7 @@ describe('Módulo Clases', () => {
         modalidad: 'presencial'
       });
     expect(res.status).toBe(404);
-    expect(res.body.error).toBe('Taller no encontrado');
+    expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
   // --- 5. EDICIÓN (PUT) ---

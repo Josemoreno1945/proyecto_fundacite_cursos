@@ -10,7 +10,7 @@ import {
 } from "../models/notificaciones.models.js";
 
 import { get_usuario_id } from "../models/usuarios.models.js";
-import { get_taller_id } from "../models/talleres.models.js";
+import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 
 import notificacion_schemas from "../schemas/notificaciones.schemas.js";
 import { errors, throwError } from "../utils/errors.js";
@@ -120,9 +120,9 @@ export const c_post_notificacion = async (req, res, next) => {
       throwError(errors.usuario_no_encontrado);
     }
 
-    const taller = await get_taller_id(parseN.data.taller_id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = await get_curso_taller_id(parseN.data.curso_taller_id);
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
     //--------------------------------------------------------------
 

@@ -16,8 +16,8 @@ INSERT INTO roles (id, nombre, descripcion, estado)
 VALUES
   ('19a0c8be-eec3-42e5-a344-08a17c46df9a'::uuid, 'superadmin',                  'Superadministrador del sistema', 'activo'),
   (gen_random_uuid(),                            'administrador',               'Administrador general',          'activo'),
-  (gen_random_uuid(),                            'facilitador',                 'Facilitador de talleres',        'activo'),
-  ('d2ed4522-4fc4-4a88-a74c-04f86daeeb3e'::uuid, 'participante',                'Participante de talleres',       'activo'),
+  (gen_random_uuid(),                            'facilitador',                 'Facilitador de cursos/talleres',        'activo'),
+  ('d2ed4522-4fc4-4a88-a74c-04f86daeeb3e'::uuid, 'participante',                'Participante de cursos/talleres',       'activo'),
   (gen_random_uuid(),                            'representante',               'Representante de menores',       'activo'),
   (gen_random_uuid(),                            'representante_institucional', 'Coordinador escolar',            'activo')
 ON CONFLICT (nombre) DO NOTHING;
@@ -31,8 +31,8 @@ VALUES
   (gen_random_uuid(),                            'ver_usuarios',      'Permite listar y consultar usuarios'),
   (gen_random_uuid(),                            'crear_usuarios',    'Permite crear nuevos usuarios'),
   (gen_random_uuid(),                            'editar_usuarios',   'Permite editar usuarios existentes'),
-  (gen_random_uuid(),                            'ver_talleres',      'Permite listar y consultar talleres'),
-  (gen_random_uuid(),                            'crear_talleres',    'Permite crear nuevos talleres'),
+  (gen_random_uuid(),                            'ver_cursos_talleres',      'Permite listar y consultar cursos/talleres'),
+  (gen_random_uuid(),                            'crear_cursos_talleres',    'Permite crear nuevos cursos/talleres'),
   (gen_random_uuid(),                            'ver_inscripciones', 'Permite listar inscripciones'),
   (gen_random_uuid(),                            'gestionar_roles',   'Permite administrar roles del sistema')
 ON CONFLICT (nombre) DO NOTHING;
@@ -340,16 +340,16 @@ ON CONFLICT (id) DO UPDATE SET
   actualizado_en = NOW();
 
 -- ============================================================
--- 8. TALLERES
+-- 8. CURSOS/TALLERES
 -- ============================================================
--- 8.1 Taller base para test de nombre duplicado
-INSERT INTO talleres (
+-- 8.1 Curso/taller base para test de nombre duplicado
+INSERT INTO cursos_talleres (
   nombre, descripcion, area, dirigido_a,
   total_horas, cupos_totales, cupos_disponibles, estado, creado_por
 )
 SELECT
   'Introducción a la Programación',
-  'Taller básico de programación para adultos',
+  'Curso/taller básico de programación para adultos',
   'programacion',
   'adultos',
   20,
@@ -358,19 +358,19 @@ SELECT
   'activo',
   'c476dd23-7a6a-462d-a21d-2336e3d3be70'::uuid
 WHERE NOT EXISTS (
-  SELECT 1 FROM talleres
+  SELECT 1 FROM cursos_talleres
   WHERE unaccent(LOWER(nombre)) = unaccent(LOWER('Introducción a la Programación'))
 );
 
--- 8.2 Taller principal en_curso (conectado a clases, inscripción, asistencia y certificado)
-INSERT INTO talleres (
+-- 8.2 Curso/taller principal en_curso (conectado a clases, inscripción, asistencia y certificado)
+INSERT INTO cursos_talleres (
   id, nombre, descripcion, area, dirigido_a,
   total_horas, cupos_totales, cupos_disponibles, estado, creado_por
 )
 VALUES (
   'a1b2c3d4-0001-4001-8001-000000000001'::uuid,
   'Robótica Educativa Base',
-  'Taller de robótica para pruebas integradas de flujo',
+  'Curso/taller de robótica para pruebas integradas de flujo',
   'robotica',
   'adultos',
   16,
@@ -385,15 +385,15 @@ ON CONFLICT (id) DO UPDATE SET
   cupos_disponibles = 19,
   actualizado_en = NOW();
 
--- 8.3 Taller en borrador (editable y activable en talleres.test.js)
-INSERT INTO talleres (
+-- 8.3 Curso/taller en borrador (editable y activable en cursos_talleres.test.js)
+INSERT INTO cursos_talleres (
   id, nombre, descripcion, area, dirigido_a,
   total_horas, cupos_totales, cupos_disponibles, estado, creado_por
 )
 VALUES (
   'a1b2c3d4-0002-4002-8002-000000000002'::uuid,
-  'Taller Editable Seed',
-  'Taller en borrador para pruebas de edición y activación',
+  'Curso/taller Editable Seed',
+  'Curso/taller en borrador para pruebas de edición y activación',
   'electronica',
   'adultos',
   12,
@@ -412,7 +412,7 @@ ON CONFLICT (id) DO UPDATE SET
 -- 9. CLASES Y FACILITADORES POR CLASE
 -- ============================================================
 INSERT INTO clases (
-  id, taller_id, numero_clase, titulo, descripcion,
+  id, curso_taller_id, numero_clase, titulo, descripcion,
   fecha, hora_inicio, hora_fin, modalidad, institucion_id, enlace_acceso, estado
 )
 VALUES
@@ -421,7 +421,7 @@ VALUES
     'a1b2c3d4-0001-4001-8001-000000000001'::uuid,
     1,
     'Introducción a la Robótica',
-    'Primera clase presencial del taller',
+    'Primera clase presencial del curso/taller',
     '2026-06-01',
     '09:00',
     '11:00',
@@ -455,10 +455,10 @@ VALUES
 ON CONFLICT (clase_id, facilitador_id) DO NOTHING;
 
 -- ============================================================
--- 10. INSCRIPCIONES (adulto tercero confirmado en taller de adultos)
+-- 10. INSCRIPCIONES (adulto tercero confirmado en curso/taller de adultos)
 -- ============================================================
 INSERT INTO inscripciones (
-  id, taller_id, usuario_id, menor_id, inscrito_por, estado
+  id, curso_taller_id, usuario_id, menor_id, inscrito_por, estado
 )
 SELECT
   '1a1b2c3d-0001-4001-8001-000000000001'::uuid,
@@ -513,14 +513,14 @@ ON CONFLICT (id) DO UPDATE SET
 -- 13. NOTIFICACIONES
 -- ============================================================
 INSERT INTO notificaciones (
-  id, usuario_id, taller_id, tipo, mensaje, canal, destino, estado
+  id, usuario_id, curso_taller_id, tipo, mensaje, canal, destino, estado
 )
 VALUES (
   'f01b2c3d-0001-4001-8001-000000000001'::uuid,
   'd2ed4522-4fc4-4a88-a74c-04f86daeeb3e'::uuid,
   'a1b2c3d4-0001-4001-8001-000000000001'::uuid,
   'inscripcion_confirmada',
-  'Tu inscripción al taller Robótica Educativa Base fue confirmada',
+  'Tu inscripción al curso/taller Robótica Educativa Base fue confirmada',
   'correo',
   'participante_test@test.com',
   'pendiente'

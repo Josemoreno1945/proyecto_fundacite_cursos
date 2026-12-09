@@ -1,12 +1,12 @@
 import {
   get_clases,
-  get_clases_por_taller,
+  get_clases_por_curso_taller,
   get_clase_id,
   get_clase_por_numero,
   get_clases_por_estado,
   get_facilitadores_de_clase,
   get_facilitador_en_clase,
-  get_facilitador_en_taller,
+  get_facilitador_en_curso_taller,
   post_clase,
   put_clase,
   cambiar_estado_clase,
@@ -15,7 +15,7 @@ import {
   quitar_facilitador_de_clase,
 } from "../models/clases.models.js";
 
-import { get_taller_id } from "../models/talleres.models.js";
+import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_institucion_id } from "../models/instituciones.models.js";
 
@@ -75,18 +75,18 @@ export const c_get_clases = async (req, res, next) => {
   }
 };
 
-export const c_get_clases_por_taller = async (req, res, next) => {
+export const c_get_clases_por_curso_taller = async (req, res, next) => {
   try {
-    const taller_id = req.params.taller_id || req.params.id;
-    if (!taller_id) {
+    const curso_taller_id = req.params.curso_taller_id || req.params.id;
+    if (!curso_taller_id) {
       throwError(errors.campos_faltantes);
     }
 
-    const taller = await get_taller_id(taller_id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = await get_curso_taller_id(curso_taller_id);
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
-    const rows = await get_clases_por_taller(taller_id);
+    const rows = await get_clases_por_curso_taller(curso_taller_id);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -259,13 +259,13 @@ export const c_post_clases = async (req, res, next) => {
     }
 
     //-------------------------------------------------------------
-    const taller = await get_taller_id(parseC.data.taller_id);
-    if (!taller) {
-      throwError(errors.taller_no_encontrado);
+    const curso_taller = await get_curso_taller_id(parseC.data.curso_taller_id);
+    if (!curso_taller) {
+      throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (["culminado", "cancelado"].includes(taller.estado)) {
-      throwError(errors.taller_inactivo);
+    if (["culminado", "cancelado"].includes(curso_taller.estado)) {
+      throwError(errors.curso_taller_inactivo);
     }
 
     const es_admin =
@@ -273,16 +273,16 @@ export const c_post_clases = async (req, res, next) => {
       req.usuarios?.rol === "administrador";
 
     if (!es_admin) {
-      const asignado_al_taller = await get_facilitador_en_taller(
-        parseC.data.taller_id,
+      const asignado_al_curso_taller = await get_facilitador_en_curso_taller(
+        parseC.data.curso_taller_id,
         req.usuarios.id
       );
-      if (!asignado_al_taller) {
+      if (!asignado_al_curso_taller) {
         throwError(errors.acceso_denegado);
       }
     }
 
-    const numero_existe = await get_clase_por_numero(parseC.data.taller_id, parseC.data.numero_clase);
+    const numero_existe = await get_clase_por_numero(parseC.data.curso_taller_id, parseC.data.numero_clase);
     if (numero_existe) {
       throwError(errors.clase_numero_duplicado);
     }
@@ -361,10 +361,10 @@ export const c_put_clases = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseC.data.taller_id && parseC.data.taller_id !== clase_actual.taller_id) {
-      throwError(errors.clase_taller_inmutable);
+    if (parseC.data.curso_taller_id && parseC.data.curso_taller_id !== clase_actual.curso_taller_id) {
+      throwError(errors.clase_curso_taller_inmutable);
     }
-    delete parseC.data.taller_id;
+    delete parseC.data.curso_taller_id;
 
     if (Object.keys(parseC.data).length === 0) {
       throwError(errors.campos_faltantes);
@@ -372,7 +372,7 @@ export const c_put_clases = async (req, res, next) => {
 
     //--------------------------------------------------------------
     if (parseC.data.numero_clase) {
-      const numero_existe = await get_clase_por_numero(clase_actual.taller_id, parseC.data.numero_clase, id);
+      const numero_existe = await get_clase_por_numero(clase_actual.curso_taller_id, parseC.data.numero_clase, id);
       if (numero_existe) {
         throwError(errors.clase_numero_duplicado);
       }
