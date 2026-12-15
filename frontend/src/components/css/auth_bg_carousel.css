@@ -120,8 +120,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .auth_bg_carousel_pista {
-    animation: none;
+@media (max-width: 380px) {
+  .auth_bg_carousel {
+    --carrusel-gap: 8px;
+  }
+
+  .auth_bg_carousel_item {
+    width: clamp(145px, 60vw, 200px);
   }
 }

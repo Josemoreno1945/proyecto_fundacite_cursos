@@ -17,7 +17,7 @@ import '../css/main_layout.css'
 const Main_layout = ({ children, sin_padding = false }) => {
   return (
     <CContainer fluid className="main_layout p-0">
-      <CHeader className="main_layout_header border-0">
+      <CHeader position="sticky" className="main_layout_header border-0">
         <CContainer fluid className="main_layout_header_inner">
           <CButton
             type="button"

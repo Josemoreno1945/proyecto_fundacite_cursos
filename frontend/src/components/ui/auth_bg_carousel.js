@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types'
 import { CCard, CContainer, CImage } from '@coreui/react'
 import aula_clases from '../../assets/img/auth/carrusel/aula_clases.jpg'
 import laboratorio_robotica from '../../assets/img/auth/carrusel/laboratorio_robotica.jpg'
@@ -51,9 +52,13 @@ const FILAS_CARRUSEL = [
   },
 ]
 
-const Auth_bg_carousel = () => {
+const Auth_bg_carousel = ({ className = '' }) => {
   return (
-    <CContainer fluid className="auth_bg_carousel p-0" aria-hidden="true">
+    <CContainer
+      fluid
+      className={`auth_bg_carousel p-0 ${className}`.trim()}
+      aria-hidden="true"
+    >
       <section className="auth_bg_carousel_filas">
         {FILAS_CARRUSEL.map((fila) => (
           <article key={fila.id} className="auth_bg_carousel_fila">
@@ -84,6 +89,10 @@ const Auth_bg_carousel = () => {
       <span className="auth_bg_carousel_velo" />
     </CContainer>
   )
+}
+
+Auth_bg_carousel.propTypes = {
+  className: PropTypes.string,
 }
 
 export default Auth_bg_carousel

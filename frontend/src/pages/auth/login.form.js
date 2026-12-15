@@ -50,7 +50,7 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
         mensaje: response.data.message || 'Inicio de sesión exitoso',
       })
 
-      navigate('/inicio', { replace: true })
+      navigate('/panel', { replace: true })
     } catch (err) {
       on_notificacion({
         tipo: 'error',
@@ -73,7 +73,7 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
               name="cedula"
               label="Cédula"
               type="text"
-              placeholder="Ej: V-12345678"
+              placeholder="Ej: 12345678"
               value={form_data.cedula}
               on_change={handle_input_change}
               icono={cilCreditCard}

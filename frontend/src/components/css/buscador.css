@@ -1,0 +1,196 @@
+.ui_buscador {
+  --ui-busc-azul-oscuro: var(--admin-azul-oscuro, #193c96);
+  --ui-busc-azul:        var(--admin-azul-medio, #234bb0);
+  --ui-busc-azul-claro:  var(--admin-azul-claro, #3b67d6);
+  --ui-busc-azul-suave:  var(--admin-azul-suave, #eff4ff);
+  --ui-busc-surface:     var(--admin-surface, #ffffff);
+  --ui-busc-borde:       var(--admin-border-strong, #d9e2ec);
+  --ui-busc-texto:       var(--admin-text, #0f172a);
+  --ui-busc-suave:       var(--admin-text-soft, #64748b);
+
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ui_buscador_select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 145px;
+  max-width: 210px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-busc-borde);
+  background-color: var(--ui-busc-surface);
+  color: var(--ui-busc-texto);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 0 32px 0 12px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ui_buscador_select:focus {
+  border-color: var(--ui-busc-azul-claro);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.ui_buscador_grupo {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--ui-busc-borde);
+  border-radius: 10px;
+  background: var(--ui-busc-surface);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ui_buscador_grupo:focus-within {
+  border-color: var(--ui-busc-azul-claro);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.ui_buscador_grupo .ui_buscador_icono_wrap,
+.ui_buscador_grupo .ui_buscador_limpiar_wrap {
+  background: transparent;
+  border: 0;
+  color: var(--ui-busc-suave);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui_buscador_grupo .ui_buscador_icono_wrap {
+  padding: 0 4px 0 12px;
+}
+
+.ui_buscador_grupo .ui_buscador_limpiar_wrap {
+  padding: 0 6px 0 2px;
+}
+
+.ui_buscador_icono {
+  width: 16px;
+  height: 16px;
+  color: var(--ui-busc-suave);
+}
+
+.ui_buscador_spinner {
+  color: var(--ui-busc-azul);
+}
+
+.ui_buscador_grupo .ui_buscador_input {
+  height: 38px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-busc-texto);
+  font-size: 13.5px;
+  padding: 0 10px;
+  box-shadow: none !important;
+}
+
+.ui_buscador_grupo .ui_buscador_input::placeholder {
+  color: var(--ui-busc-suave);
+  opacity: 0.85;
+}
+
+.ui_buscador_grupo .ui_buscador_input:focus {
+  background: transparent;
+  color: var(--ui-busc-texto);
+}
+
+/* Ocultar el botón nativo de limpiar en search para usar el propio */
+.ui_buscador_input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ui_buscador_limpiar_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px;
+  border-radius: 7px;
+  color: var(--ui-busc-suave);
+  text-decoration: none;
+  box-shadow: none !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ui_buscador_limpiar_btn:hover,
+.ui_buscador_limpiar_btn:focus-visible {
+  background: var(--ui-busc-azul-suave);
+  color: var(--ui-busc-azul);
+}
+
+.ui_buscador .ui_buscador_btn {
+  --cui-btn-bg: var(--ui-busc-azul);
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: var(--ui-busc-azul);
+  --cui-btn-hover-bg: var(--ui-busc-azul-oscuro);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: var(--ui-busc-azul-oscuro);
+  --cui-btn-active-bg: var(--ui-busc-azul-oscuro);
+  --cui-btn-active-color: #ffffff;
+  flex: 0 0 auto;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--ui-busc-azul);
+  border: 1px solid var(--ui-busc-azul);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 10px -2px rgba(35, 75, 176, 0.24);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.ui_buscador .ui_buscador_btn:hover,
+.ui_buscador .ui_buscador_btn:focus-visible {
+  background: var(--ui-busc-azul-oscuro);
+  border-color: var(--ui-busc-azul-oscuro);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -3px rgba(25, 60, 150, 0.34);
+}
+
+.ui_buscador .ui_buscador_btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+@media (max-width: 575.98px) {
+  .ui_buscador {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui_buscador_select {
+    width: 100%;
+    max-width: none;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .ui_buscador_grupo .ui_buscador_input {
+    height: 42px;
+    font-size: 16px;
+  }
+
+  .ui_buscador_limpiar_btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  .ui_buscador .ui_buscador_btn {
+    width: 100%;
+    height: 44px;
+  }
+}

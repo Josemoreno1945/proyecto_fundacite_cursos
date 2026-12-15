@@ -4,7 +4,7 @@
   flex-direction: column;
   background: #f4f7fb;
   color: #1e293b;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .main_layout_header {
@@ -191,6 +191,10 @@
   .main_layout_footer_bloque {
     min-width: 0;
   }
+
+  .main_layout_footer_texto {
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 576px) {
@@ -201,12 +205,13 @@
 
   .main_layout_btn_inicio {
     font-size: 13px;
-    padding: 5px 11px;
+    min-height: 38px;
+    padding: 6px 12px;
   }
 
   .main_layout_logo_img {
     max-height: 30px;
-    max-width: 135px;
+    max-width: min(46vw, 135px);
   }
 
   .main_layout_contenido {
@@ -218,6 +223,6 @@
   }
 
   .main_layout_footer {
-    padding: 18px 16px 12px;
+    padding: 18px 16px 14px;
   }
 }

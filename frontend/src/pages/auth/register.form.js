@@ -36,6 +36,9 @@ const formatear_etiqueta = (valor) => {
   return valor.charAt(0).toUpperCase() + valor.slice(1)
 }
 
+const SEXOS = ['femenino', 'masculino', 'otro']
+const NIVELES_INSTRUCCION = ['primaria', 'bachiller', 'tsu', 'universitario', 'postgrado', 'otro']
+
 const ESTADO_INICIAL = {
   primer_nombre: '',
   primer_apellido: '',
@@ -53,8 +56,8 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
   const [paso_actual, set_paso_actual] = useState(1)
   const [cargando, set_cargando] = useState(false)
   const [catalogos, set_catalogos] = useState({
-    sexo: [],
-    nivel_instruccion: [],
+    sexo: SEXOS,
+    nivel_instruccion: NIVELES_INSTRUCCION,
     roles: [],
   })
   const [cargando_catalogos, set_cargando_catalogos] = useState(true)
@@ -65,14 +68,11 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
     set_cargando_catalogos(true)
     set_error_catalogos('')
     try {
-      const response = await api.get('/catalogos_registro')
-      set_catalogos({
-        sexo: Array.isArray(response.data?.sexo) ? response.data.sexo : [],
-        nivel_instruccion: Array.isArray(response.data?.nivel_instruccion)
-          ? response.data.nivel_instruccion
-          : [],
-        roles: Array.isArray(response.data?.roles) ? response.data.roles : [],
-      })
+      const response = await api.get('/roles_usuarios')
+      set_catalogos((prev) => ({
+        ...prev,
+        roles: Array.isArray(response.data) ? response.data : [],
+      }))
     } catch (err) {
       const msg = obtener_mensaje_error(err, 'No se pudieron cargar los datos del registro')
       set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
@@ -85,16 +85,13 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
     let activo = true
 
     api
-      .get('/catalogos_registro')
+      .get('/roles_usuarios')
       .then((response) => {
         if (!activo) return
-        set_catalogos({
-          sexo: Array.isArray(response.data?.sexo) ? response.data.sexo : [],
-          nivel_instruccion: Array.isArray(response.data?.nivel_instruccion)
-            ? response.data.nivel_instruccion
-            : [],
-          roles: Array.isArray(response.data?.roles) ? response.data.roles : [],
-        })
+        set_catalogos((prev) => ({
+          ...prev,
+          roles: Array.isArray(response.data) ? response.data : [],
+        }))
       })
       .catch((err) => {
         if (!activo) return

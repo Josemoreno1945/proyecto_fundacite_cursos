@@ -12,6 +12,11 @@
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+html {
+  overflow-x: clip;
 }
 
 body {
@@ -19,6 +24,7 @@ body {
   padding: 0;
   background: #fff;
   color: #1e293b;
+  overflow-x: clip;
 }
 
 #root {
@@ -43,4 +49,28 @@ button {
 
 input, select, textarea {
   font-family: var(--sans);
+}
+
+/* Base responsive para tablas y modales de CoreUI */
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive > .table {
+  margin-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    margin: 0.75rem;
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .modal-body {
+    max-height: calc(100dvh - 180px);
+    overflow-y: auto;
+  }
 }

@@ -1,0 +1,174 @@
+.ui_paginacion {
+  --ui-pag-azul-oscuro: var(--admin-azul-oscuro, #193c96);
+  --ui-pag-azul:        var(--admin-azul-medio, #234bb0);
+  --ui-pag-azul-suave:  var(--admin-azul-suave, #eff4ff);
+  --ui-pag-verde:       var(--admin-verde, #16988d);
+  --ui-pag-surface:     var(--admin-surface, #ffffff);
+  --ui-pag-hover:       var(--admin-surface-hover, #f5f9ff);
+  --ui-pag-borde:       var(--admin-border, #e2e8f0);
+  --ui-pag-texto:       var(--admin-text, #0f172a);
+  --ui-pag-suave:       var(--admin-text-soft, #64748b);
+
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-top: 14px;
+}
+
+.ui_paginacion_info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.ui_paginacion_resumen {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ui-pag-suave);
+  line-height: 1.4;
+}
+
+.ui_paginacion_resumen strong {
+  color: var(--ui-pag-texto);
+  font-weight: 600;
+}
+
+.ui_paginacion_selector_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ui-pag-suave);
+}
+
+.ui_paginacion_selector_label {
+  white-space: nowrap;
+}
+
+.ui_paginacion_selector {
+  width: auto;
+  min-width: 68px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-pag-borde);
+  background-color: var(--ui-pag-surface);
+  color: var(--ui-pag-texto);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ui_paginacion_selector:focus {
+  border-color: var(--ui-pag-azul);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.ui_paginacion_lista {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ui_paginacion_lista .page-item {
+  list-style: none;
+}
+
+.ui_paginacion_lista .page-link {
+  --cui-pagination-bg: var(--ui-pag-surface);
+  --cui-pagination-color: var(--ui-pag-texto);
+  --cui-pagination-border-color: var(--ui-pag-borde);
+  --cui-pagination-hover-bg: var(--ui-pag-hover);
+  --cui-pagination-hover-color: var(--ui-pag-azul);
+  --cui-pagination-hover-border-color: rgba(35, 75, 176, 0.36);
+  --cui-pagination-active-bg: var(--ui-pag-azul);
+  --cui-pagination-active-color: #ffffff;
+  --cui-pagination-active-border-color: var(--ui-pag-azul);
+  --cui-pagination-disabled-bg: transparent;
+  --cui-pagination-disabled-color: var(--ui-pag-suave);
+  --cui-pagination-disabled-border-color: var(--ui-pag-borde);
+
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px !important;
+  border: 1px solid var(--ui-pag-borde);
+  background: var(--ui-pag-surface);
+  color: var(--ui-pag-texto);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
+}
+
+.ui_paginacion_lista .page-item:not(.disabled):not(.active) .page-link:hover,
+.ui_paginacion_lista .page-item:not(.disabled):not(.active) .page-link:focus-visible {
+  background: var(--ui-pag-hover);
+  border-color: rgba(35, 75, 176, 0.38);
+  color: var(--ui-pag-azul);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.16) !important;
+}
+
+.ui_paginacion_lista .page-item.active .page-link {
+  background: var(--ui-pag-azul);
+  border-color: var(--ui-pag-azul);
+  color: #ffffff;
+  box-shadow:
+    0 5px 12px -3px rgba(25, 60, 150, 0.32),
+    0 2px 6px -2px rgba(22, 152, 141, 0.18) !important;
+}
+
+.ui_paginacion_lista .page-item.disabled .page-link {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.ui_paginacion_elipsis .page-link {
+  border-color: transparent !important;
+  background: transparent !important;
+  min-width: 28px;
+  padding: 0 4px;
+}
+
+@media (max-width: 575.98px) {
+  .ui_paginacion {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .ui_paginacion_info {
+    justify-content: center;
+  }
+
+  .ui_paginacion_lista {
+    justify-content: center;
+  }
+
+  .ui_paginacion_lista .page-link {
+    min-width: 38px;
+    height: 38px;
+  }
+
+  .ui_paginacion_selector {
+    height: 38px;
+    font-size: 15px;
+  }
+}
