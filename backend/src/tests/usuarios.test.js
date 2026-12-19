@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../app.js';
+import { pool } from '../db.js';
 
 // =========================================================================
 // TOKENS DE AUTENTICACIÓN
@@ -111,6 +112,30 @@ describe('Módulo Usuarios', () => {
   });
 
   // --- 3. FILTROS ---
+  it('GET /api/f_nombre - el administrador filtra usuarios por coincidencia de nombre o apellido', async () => {
+    const res = await request(app)
+      .get('/api/f_nombre?nombre=a')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+
+  it('GET /api/f_nombre - notificar error si no se envía el parámetro de nombre', async () => {
+    const res = await request(app)
+      .get('/api/f_nombre')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('GET /api/f_nombre - rechazar estado inválido en el filtro opcional', async () => {
+    const res = await request(app)
+      .get('/api/f_nombre?nombre=a&estado=suspendido')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
   it('GET /api/f_cedula - el administrador filtra usuarios por coincidencia de cédula', async () => {
     const res = await request(app)
       .get('/api/f_cedula?cedula=1020')
@@ -236,6 +261,119 @@ describe('Módulo Usuarios', () => {
   });
 
   // --- 7. REGISTRO PÚBLICO ---
+  it('POST /api/validar_registro - rechazar teléfono con letras en paso 2', async () => {
+    const res = await request(app)
+      .post('/api/validar_registro')
+      .send({ paso: 2, correo: 'prueba_tel@test.com', telefono: '41414124sss' });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/validar_registro - rechazar rol superadmin en paso 3', async () => {
+    const res = await request(app)
+      .post('/api/validar_registro')
+      .send({ paso: 3, rol_id: '19a0c8be-eec3-42e5-a344-08a17c46df9a' });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('PUT /api/editar_usuario/:id - rechazar teléfono inválido con letras', async () => {
+    const res = await request(app)
+      .put(`/api/editar_usuario/${USUARIO_PARTICIPANTE_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ telefono: '41414124sss' });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/post_usuario - rechazar creación de usuario con rol superadmin', async () => {
+    const res = await request(app)
+      .post('/api/post_usuario')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        cedula: '98765432',
+        primer_nombre: 'Nuevo',
+        primer_apellido: 'Admin',
+        sexo: 'masculino',
+        nivel_instruccion: 'universitario',
+        estado: 'activo',
+        correo: 'nuevo_superadmin@test.com',
+        contrasena: 'Clave1234!',
+        rol_id: '19a0c8be-eec3-42e5-a344-08a17c46df9a',
+      });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/validar_registro - rechazar paso con propiedad de prototipo sin caer en 500', async () => {
+    const res = await request(app)
+      .post('/api/validar_registro')
+      .send({ paso: 'toString' });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/validar_registro - no omitir validación de BD cuando paso llega como string "1"', async () => {
+    const res = await request(app)
+      .post('/api/validar_registro')
+      .send({
+        paso: '1',
+        primer_nombre: 'Carlos',
+        primer_apellido: 'Prueba',
+        cedula: '10200300',
+        sexo: 'masculino',
+        nivel_instruccion: 'bachiller',
+      });
+    expect(res.status).toBe(409);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/validar_registro - rechazar rol superadmin cuando paso llega como string "3"', async () => {
+    const res = await request(app)
+      .post('/api/validar_registro')
+      .send({ paso: '3', rol_id: '19a0c8be-eec3-42e5-a344-08a17c46df9a' });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('GET /api/usuarios_en_sesion - rechazar token válido de usuario inactivo en BD', async () => {
+    const cedula_tmp = `${Date.now()}`.slice(-10);
+    const { rows } = await pool.query(
+      `INSERT INTO usuarios (rol_id, cedula, primer_nombre, primer_apellido, sexo, nivel_instruccion, correo, contrasena, estado)
+       VALUES ('d2ed4522-4fc4-4a88-a74c-04f86daeeb3e', $1, 'Inactivo', 'Prueba', 'otro', 'bachiller', $2, 'hash_tmp', 'inactivo')
+       RETURNING id`,
+      [cedula_tmp, `inactivo_${cedula_tmp}@test.com`]
+    );
+    const id_tmp = rows[0].id;
+    try {
+      const token_inactivo = jwt.sign(
+        { id: id_tmp, cedula: cedula_tmp, rol: 'participante' },
+        process.env.JWT_SECRET || 'secret',
+        { expiresIn: '1h' }
+      );
+      const res = await request(app)
+        .get('/api/usuarios_en_sesion')
+        .set('Authorization', `Bearer ${token_inactivo}`);
+      expect(res.status).toBe(403);
+      expect(res.body.error).toBe('Tu cuenta se encuentra inactiva. Contacta al administrador');
+    } finally {
+      await pool.query('DELETE FROM usuarios WHERE id = $1', [id_tmp]);
+    }
+  });
+
+  it('PUT /api/cambiar_estado_usuario/:id - rechazar autocambio de estado del usuario en sesión', async () => {
+    const res = await request(app)
+      .put(`/api/cambiar_estado_usuario/${USUARIO_SUPERADMIN_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ estado: 'activo' });
+    expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('db.js - pg.Pool registra listener para evento error', () => {
+    expect(pool.listenerCount('error')).toBeGreaterThan(0);
+  });
+
   it('POST /api/registro - rechazar registro público con datos incompletos', async () => {
     const res = await request(app)
       .post('/api/registro')

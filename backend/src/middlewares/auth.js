@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import { errors } from "../utils/errors.js";
+import { get_sesion_usuario_id } from "../models/usuarios.models.js";
 
-export const verifyToken = (req, res, next) => {
+export const verifyToken = async (req, res, next) => {
   const token = req.headers.authorization?.split(" ")[1];
   if (!token) {
     return res
@@ -9,13 +10,47 @@ export const verifyToken = (req, res, next) => {
       .json({ error: errors.sin_token.message });
   }
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.usuarios = decoded;
-    next();
-  } catch (err) {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
     return res
       .status(errors.token_invalido.status)
       .json({ error: errors.token_invalido.message });
+  }
+
+  if (!decoded?.id || typeof decoded.id !== "string") {
+    return res
+      .status(errors.token_invalido.status)
+      .json({ error: errors.token_invalido.message });
+  }
+
+  try {
+    const usuario = await get_sesion_usuario_id(decoded.id);
+    if (!usuario) {
+      return res
+        .status(errors.token_invalido.status)
+        .json({ error: errors.token_invalido.message });
+    }
+
+    if (usuario.estado !== "activo") {
+      return res
+        .status(errors.cuenta_inactiva.status)
+        .json({ error: errors.cuenta_inactiva.message });
+    }
+
+    req.usuarios = {
+      id: usuario.id,
+      cedula: usuario.cedula,
+      rol: usuario.rol,
+    };
+    return next();
+  } catch (err) {
+    if (err.code === "22P02") {
+      return res
+        .status(errors.token_invalido.status)
+        .json({ error: errors.token_invalido.message });
+    }
+    return next(err);
   }
 };

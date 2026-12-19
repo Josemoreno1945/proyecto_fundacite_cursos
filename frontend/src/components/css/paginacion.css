@@ -107,6 +107,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  user-select: none;
+  text-decoration: none;
   box-shadow: none !important;
   transition:
     background-color 0.2s ease,

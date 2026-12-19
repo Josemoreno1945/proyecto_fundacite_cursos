@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  c_filtrar_nombre,
   c_filtrar_cedula,
   c_filtrar_correo,
   c_filtrar_rol,
@@ -24,12 +25,17 @@ import {
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
 import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
-import { login_limiter, olvido_contrasena_limiter } from "../middlewares/rate_limit.js";
+import {
+  login_limiter,
+  olvido_contrasena_limiter,
+  validar_registro_limiter,
+} from "../middlewares/rate_limit.js";
 
 const router = Router();
 
 //---------------------------------Filtros------------------------------------
 
+router.get("/f_nombre", verifyToken, isAdmin, c_filtrar_nombre);
 router.get("/f_cedula", verifyToken, isAdmin, c_filtrar_cedula);
 router.get("/f_correo", verifyToken, isAdmin, c_filtrar_correo);
 router.get("/f_rol", verifyToken, isAdmin, c_filtrar_rol);
@@ -56,7 +62,7 @@ router.put("/cambiar_estado_usuario/:id", verifyToken, isAdmin, evitar_duplicado
 
 router.post("/login", login_limiter, evitar_duplicados(1), login);
 router.post("/registro", evitar_duplicados(3), registro);
-router.post("/validar_registro", c_validar_paso_registro);
+router.post("/validar_registro", validar_registro_limiter, c_validar_paso_registro);
 router.get("/roles_usuarios", c_get_roles_disponibles);
 
 //---------------------------------Recuperación de Contraseña-----------------

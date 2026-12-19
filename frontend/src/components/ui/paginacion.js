@@ -49,6 +49,7 @@ const Paginacion = ({
   on_cambiar_pagina,
   on_cambiar_por_pagina,
   mostrar_resumen = true,
+  mostrar_siempre = false,
   etiqueta_registros = 'registros',
   deshabilitado = false,
   className = '',
@@ -74,11 +75,20 @@ const Paginacion = ({
     [pagina_segura, total_paginas_efectivo],
   )
 
-  const ir_a_pagina = (nueva_pagina) => {
+  const ir_a_pagina = (nueva_pagina, evento) => {
+    if (evento && evento.preventDefault) {
+      evento.preventDefault()
+    }
     if (deshabilitado) return
     if (nueva_pagina < 1 || nueva_pagina > total_paginas_efectivo) return
     if (nueva_pagina === pagina_segura) return
     on_cambiar_pagina(nueva_pagina)
+  }
+
+  const manejar_tecla_pagina = (nueva_pagina) => (evento) => {
+    if (evento.key === 'Enter' || evento.key === ' ') {
+      ir_a_pagina(nueva_pagina, evento)
+    }
   }
 
   const manejar_cambio_por_pagina = (e) => {
@@ -105,58 +115,61 @@ const Paginacion = ({
 
   return (
     <div className={`ui_paginacion ${className}`.trim()}>
-      <div className="ui_paginacion_info">
-        {mostrar_resumen && (
-          <p className="ui_paginacion_resumen">
-            {total_registros_seguro !== null ? (
-              total_registros_seguro === 0 ? (
-                <>Sin {etiqueta_registros} para mostrar</>
+      {(mostrar_resumen || mostrar_selector) && (
+        <div className="ui_paginacion_info">
+          {mostrar_resumen && (
+            <p className="ui_paginacion_resumen">
+              {total_registros_seguro !== null ? (
+                total_registros_seguro === 0 ? (
+                  <>Sin {etiqueta_registros} para mostrar</>
+                ) : (
+                  <>
+                    Mostrando <strong>{rango_desde}–{rango_hasta}</strong> de{' '}
+                    <strong>{total_registros_seguro}</strong> {etiqueta_registros}
+                  </>
+                )
               ) : (
                 <>
-                  Mostrando <strong>{rango_desde}–{rango_hasta}</strong> de{' '}
-                  <strong>{total_registros_seguro}</strong> {etiqueta_registros}
+                  Página <strong>{pagina_segura}</strong> de <strong>{total_paginas_efectivo}</strong>
                 </>
-              )
-            ) : (
-              <>
-                Página <strong>{pagina_segura}</strong> de <strong>{total_paginas_efectivo}</strong>
-              </>
-            )}
-          </p>
-        )}
+              )}
+            </p>
+          )}
 
-        {mostrar_selector && (
-          <label className="ui_paginacion_selector_wrap">
-            <span className="ui_paginacion_selector_label">Por página</span>
-            <CFormSelect
-              size="sm"
-              className="ui_paginacion_selector"
-              value={por_pagina_seguro}
-              onChange={manejar_cambio_por_pagina}
-              disabled={deshabilitado}
-              aria-label="Cantidad de registros por página"
-            >
-              {opciones_por_pagina.map((cantidad) => (
-                <option key={cantidad} value={cantidad}>
-                  {cantidad}
-                </option>
-              ))}
-            </CFormSelect>
-          </label>
-        )}
-      </div>
+          {mostrar_selector && (
+            <label className="ui_paginacion_selector_wrap">
+              <span className="ui_paginacion_selector_label">Por página</span>
+              <CFormSelect
+                size="sm"
+                className="ui_paginacion_selector"
+                value={por_pagina_seguro}
+                onChange={manejar_cambio_por_pagina}
+                disabled={deshabilitado}
+                aria-label="Cantidad de registros por página"
+              >
+                {opciones_por_pagina.map((cantidad) => (
+                  <option key={cantidad} value={cantidad}>
+                    {cantidad}
+                  </option>
+                ))}
+              </CFormSelect>
+            </label>
+          )}
+        </div>
+      )}
 
-      {total_paginas_efectivo > 1 && (
+      {(mostrar_siempre || total_paginas_efectivo > 1) && (
         <CPagination
           className="ui_paginacion_lista m-0"
           aria-label="Navegación de páginas"
         >
           <CPaginationItem
-            as="button"
-            type="button"
             className="ui_paginacion_item"
             disabled={deshabilitado || pagina_segura <= 1}
-            onClick={() => ir_a_pagina(pagina_segura - 1)}
+            role="button"
+            tabIndex={deshabilitado || pagina_segura <= 1 ? -1 : 0}
+            onClick={(e) => ir_a_pagina(pagina_segura - 1, e)}
+            onKeyDown={manejar_tecla_pagina(pagina_segura - 1)}
             aria-label="Página anterior"
           >
             <CIcon icon={cilChevronLeft} size="sm" aria-hidden="true" />
@@ -180,12 +193,13 @@ const Paginacion = ({
             return (
               <CPaginationItem
                 key={item}
-                as="button"
-                type="button"
                 className={`ui_paginacion_item ${es_actual ? 'ui_paginacion_item--activa' : ''}`}
                 active={es_actual}
                 disabled={deshabilitado}
-                onClick={() => ir_a_pagina(item)}
+                role={es_actual ? undefined : 'button'}
+                tabIndex={deshabilitado || es_actual ? -1 : 0}
+                onClick={es_actual ? undefined : (e) => ir_a_pagina(item, e)}
+                onKeyDown={es_actual ? undefined : manejar_tecla_pagina(item)}
                 aria-label={`Ir a la página ${item}`}
                 aria-current={es_actual ? 'page' : undefined}
               >
@@ -195,11 +209,12 @@ const Paginacion = ({
           })}
 
           <CPaginationItem
-            as="button"
-            type="button"
             className="ui_paginacion_item"
             disabled={deshabilitado || pagina_segura >= total_paginas_efectivo}
-            onClick={() => ir_a_pagina(pagina_segura + 1)}
+            role="button"
+            tabIndex={deshabilitado || pagina_segura >= total_paginas_efectivo ? -1 : 0}
+            onClick={(e) => ir_a_pagina(pagina_segura + 1, e)}
+            onKeyDown={manejar_tecla_pagina(pagina_segura + 1)}
             aria-label="Página siguiente"
           >
             <CIcon icon={cilChevronRight} size="sm" aria-hidden="true" />
@@ -219,6 +234,7 @@ Paginacion.propTypes = {
   on_cambiar_pagina: PropTypes.func.isRequired,
   on_cambiar_por_pagina: PropTypes.func,
   mostrar_resumen: PropTypes.bool,
+  mostrar_siempre: PropTypes.bool,
   etiqueta_registros: PropTypes.string,
   deshabilitado: PropTypes.bool,
   className: PropTypes.string,

@@ -12,4 +12,8 @@ const pool = new Pool({
   }),
 });
 
+pool.on("error", (err) => {
+  console.error("Error inesperado en el pool de PostgreSQL:", err.message);
+});
+
 export { pool };

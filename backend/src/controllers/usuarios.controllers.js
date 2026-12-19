@@ -3,6 +3,7 @@ import {
   get_u_inactivo,
   get_usuario,
   get_usuario_id,
+  get_sesion_usuario_id,
   get_usuario_por_correo,
   get_usuario_por_cedula,
   get_usuario_por_telefono,
@@ -10,6 +11,7 @@ import {
   post_usuario,
   put_usuario,
   put_contrasena,
+  filtro_nombre,
   filtro_cedula,
   filtro_correo,
   filtro_rol,
@@ -54,14 +56,38 @@ const validar_institucion_para_rol = async (institucion_id, nombre_rol) => {
   }
 };
 
+const validar_estado_filtro = (estado) => {
+  if (!estado) return null;
+  const estados_validos = ["activo", "inactivo"];
+  if (!estados_validos.includes(estado)) {
+    throwError(errors.datos_invalidos);
+  }
+  return estado;
+};
+
 //---------------------------------Filtro------------------------------------
+export const c_filtrar_nombre = async (req, res, next) => {
+  try {
+    const { nombre, estado } = req.query;
+    if (!nombre) {
+      throwError(errors.campos_faltantes);
+    }
+    const estado_validado = validar_estado_filtro(estado);
+    const rows = await filtro_nombre(nombre, estado_validado);
+    res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const c_filtrar_cedula = async (req, res, next) => {
   try {
-    const { cedula } = req.query;
+    const { cedula, estado } = req.query;
     if (!cedula) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_cedula(cedula);
+    const estado_validado = validar_estado_filtro(estado);
+    const rows = await filtro_cedula(cedula, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -71,11 +97,12 @@ export const c_filtrar_cedula = async (req, res, next) => {
 
 export const c_filtrar_correo = async (req, res, next) => {
   try {
-    const { correo } = req.query;
+    const { correo, estado } = req.query;
     if (!correo) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_correo(correo);
+    const estado_validado = validar_estado_filtro(estado);
+    const rows = await filtro_correo(correo, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -85,11 +112,12 @@ export const c_filtrar_correo = async (req, res, next) => {
 
 export const c_filtrar_rol = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const { nombre, estado } = req.query;
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_rol(nombre);
+    const estado_validado = validar_estado_filtro(estado);
+    const rows = await filtro_rol(nombre, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -176,6 +204,7 @@ export const c_get_usuario_por_cedula = async (req, res, next) => {
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }
+    delete rows.contrasena;
     res.json(rows);
   } catch (error) {
     next(error);
@@ -228,8 +257,8 @@ export const c_post_usuario = async (req, res, next) => {
       throwError(errors.rol_inactivo);
     }
 
-    if (rol_sel.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
-      throwError(errors.acceso_denegado);
+    if (rol_sel.nombre === "superadmin") {
+      throwError(errors.rol_no_selecionable);
     }
 
   
@@ -362,7 +391,7 @@ export const c_cambiar_estado_usuario = async (req, res, next) => {
       throwError(errors.usuario_protegido);
     }
 
-    if (id === req.usuarios?.id && estado === "inactivo") {
+    if (id === req.usuarios?.id) {
       throwError(errors.usuario_protegido);
     }
 
@@ -427,6 +456,8 @@ export const login = async (req, res, next) => {
       usuario: {
         id: usuario.id,
         cedula: usuario.cedula,
+        primer_nombre: usuario.primer_nombre,
+        primer_apellido: usuario.primer_apellido,
         rol_id: usuario.rol_id,
         rol: usuario.rol,
       },
@@ -525,38 +556,64 @@ export const c_get_roles_disponibles = async (req, res, next) => {
 
 
 
-//ESTO QUE ES ? OSEA PQ HAY MESSAGE ? siento q aplican un zod o algo directamente aqui , no teiene sentido 
+const es_solicitud_admin_activa = async (req) => {
+  const token = req.headers.authorization?.split(" ")[1];
+  if (!token) return false;
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    if (!decoded?.id || typeof decoded.id !== "string") return false;
+    const sesion = await get_sesion_usuario_id(decoded.id);
+    if (!sesion || sesion.estado !== "activo") return false;
+    return sesion.rol === "superadmin" || sesion.rol === "administrador";
+  } catch {
+    return false;
+  }
+};
+
 export const c_validar_paso_registro = async (req, res, next) => {
   try {
     const { paso, ...data } = req.body || {};
+    const paso_num = Number(paso);
 
-    const esquemas_por_paso = {
-      1: base_usuario_schemas.pick({
-        primer_nombre: true,
-        primer_apellido: true,
-        cedula: true,
-        sexo: true,
-        nivel_instruccion: true,
-      }),
-      2: base_usuario_schemas
-        .pick({
-          correo: true,
-          telefono: true,
-        })
-        .refine((d) => d.correo || d.telefono, {
-          message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
-          path: ["correo"],
+    const esquemas_por_paso = new Map([
+      [
+        1,
+        base_usuario_schemas.pick({
+          primer_nombre: true,
+          primer_apellido: true,
+          cedula: true,
+          sexo: true,
+          nivel_instruccion: true,
+          profesion_id: true,
         }),
-      3: base_usuario_schemas.pick({
-        rol_id: true,
-      }),
-    };
+      ],
+      [
+        2,
+        base_usuario_schemas
+          .pick({
+            correo: true,
+            telefono: true,
+          })
+          .refine((d) => d.correo || d.telefono, {
+            message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
+            path: ["correo"],
+          }),
+      ],
+      [
+        3,
+        base_usuario_schemas.pick({
+          rol_id: true,
+          institucion_id: true,
+          estado: true,
+        }),
+      ],
+    ]);
 
-    const esquema = esquemas_por_paso[paso];
-    if (!esquema) {
+    if (!Number.isInteger(paso_num) || !esquemas_por_paso.has(paso_num)) {
       throwError(errors.datos_invalidos);
     }
 
+    const esquema = esquemas_por_paso.get(paso_num);
     const parse_paso = esquema.safeParse(data);
     if (!parse_paso.success) {
       return res.status(400).json({
@@ -565,14 +622,20 @@ export const c_validar_paso_registro = async (req, res, next) => {
       });
     }
 
-    if (paso === 1) {
+    if (paso_num === 1) {
       const cedula_existe = await get_usuario_por_cedula(parse_paso.data.cedula);
       if (cedula_existe) {
         throwError(errors.usuario_cedula_duplicada);
       }
+      if (parse_paso.data.profesion_id) {
+        const profesion = await get_profesion_id(parse_paso.data.profesion_id);
+        if (!profesion) {
+          throwError(errors.profesion_no_encontrada);
+        }
+      }
     }
 
-    if (paso === 2) {
+    if (paso_num === 2) {
       if (parse_paso.data.correo) {
         const correo_existe = await get_usuario_por_correo(parse_paso.data.correo);
         if (correo_existe) {
@@ -584,6 +647,31 @@ export const c_validar_paso_registro = async (req, res, next) => {
         if (telefono_existe) {
           throwError(errors.usuario_telefono_duplicado);
         }
+      }
+    }
+
+    if (paso_num === 3) {
+      const es_admin = await es_solicitud_admin_activa(req);
+
+      if (es_admin) {
+        const rol_sel = await get_rol_id(parse_paso.data.rol_id);
+        if (!rol_sel) {
+          throwError(errors.rol_no_encontrado);
+        }
+        if (rol_sel.estado !== "activo") {
+          throwError(errors.rol_inactivo);
+        }
+        if (rol_sel.nombre === "superadmin") {
+          throwError(errors.rol_no_selecionable);
+        }
+        await validar_institucion_para_rol(parse_paso.data.institucion_id, rol_sel.nombre);
+      } else {
+        const roles_permitidos = await get_roles_disponibles();
+        const rol_sel = roles_permitidos.find((rol) => rol.id === parse_paso.data.rol_id);
+        if (!rol_sel) {
+          throwError(errors.rol_no_selecionable);
+        }
+        await validar_institucion_para_rol(parse_paso.data.institucion_id, rol_sel.nombre);
       }
     }
 

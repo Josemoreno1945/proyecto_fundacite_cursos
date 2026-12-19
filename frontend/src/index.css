@@ -15,22 +15,18 @@
   -webkit-text-size-adjust: 100%;
 }
 
-html {
-  overflow-x: clip;
-}
-
 body {
   margin: 0;
   padding: 0;
   background: #fff;
   color: #1e293b;
-  overflow-x: clip;
 }
 
 #root {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {

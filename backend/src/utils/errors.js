@@ -404,5 +404,9 @@ export const errors = {
     status: 429,
     message: "Demasiadas solicitudes de recuperación de contraseña. Por favor intenta de nuevo en 1 hora.",
   },
+  demasiados_intentos_validacion: {
+    status: 429,
+    message: "Demasiados intentos de validación. Por favor intenta de nuevo en 1 minuto.",
+  },
 };
 

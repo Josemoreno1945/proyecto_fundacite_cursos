@@ -102,11 +102,14 @@
    Sidebar lateral institucional
    ========================================================================== */
 .admin_sidebar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  bottom: 0;
   z-index: 1030;
   width: var(--admin-sidebar-w);
   height: 100svh;
+  height: 100dvh;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -493,6 +496,10 @@
     width: var(--admin-sidebar-w-mini);
   }
 
+  .admin_layout--colapsado .admin_workspace {
+    margin-left: var(--admin-sidebar-w-mini);
+  }
+
   .admin_layout--colapsado .admin_sidebar_header {
     padding: 0 8px;
   }
@@ -568,8 +575,10 @@
   flex: 1;
   min-width: 0;
   min-height: 100svh;
+  margin-left: var(--admin-sidebar-w);
   display: flex;
   flex-direction: column;
+  transition: margin-left 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Header superior anclado (sin buscador) */
@@ -1072,6 +1081,10 @@
 }
 
 @media (max-width: 991.98px) {
+  .admin_workspace {
+    margin-left: 0;
+  }
+
   .admin_sidebar {
     position: fixed;
     top: 0;

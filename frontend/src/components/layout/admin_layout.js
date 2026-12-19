@@ -152,10 +152,14 @@ const Admin_layout = ({
   )
 
   useEffect(() => {
+    document.body.setAttribute('data-admin_tema', tema)
     try {
       localStorage.setItem(CLAVE_TEMA_STORAGE, tema)
     } catch {
       // Ignorar errores de almacenamiento privado
+    }
+    return () => {
+      document.body.removeAttribute('data-admin_tema')
     }
   }, [tema])
 
