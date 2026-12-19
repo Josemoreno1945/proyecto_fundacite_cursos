@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import PropTypes from 'prop-types'
 import {
   CAlert,
@@ -106,11 +106,7 @@ const Usuarios_registro = ({
 
   const ocupado = cargando_accion || validando_paso
 
-  const rol_seleccionado = useMemo(
-    () => roles.find((rol) => rol.id === datos_registro.rol_id) || null,
-    [roles, datos_registro.rol_id],
-  )
-
+  const rol_seleccionado = roles.find((rol) => rol.id === datos_registro.rol_id) || null
   const permite_institucion = es_rol_con_institucion(rol_seleccionado?.nombre)
 
   const manejar_cambio = (e) => {
@@ -158,27 +154,34 @@ const Usuarios_registro = ({
     set_validando_paso(true)
 
     try {
-      await api.post('/validar_registro', {
-        paso: paso_actual,
-        primer_nombre: datos_registro.primer_nombre.trim(),
-        primer_apellido: datos_registro.primer_apellido.trim(),
-        cedula: datos_registro.cedula.trim(),
-        sexo: datos_registro.sexo,
-        nivel_instruccion: datos_registro.nivel_instruccion,
-        profesion_id: datos_registro.profesion_id || null,
-        correo: datos_registro.correo.trim(),
-        telefono: datos_registro.telefono.trim(),
-        rol_id: datos_registro.rol_id,
-        institucion_id: permite_institucion ? datos_registro.institucion_id || null : null,
-        estado: datos_registro.estado || 'activo',
-      })
+      if (paso_actual === 1) {
+        await api.post('/validar_registro', {
+          paso: 1,
+          primer_nombre: datos_registro.primer_nombre.trim(),
+          primer_apellido: datos_registro.primer_apellido.trim(),
+          cedula: datos_registro.cedula.trim(),
+          sexo: datos_registro.sexo,
+          nivel_instruccion: datos_registro.nivel_instruccion,
+          profesion_id: datos_registro.profesion_id || null,
+        })
+      } else if (paso_actual === 2) {
+        await api.post('/validar_registro', {
+          paso: 2,
+          correo: datos_registro.correo.trim(),
+          telefono: datos_registro.telefono.trim(),
+        })
+      } else if (paso_actual === 3) {
+        await api.post('/validar_registro', {
+          paso: 3,
+          rol_id: datos_registro.rol_id,
+          institucion_id: permite_institucion ? datos_registro.institucion_id || null : null,
+          estado: datos_registro.estado || 'activo',
+        })
+      }
 
       set_paso_actual((prev) => Math.min(4, prev + 1))
     } catch (err) {
-      on_notificacion({
-        tipo: 'error',
-        mensaje: obtener_mensaje_error(err, 'Completa los campos requeridos para continuar'),
-      })
+      on_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
     } finally {
       set_validando_paso(false)
     }
@@ -186,7 +189,9 @@ const Usuarios_registro = ({
 
   const manejar_submit = async (e) => {
     e.preventDefault()
+    if (ocupado) return
     if (paso_actual < 4) {
+      if (paso_actual === 3 && cargando_catalogos) return
       await ir_siguiente_paso()
       return
     }

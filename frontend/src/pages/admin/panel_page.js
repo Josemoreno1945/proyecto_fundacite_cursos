@@ -1,45 +1,25 @@
-import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { CCard, CCardBody } from '@coreui/react'
-import Admin_layout from '../../components/layout/admin_layout.js'
-import Usuarios_page from './usuarios/usuarios_page.js'
+import { buscar_item_por_ruta } from '../../components/layout/admin_menu.js'
 
+// Contenido de los módulos que aún no tienen página propia.
 const Panel_page = () => {
-  const [vista_usuarios, set_vista_usuarios] = useState('usuarios')
-
-  const manejar_cambio_modulo = (item) => {
-    if (item.id === 'usuarios') {
-      set_vista_usuarios('usuarios')
-    }
-  }
+  const location = useLocation()
+  const modulo_actual = buscar_item_por_ruta(location.pathname)
 
   return (
-    <Admin_layout on_cambiar_modulo={manejar_cambio_modulo}>
-      {(modulo_actual) => {
-        if (modulo_actual.id === 'usuarios') {
-          return (
-            <Usuarios_page
-              vista_activa={vista_usuarios}
-              on_cambiar_vista={set_vista_usuarios}
-            />
-          )
-        }
-
-        return (
-          <CCard className="admin_shell_card border-0">
-            <CCardBody className="admin_shell_card_body">
-              <span className="admin_shell_badge">
-                <span className="admin_shell_badge_punto" aria-hidden="true" />
-                Módulo seleccionado
-              </span>
-              <h2 className="admin_shell_titulo">{modulo_actual.etiqueta}</h2>
-              <p className="admin_shell_texto">
-                Espacio preparado para integrar el contenido de este módulo.
-              </p>
-            </CCardBody>
-          </CCard>
-        )
-      }}
-    </Admin_layout>
+    <CCard className="admin_shell_card border-0">
+      <CCardBody className="admin_shell_card_body">
+        <span className="admin_shell_badge">
+          <span className="admin_shell_badge_punto" aria-hidden="true" />
+          Módulo seleccionado
+        </span>
+        <h2 className="admin_shell_titulo">{modulo_actual.etiqueta}</h2>
+        <p className="admin_shell_texto">
+          Espacio preparado para integrar el contenido de este módulo.
+        </p>
+      </CCardBody>
+    </CCard>
   )
 }
 

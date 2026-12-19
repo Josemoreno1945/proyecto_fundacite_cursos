@@ -13,14 +13,16 @@ import {
 import { get_inscripcion_id } from "../models/inscripciones.models.js";
 import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 
-import certificado_schemas from "../schemas/certificados.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import certificado_schemas, {
+  certificado_estado_schema,
+} from "../schemas/certificados.schemas.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_codigo_certificado = async (req, res, next) => {
   try {
-    const { codigo } = req.query;
+    const codigo = typeof req.query.codigo === "string" ? req.query.codigo.trim() : "";
     if (!codigo) {
       throwError(errors.campos_faltantes);
     }
@@ -127,18 +129,10 @@ export const c_get_certificado_por_inscripcion = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_certificado = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseC = certificado_schemas.safeParse(data);
-    if (!parseC.success) {
-      return res.status(400).json({
-        error: parseC.error.issues[0]?.message || "Datos inválidos",
-        errors: parseC.error.issues,
-      });
-    }
+    const datos = validar_esquema(certificado_schemas, req.body);
 
     //-------------------------------------------------------------
-    const inscripcion = await get_inscripcion_id(parseC.data.inscripcion_id);
+    const inscripcion = await get_inscripcion_id(datos.inscripcion_id);
     if (!inscripcion) {
       throwError(errors.inscripcion_no_encontrada);
     }
@@ -156,12 +150,12 @@ export const c_post_certificado = async (req, res, next) => {
       throwError(errors.curso_taller_no_certificable);
     }
 
-    const certificado_existe = await get_certificado_por_inscripcion(parseC.data.inscripcion_id);
+    const certificado_existe = await get_certificado_por_inscripcion(datos.inscripcion_id);
     if (certificado_existe) {
       throwError(errors.certificado_duplicado);
     }
 
-    let codigo_final = parseC.data.codigo_verificacion;
+    let codigo_final = datos.codigo_verificacion;
     if (codigo_final) {
       const codigo_existe = await get_certificado_por_codigo(codigo_final);
       if (codigo_existe) {
@@ -185,10 +179,16 @@ export const c_post_certificado = async (req, res, next) => {
       inscripcion.id,
       inscripcion.curso_taller_id
     );
+    if (porcentaje_asistencia === null) {
+      throwError(errors.curso_taller_sin_clases);
+    }
+    if (porcentaje_asistencia <= 0) {
+      throwError(errors.asistencia_insuficiente_certificado);
+    }
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
-      ...parseC.data,
+      ...datos,
       porcentaje_asistencia,
       codigo_verificacion: codigo_final,
       emitido_por: req.usuarios.id,
@@ -205,16 +205,7 @@ export const c_post_certificado = async (req, res, next) => {
 export const c_cambiar_estado_certificado = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["emitido", "anulado"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(certificado_estado_schema, req.body);
 
     const certificado_actual = await get_certificado_id(id);
     if (!certificado_actual) {

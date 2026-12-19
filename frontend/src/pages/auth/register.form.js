@@ -22,7 +22,7 @@ import {
 } from '@coreui/icons'
 import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
-import { obtener_mensaje_error } from '../../utils/errores.js'
+import { obtener_mensaje_error, obtener_mensaje_exito } from '../../utils/errores.js'
 
 const PASOS_WIZARD = [
   { numero: 1, etiqueta: 'Datos' },
@@ -74,7 +74,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
         roles: Array.isArray(response.data) ? response.data : [],
       }))
     } catch (err) {
-      const msg = obtener_mensaje_error(err, 'No se pudieron cargar los datos del registro')
+      const msg = obtener_mensaje_error(err)
       set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
     } finally {
       set_cargando_catalogos(false)
@@ -82,30 +82,10 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
   }
 
   useEffect(() => {
-    let activo = true
-
-    api
-      .get('/roles_usuarios')
-      .then((response) => {
-        if (!activo) return
-        set_catalogos((prev) => ({
-          ...prev,
-          roles: Array.isArray(response.data) ? response.data : [],
-        }))
-      })
-      .catch((err) => {
-        if (!activo) return
-        const msg = obtener_mensaje_error(err, 'No se pudieron cargar los datos del registro')
-        set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
-      })
-      .finally(() => {
-        if (!activo) return
-        set_cargando_catalogos(false)
-      })
-
-    return () => {
-      activo = false
+    const iniciar = async () => {
+      await cargar_catalogos()
     }
+    iniciar()
   }, [])
 
   useEffect(() => {
@@ -138,23 +118,33 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
     set_cargando(true)
 
     try {
-      await api.post('/validar_registro', {
-        paso: paso_actual,
-        primer_nombre: form_data.primer_nombre.trim(),
-        primer_apellido: form_data.primer_apellido.trim(),
-        cedula: form_data.cedula.trim(),
-        sexo: form_data.sexo,
-        nivel_instruccion: form_data.nivel_instruccion,
-        correo: form_data.correo.trim(),
-        telefono: form_data.telefono.trim(),
-        rol_id: form_data.rol_id,
-      })
+      if (paso_actual === 1) {
+        await api.post('/validar_registro', {
+          paso: 1,
+          primer_nombre: form_data.primer_nombre.trim(),
+          primer_apellido: form_data.primer_apellido.trim(),
+          cedula: form_data.cedula.trim(),
+          sexo: form_data.sexo,
+          nivel_instruccion: form_data.nivel_instruccion,
+        })
+      } else if (paso_actual === 2) {
+        await api.post('/validar_registro', {
+          paso: 2,
+          correo: form_data.correo.trim(),
+          telefono: form_data.telefono.trim(),
+        })
+      } else if (paso_actual === 3) {
+        await api.post('/validar_registro', {
+          paso: 3,
+          rol_id: form_data.rol_id,
+        })
+      }
 
       set_paso_actual((prev) => Math.min(4, prev + 1))
     } catch (err) {
       on_notificacion({
         tipo: 'error',
-        mensaje: obtener_mensaje_error(err, 'Completa los campos requeridos para continuar'),
+        mensaje: obtener_mensaje_error(err),
       })
     } finally {
       set_cargando(false)
@@ -179,6 +169,14 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
 
   const post_registro = async (e) => {
     e.preventDefault()
+    if (cargando) return
+
+    if (paso_actual < 4) {
+      if (paso_actual === 3 && cargando_catalogos) return
+      await ir_siguiente_paso()
+      return
+    }
+
     on_notificacion(null)
 
     if (form_data.contrasena !== form_data.confirmar_contrasena) {
@@ -209,13 +207,13 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
 
       on_notificacion({
         tipo: 'exito',
-        mensaje: response.data.message || 'Usuario registrado con éxito',
+        mensaje: obtener_mensaje_exito(response),
       })
       on_ir_a_login(false)
     } catch (err) {
       on_notificacion({
         tipo: 'error',
-        mensaje: obtener_mensaje_error(err, 'Error al registrar usuario'),
+        mensaje: obtener_mensaje_error(err),
       })
     } finally {
       set_cargando(false)
@@ -350,8 +348,9 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                   name="telefono"
                   label="Teléfono"
                   type="tel"
+                  input_mode="numeric"
                   placeholder="Ej: 584121234567"
-                  max_length={20}
+                  max_length={15}
                   value={form_data.telefono}
                   on_change={handle_input_change}
                   icono={cilPhone}
@@ -473,7 +472,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
                 type="button"
                 className="auth_form_btn auth_form_btn--primario"
                 onClick={ir_siguiente_paso}
-                disabled={cargando}
+                disabled={cargando || (paso_actual === 3 && cargando_catalogos)}
               >
                 {cargando ? (
                   <>

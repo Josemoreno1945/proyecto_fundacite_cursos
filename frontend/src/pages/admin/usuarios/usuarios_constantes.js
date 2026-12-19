@@ -47,8 +47,6 @@ export const OPCIONES_ESTADO_LISTA = [
   { value: 'inactivo', label: 'Inactivo' },
 ]
 
-export const OPCIONES_POR_PAGINA = [5, 10, 20, 50]
-
 export const ESTADO_INICIAL_REGISTRO = {
   primer_nombre: '',
   primer_apellido: '',

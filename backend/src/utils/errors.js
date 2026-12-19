@@ -1,7 +1,31 @@
+import { z } from "zod";
+
+if (z.locales?.es) {
+  z.config(z.locales.es());
+}
+
 export function throwError(errorObj) {
   const error = new Error(errorObj.message);
   error.status = errorObj.status;
   throw error;
+}
+
+export function validar_esquema(esquema, datos) {
+  const resultado = esquema.safeParse(datos ?? {});
+  if (!resultado.success) {
+    throw resultado.error;
+  }
+  return resultado.data;
+}
+
+export function crear_esquema_estado(estados_validos) {
+  return z
+    .object({
+      estado: z.enum(estados_validos, {
+        error: "Estado inválido",
+      }),
+    })
+    .strict();
 }
 
 export const errors = {
@@ -321,6 +345,10 @@ export const errors = {
     status:400,
     message:'El rol seleccionado no está permitido para el registro',
   },
+  rol_solo_superadmin: {
+    status: 403,
+    message: "Solo el superadministrador puede asignar el rol de administrador",
+  },
   rol_inactivo: {
     status: 403,
     message: "El rol seleccionado se encuentra inactivo",
@@ -332,9 +360,9 @@ export const errors = {
   }, 
 
   // Login
-  contrasena_invalida: {
+  credenciales_invalidas: {
     status: 401,
-    message: "Contraseña incorrecta",
+    message: "Cédula o contraseña incorrectas",
   },
 
   // Errores generales de base de datos / consultas
@@ -390,6 +418,18 @@ export const errors = {
     status: 400,
     message: "Identificador inválido",
   },
+  json_invalido: {
+    status: 400,
+    message: "El formato JSON de la petición es inválido",
+  },
+  ruta_no_encontrada: {
+    status: 404,
+    message: "Ruta no encontrada",
+  },
+  correo_servicio_no_configurado: {
+    status: 503,
+    message: "El servicio de correo no está configurado en el servidor",
+  },
 
   // Control de tráfico y duplicados
   peticion_duplicada: {
@@ -398,7 +438,7 @@ export const errors = {
   },
   demasiados_intentos_login: {
     status: 429,
-    message: "Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 1 minutos.",
+    message: "Demasiados intentos de inicio de sesión. Por favor intenta de nuevo en 1 minuto.",
   },
   demasiados_intentos_recuperacion: {
     status: 429,

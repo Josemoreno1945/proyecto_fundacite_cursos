@@ -22,16 +22,23 @@ import {
   get_facilitador_tiene_menor,
 } from "../models/clases.models.js";
 
-import inscripcion_schemas from "../schemas/inscripciones.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import inscripcion_schemas, {
+  inscripcion_estado_schema,
+} from "../schemas/inscripciones.schemas.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const ESTADOS_INSCRIPCION_VALIDOS = ["confirmado", "cancelado", "lista_espera"];
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_estado_inscripcion = async (req, res, next) => {
   try {
-    const { estado } = req.query;
+    const estado = typeof req.query.estado === "string" ? req.query.estado.trim() : "";
     if (!estado) {
       throwError(errors.campos_faltantes);
+    }
+    if (!ESTADOS_INSCRIPCION_VALIDOS.includes(estado)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await filtro_estado_inscripcion(estado);
     res.json(rows);
@@ -163,15 +170,7 @@ export const c_get_inscripcion_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_inscripcion = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseI = inscripcion_schemas.safeParse(data);
-    if (!parseI.success) {
-      return res.status(400).json({
-        error: parseI.error.issues[0]?.message || "Datos inválidos",
-        errors: parseI.error.issues,
-      });
-    }
+    const datos = validar_esquema(inscripcion_schemas, req.body);
 
     const es_admin =
       req.usuarios?.rol === "superadmin" ||
@@ -179,12 +178,12 @@ export const c_post_inscripcion = async (req, res, next) => {
 
     // Solo un admin puede definir el estado inicial; el resto siempre queda confirmado
     if (!es_admin) {
-      parseI.data.estado = "confirmado";
+      datos.estado = "confirmado";
     }
 
     //-------------------------------------------------------------
-    if (parseI.data.usuario_id) {
-      const usuario = await get_usuario_id(parseI.data.usuario_id);
+    if (datos.usuario_id) {
+      const usuario = await get_usuario_id(datos.usuario_id);
       if (!usuario) {
         throwError(errors.usuario_no_encontrado);
       }
@@ -193,19 +192,19 @@ export const c_post_inscripcion = async (req, res, next) => {
         throwError(errors.cuenta_inactiva);
       }
 
-      if (!es_admin && parseI.data.usuario_id !== req.usuarios.id) {
+      if (!es_admin && datos.usuario_id !== req.usuarios.id) {
         throwError(errors.acceso_denegado);
       }
 
       const ya_inscrito = await verificar_inscripcion_adulto(
-        parseI.data.curso_taller_id,
-        parseI.data.usuario_id
+        datos.curso_taller_id,
+        datos.usuario_id
       );
       if (ya_inscrito) {
         throwError(errors.inscripcion_duplicada);
       }
-    } else if (parseI.data.menor_id) {
-      const menor = await get_menor_id(parseI.data.menor_id);
+    } else if (datos.menor_id) {
+      const menor = await get_menor_id(datos.menor_id);
       if (!menor) {
         throwError(errors.menor_no_encontrado);
       }
@@ -219,8 +218,8 @@ export const c_post_inscripcion = async (req, res, next) => {
       }
 
       const ya_inscrito = await verificar_inscripcion_menor(
-        parseI.data.curso_taller_id,
-        parseI.data.menor_id
+        datos.curso_taller_id,
+        datos.menor_id
       );
       if (ya_inscrito) {
         throwError(errors.inscripcion_duplicada);
@@ -229,7 +228,7 @@ export const c_post_inscripcion = async (req, res, next) => {
 
     //-------------------------------------------------------------
     const datos_para_guardar = {
-      ...parseI.data,
+      ...datos,
       inscrito_por: req.usuarios.id,
     };
 
@@ -245,16 +244,7 @@ export const c_post_inscripcion = async (req, res, next) => {
 export const c_cambiar_estado_inscripcion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["confirmado", "cancelado", "lista_espera"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(inscripcion_estado_schema, req.body);
 
     const es_admin =
       req.usuarios?.rol === "superadmin" ||

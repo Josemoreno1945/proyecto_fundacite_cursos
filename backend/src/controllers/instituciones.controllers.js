@@ -15,15 +15,18 @@ import { get_parroquia_id } from "../models/parroquias.models.js";
 
 import institucion_schemas, {
   institucion_put_schemas,
+  institucion_estado_schema,
 } from "../schemas/instituciones.schemas.js";
 
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const TIPOS_INSTITUCION_VALIDOS = ["escuela", "liceo", "universidad", "sede_propia", "otro"];
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_nombre_institucion = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -39,9 +42,12 @@ export const c_filtrar_nombre_institucion = async (req, res, next) => {
 
 export const c_filtrar_tipo_institucion = async (req, res, next) => {
   try {
-    const { tipo } = req.query;
+    const tipo = typeof req.query.tipo === "string" ? req.query.tipo.trim() : "";
     if (!tipo) {
       throwError(errors.campos_faltantes);
+    }
+    if (!TIPOS_INSTITUCION_VALIDOS.includes(tipo)) {
+      throwError(errors.datos_invalidos);
     }
     const es_admin =
       req.usuarios?.rol === "superadmin" ||
@@ -100,29 +106,21 @@ export const c_get_institucion_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_institucion = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseI = institucion_schemas.safeParse(data);
-    if (!parseI.success) {
-      return res.status(400).json({
-        error: parseI.error.issues[0]?.message || "Datos inválidos",
-        errors: parseI.error.issues,
-      });
-    }
+    const datos = validar_esquema(institucion_schemas, req.body);
 
     //-------------------------------------------------------------
-    const parroquia = await get_parroquia_id(parseI.data.parroquia_id);
+    const parroquia = await get_parroquia_id(datos.parroquia_id);
     if (!parroquia) {
       throwError(errors.parroquia_no_encontrada);
     }
 
-    const institucion_existe = await get_institucion_por_nombre(parseI.data.nombre);
+    const institucion_existe = await get_institucion_por_nombre(datos.nombre);
     if (institucion_existe) {
       throwError(errors.institucion_duplicada);
     }
     //--------------------------------------------------------------
 
-    const row = await post_institucion(parseI.data);
+    const row = await post_institucion(datos);
     return send_success(res, success_messages.institucion_creada, row);
   } catch (error) {
     next(error);
@@ -133,18 +131,10 @@ export const c_post_institucion = async (req, res, next) => {
 export const c_put_institucion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseI = institucion_put_schemas.safeParse(data);
-    if (!parseI.success) {
-      return res.status(400).json({
-        error: parseI.error.issues[0]?.message || "Datos inválidos",
-        errors: parseI.error.issues,
-      });
-    }
+    const datos = validar_esquema(institucion_put_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseI.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -155,23 +145,23 @@ export const c_put_institucion = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseI.data.parroquia_id) {
-      const parroquia = await get_parroquia_id(parseI.data.parroquia_id);
+    if (datos.parroquia_id) {
+      const parroquia = await get_parroquia_id(datos.parroquia_id);
       if (!parroquia) {
         throwError(errors.parroquia_no_encontrada);
       }
     }
 
     //--------------------------------------------------------------
-    if (parseI.data.nombre) {
-      const institucion_existe = await get_institucion_por_nombre(parseI.data.nombre, id);
+    if (datos.nombre) {
+      const institucion_existe = await get_institucion_por_nombre(datos.nombre, id);
       if (institucion_existe) {
         throwError(errors.institucion_duplicada);
       }
     }
 
     //--------------------------------------------------------------
-    const rows = await put_institucion(id, parseI.data);
+    const rows = await put_institucion(id, datos);
     if (!rows) {
       throwError(errors.institucion_no_encontrada);
     }
@@ -185,16 +175,7 @@ export const c_put_institucion = async (req, res, next) => {
 export const c_cambiar_estado_institucion = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["activo", "inactivo"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(institucion_estado_schema, req.body);
 
     const institucion = await get_institucion_id(id);
     if (!institucion) {

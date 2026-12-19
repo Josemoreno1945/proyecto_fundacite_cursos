@@ -13,7 +13,7 @@ setInterval(() => {
 }, 60000).unref();
 
 const calcular_hash_cuerpo = (cuerpo) => {
-  if (!cuerpo || Object.keys(cuerpo).length === 0) {
+  if (!cuerpo || typeof cuerpo !== "object" || Object.keys(cuerpo).length === 0) {
     return "sin_cuerpo";
   }
   return crypto

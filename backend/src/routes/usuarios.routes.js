@@ -47,7 +47,6 @@ router.get("/usuarios_activos", verifyToken, isAdmin, c_get_usuarios_activos);
 router.get("/usuarios_inactivos", verifyToken, isAdmin, c_get_usuarios_inactivos);
 router.get("/usuarios_en_sesion", verifyToken, c_get_usuarios_en_sesion);
 router.get("/usuarios_id/:id", verifyToken, isAdmin, c_get_usuarios_id);
-router.get("/usuarios_ver/:id", verifyToken, isAdmin, c_get_usuarios_id);
 
 router.get("/usuario_por_cedula/:cedula", verifyToken, isAdmin, c_get_usuario_por_cedula);
 router.get("/usuario_por_correo/:correo", verifyToken, isAdmin, c_get_correo);

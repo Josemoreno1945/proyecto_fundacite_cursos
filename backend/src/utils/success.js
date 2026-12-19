@@ -189,10 +189,6 @@ export const success_messages = {
     status: 200,
     message: "Profesión actualizada con éxito",
   },
-  profesion_eliminada: {
-    status: 200,
-    message: "Profesión eliminada con éxito",
-  },
 
   // Geografía
   estado_creado: {

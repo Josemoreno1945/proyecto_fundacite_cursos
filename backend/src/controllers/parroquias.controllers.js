@@ -13,13 +13,13 @@ import { get_municipio_id } from "../models/municipios.models.js";
 import parroquia_schemas, {
   parroquia_put_schemas,
 } from "../schemas/parroquias.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_parroquia = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -70,29 +70,21 @@ export const c_get_parroquia_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_parroquia = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseP = parroquia_schemas.safeParse(data);
-    if (!parseP.success) {
-      return res.status(400).json({
-        error: parseP.error.issues[0]?.message || "Datos inválidos",
-        errors: parseP.error.issues,
-      });
-    }
+    const datos = validar_esquema(parroquia_schemas, req.body);
 
     //-------------------------------------------------------------
-    const municipio = await get_municipio_id(parseP.data.municipio_id);
+    const municipio = await get_municipio_id(datos.municipio_id);
     if (!municipio) {
       throwError(errors.municipio_no_encontrado);
     }
 
-    const parroquia_existe = await get_parroquia_por_nombre(parseP.data.nombre, parseP.data.municipio_id);
+    const parroquia_existe = await get_parroquia_por_nombre(datos.nombre, datos.municipio_id);
     if (parroquia_existe) {
       throwError(errors.parroquia_duplicada);
     }
     //--------------------------------------------------------------
 
-    const row = await post_parroquia(parseP.data);
+    const row = await post_parroquia(datos);
     return send_success(res, success_messages.parroquia_creada, row);
   } catch (error) {
     next(error);
@@ -103,18 +95,10 @@ export const c_post_parroquia = async (req, res, next) => {
 export const c_put_parroquia = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseP = parroquia_put_schemas.safeParse(data);
-    if (!parseP.success) {
-      return res.status(400).json({
-        error: parseP.error.issues[0]?.message || "Datos inválidos",
-        errors: parseP.error.issues,
-      });
-    }
+    const datos = validar_esquema(parroquia_put_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseP.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -125,17 +109,17 @@ export const c_put_parroquia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseP.data.municipio_id) {
-      const municipio = await get_municipio_id(parseP.data.municipio_id);
+    if (datos.municipio_id) {
+      const municipio = await get_municipio_id(datos.municipio_id);
       if (!municipio) {
         throwError(errors.municipio_no_encontrado);
       }
     }
 
     //--------------------------------------------------------------
-    if (parseP.data.nombre || parseP.data.municipio_id) {
-      const municipio_id_a_usar = parseP.data.municipio_id ?? parroquia_actual.municipio_id;
-      const nombre_a_usar = parseP.data.nombre ?? parroquia_actual.nombre;
+    if (datos.nombre || datos.municipio_id) {
+      const municipio_id_a_usar = datos.municipio_id ?? parroquia_actual.municipio_id;
+      const nombre_a_usar = datos.nombre ?? parroquia_actual.nombre;
       const parroquia_existe = await get_parroquia_por_nombre(nombre_a_usar, municipio_id_a_usar, id);
       if (parroquia_existe) {
         throwError(errors.parroquia_duplicada);
@@ -143,7 +127,7 @@ export const c_put_parroquia = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    const rows = await put_parroquia(id, parseP.data);
+    const rows = await put_parroquia(id, datos);
     if (!rows) {
       throwError(errors.parroquia_no_encontrada);
     }

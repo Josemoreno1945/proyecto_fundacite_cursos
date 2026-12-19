@@ -240,8 +240,7 @@ export const filtro_nombre_menor = async (nombre) => {
     FROM menores m
     JOIN usuarios u ON u.id = m.representante_id
     LEFT JOIN instituciones i ON i.id = m.institucion_id
-    WHERE unaccent(LOWER(m.primer_nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
-    OR unaccent(LOWER(m.primer_apellido)) LIKE unaccent(LOWER('%' || $1 || '%'))
+    WHERE unaccent(LOWER(m.primer_nombre || ' ' || m.primer_apellido)) LIKE unaccent(LOWER('%' || $1 || '%'))
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
   const result = await pool.query(query, [nombre]);

@@ -30,8 +30,6 @@ const Login_page = ({ modo_inicial = 'login' }) => {
     set_modo_activo('login')
   }
 
-  const cerrar_notificacion = () => set_notificacion(null)
-
   return (
     <Main_layout sin_padding>
       <CContainer fluid className="auth_page">
@@ -40,7 +38,7 @@ const Login_page = ({ modo_inicial = 'login' }) => {
         <Message_banner
           mensaje={notificacion?.mensaje}
           tipo={notificacion?.tipo}
-          on_cerrar={cerrar_notificacion}
+          on_cerrar={() => set_notificacion(null)}
         />
 
         <CCard

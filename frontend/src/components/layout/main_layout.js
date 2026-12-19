@@ -1,4 +1,5 @@
 import PropTypes from 'prop-types'
+import { useNavigate } from 'react-router-dom'
 import {
   CButton,
   CCol,
@@ -15,6 +16,8 @@ import logo_fundacite from '../../assets/img/auth/fundacitelogo.jpg'
 import '../css/main_layout.css'
 
 const Main_layout = ({ children, sin_padding = false }) => {
+  const navigate = useNavigate()
+
   return (
     <CContainer fluid className="main_layout p-0">
       <CHeader position="sticky" className="main_layout_header border-0">
@@ -24,6 +27,7 @@ const Main_layout = ({ children, sin_padding = false }) => {
             color="light"
             variant="outline"
             className="main_layout_btn_inicio"
+            onClick={() => navigate('/inicio')}
           >
             <CIcon icon={cilHome} size="sm" className="me-2" />
             Inicio
@@ -74,12 +78,22 @@ const Main_layout = ({ children, sin_padding = false }) => {
                 <h4 className="main_layout_footer_subtitulo">Accesos</h4>
                 <ul className="main_layout_footer_enlaces">
                   <li>
-                    <CButton type="button" color="link" className="main_layout_footer_link">
+                    <CButton
+                      type="button"
+                      color="link"
+                      className="main_layout_footer_link"
+                      onClick={() => navigate('/inicio')}
+                    >
                       Inicio
                     </CButton>
                   </li>
                   <li>
-                    <CButton type="button" color="link" className="main_layout_footer_link">
+                    <CButton
+                      type="button"
+                      color="link"
+                      className="main_layout_footer_link"
+                      onClick={() => navigate('/cursos')}
+                    >
                       Cursos/talleres
                     </CButton>
                   </li>

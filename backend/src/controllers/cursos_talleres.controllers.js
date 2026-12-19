@@ -11,9 +11,21 @@ import {
   filtro_dirigido_a_curso_taller,
 } from "../models/cursos_talleres.models.js";
 
-import curso_taller_schemas, { curso_taller_editar_schemas } from "../schemas/cursos_talleres.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import curso_taller_schemas, {
+  curso_taller_editar_schemas,
+  curso_taller_estado_schema,
+} from "../schemas/cursos_talleres.schemas.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const AREAS_VALIDAS = [
+  "matematicas", "fisica", "inteligencia_artificial", "robotica",
+  "programacion", "electronica", "alfabetizacion_tecnologica",
+  "telecomunicaciones", "agroecologia", "ciencias_naturales",
+  "diseno_multimedia", "otro",
+];
+const AUDIENCIAS_VALIDAS = ["adultos", "ninos"];
+const ESTADOS_CURSO_VALIDOS = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
 
 const TRANSICIONES_CURSO_TALLER = {
   borrador: ["activo", "inactivo", "cancelado"],
@@ -27,7 +39,7 @@ const TRANSICIONES_CURSO_TALLER = {
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_nombre_curso_taller = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -40,9 +52,12 @@ export const c_filtrar_nombre_curso_taller = async (req, res, next) => {
 
 export const c_filtrar_area_curso_taller = async (req, res, next) => {
   try {
-    const { area } = req.query;
+    const area = typeof req.query.area === "string" ? req.query.area.trim() : "";
     if (!area) {
       throwError(errors.campos_faltantes);
+    }
+    if (!AREAS_VALIDAS.includes(area)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await filtro_area_curso_taller(area);
     res.json(rows);
@@ -53,9 +68,12 @@ export const c_filtrar_area_curso_taller = async (req, res, next) => {
 
 export const c_filtrar_dirigido_a = async (req, res, next) => {
   try {
-    const { dirigido_a } = req.query;
+    const dirigido_a = typeof req.query.dirigido_a === "string" ? req.query.dirigido_a.trim() : "";
     if (!dirigido_a) {
       throwError(errors.campos_faltantes);
+    }
+    if (!AUDIENCIAS_VALIDAS.includes(dirigido_a)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await filtro_dirigido_a_curso_taller(dirigido_a);
     res.json(rows);
@@ -76,9 +94,12 @@ export const c_get_cursos_talleres = async (req, res, next) => {
 
 export const c_get_cursos_talleres_por_estado = async (req, res, next) => {
   try {
-    const estado = req.params.estado || req.query.estado;
+    const estado = (req.params.estado || req.query.estado || "").trim();
     if (!estado) {
       throwError(errors.campos_faltantes);
+    }
+    if (!ESTADOS_CURSO_VALIDOS.includes(estado)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await get_cursos_talleres_por_estado(estado);
     res.json(rows);
@@ -103,25 +124,17 @@ export const c_get_curso_taller_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_curso_taller = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseT = curso_taller_schemas.safeParse(data);
-    if (!parseT.success) {
-      return res.status(400).json({
-        error: parseT.error.issues[0]?.message || "Datos inválidos",
-        errors: parseT.error.issues,
-      });
-    }
+    const datos = validar_esquema(curso_taller_schemas, req.body);
 
     //-------------------------------------------------------------
-    const curso_taller_existe = await get_curso_taller_por_nombre(parseT.data.nombre);
+    const curso_taller_existe = await get_curso_taller_por_nombre(datos.nombre);
     if (curso_taller_existe) {
       throwError(errors.curso_taller_duplicado);
     }
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
-      ...parseT.data,
+      ...datos,
       estado: "borrador",
       creado_por: req.usuarios.id,
     };
@@ -137,18 +150,10 @@ export const c_post_curso_taller = async (req, res, next) => {
 export const c_editar_curso_taller = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseT = curso_taller_editar_schemas.safeParse(data);
-    if (!parseT.success) {
-      return res.status(400).json({
-        error: parseT.error.issues[0]?.message || "Datos inválidos",
-        errors: parseT.error.issues,
-      });
-    }
+    const datos = validar_esquema(curso_taller_editar_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseT.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -164,15 +169,15 @@ export const c_editar_curso_taller = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseT.data.nombre) {
-      const curso_taller_existe = await get_curso_taller_por_nombre(parseT.data.nombre, id);
+    if (datos.nombre) {
+      const curso_taller_existe = await get_curso_taller_por_nombre(datos.nombre, id);
       if (curso_taller_existe) {
         throwError(errors.curso_taller_duplicado);
       }
     }
 
     //--------------------------------------------------------------
-    const rows = await put_curso_taller(id, parseT.data);
+    const rows = await put_curso_taller(id, datos);
     if (!rows) {
       throwError(errors.curso_taller_no_encontrado);
     }
@@ -186,16 +191,7 @@ export const c_editar_curso_taller = async (req, res, next) => {
 export const c_cambiar_estado_curso_taller = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(curso_taller_estado_schema, req.body);
 
     const curso_taller = await get_curso_taller_id(id);
     if (!curso_taller) {

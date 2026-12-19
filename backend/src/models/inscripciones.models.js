@@ -303,6 +303,18 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       throwError(errors.curso_taller_no_encontrado);
     }
 
+    if (["culminado", "cancelado"].includes(curso_taller.estado)) {
+      throwError(errors.inscripcion_curso_taller_finalizado);
+    }
+
+    const certRes = await client.query(
+      "SELECT id FROM certificados WHERE inscripcion_id = $1 AND estado = 'emitido' LIMIT 1",
+      [id]
+    );
+    if (certRes.rows[0]) {
+      throwError(errors.inscripcion_con_certificado);
+    }
+
     if (nuevo_estado !== "cancelado" && curso_taller.estado !== "activo") {
       throwError(errors.curso_taller_inactivo);
     }

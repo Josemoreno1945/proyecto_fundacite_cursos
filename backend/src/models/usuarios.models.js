@@ -5,22 +5,29 @@ export const get_u_activo = async () => {
   const query = `
     SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
-    WHERE u.estado='activo'
+    WHERE u.estado = 'activo'
+    ORDER BY u.creado_en DESC
 `;
   const result = await pool.query(query);
   return result.rows;
@@ -28,24 +35,31 @@ export const get_u_activo = async () => {
 
 export const get_u_inactivo = async () => {
   const query = `
-    SELECT 
+    SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
-    WHERE u.estado='inactivo'
+    WHERE u.estado = 'inactivo'
+    ORDER BY u.creado_en DESC
   `;
   const result = await pool.query(query);
   return result.rows;
@@ -54,23 +68,30 @@ export const get_u_inactivo = async () => {
 //---------------------------------GetUser---------------------------------------
 export const get_usuario = async () => {
   const query = `
-    SELECT 
+    SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
+    ORDER BY u.creado_en DESC
 `;
   const result = await pool.query(query);
   return result.rows;
@@ -78,51 +99,78 @@ export const get_usuario = async () => {
 
 export const get_usuario_id = async (id) => {
   const query = `
-    SELECT 
+    SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
+        u.rol_id,
+        r.nombre AS rol,
         u.estado,
-        u.usuario_protegido
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
-    WHERE u.id= $1
+    WHERE u.id = $1
   `;
   const result = await pool.query(query, [id]);
   return result.rows[0];
 };
 
 //---------------------------------Get correo---------------------------------------
+// Datos minimos de la sesion (cedula, estado y rol) para validar el token
+export const get_sesion_usuario_id = async (id) => {
+  const query = `
+    SELECT
+        u.id,
+        u.cedula,
+        u.estado,
+        r.nombre::text AS rol
+    FROM usuarios u
+    JOIN roles r ON r.id = u.rol_id
+    WHERE u.id = $1
+  `;
+  const result = await pool.query(query, [id]);
+  return result.rows[0];
+};
+
 export const get_usuario_por_correo = async (correo, id = null) => {
   const query = `
-    SELECT 
+    SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
-    WHERE u.correo = $1 AND ($2::uuid IS NULL OR u.id != $2)
+    WHERE LOWER(u.correo) = LOWER($1) AND ($2::uuid IS NULL OR u.id != $2)
   `;
   const result = await pool.query(query, [correo, id]);
   return result.rows[0];
@@ -131,21 +179,26 @@ export const get_usuario_por_correo = async (correo, id = null) => {
 //---------------------------------Get cedula (login + duplicados)---------------------------------------
 export const get_usuario_por_cedula = async (cedula, id = null) => {
   const query = `
-    SELECT 
+    SELECT
         u.id,
         u.rol_id,
         u.contrasena,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
@@ -243,78 +296,135 @@ export const put_usuario = async (id, data) => {
 };
 
 //-------------------------------FILTROS----------------------------------------
-export const filtro_cedula = async (cedula) => {
+export const filtro_nombre = async (nombre, estado = null) => {
   const query = `
     SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
+    FROM usuarios u
+    JOIN roles r ON r.id = u.rol_id
+    LEFT JOIN profesiones p ON p.id = u.profesion_id
+    LEFT JOIN instituciones i ON i.id = u.institucion_id
+    WHERE unaccent(LOWER(u.primer_nombre || ' ' || u.primer_apellido)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::text IS NULL OR u.estado::text = $2::text)
+    ORDER BY u.creado_en DESC
+  `;
+  const result = await pool.query(query, [nombre, estado]);
+  return result.rows;
+};
+
+export const filtro_cedula = async (cedula, estado = null) => {
+  const query = `
+    SELECT
+        u.id,
+        u.primer_nombre,
+        u.primer_apellido,
+        u.cedula,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
+        i.nombre AS institucion,
+        u.correo,
+        u.telefono,
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE u.cedula LIKE '%' || $1 || '%'
+      AND ($2::text IS NULL OR u.estado::text = $2::text)
+    ORDER BY u.creado_en DESC
   `;
-  const result = await pool.query(query, [cedula]);
+  const result = await pool.query(query, [cedula, estado]);
   return result.rows;
 };
 
-export const filtro_correo = async (correo) => {
+export const filtro_correo = async (correo, estado = null) => {
   const query = `
     SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
-    WHERE unaccent (LOWER(u.correo)) LIKE unaccent(LOWER('%' || $1 || '%')) 
+    WHERE unaccent(LOWER(u.correo)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::text IS NULL OR u.estado::text = $2::text)
+    ORDER BY u.creado_en DESC
   `;
-  const result = await pool.query(query, [correo]);
+  const result = await pool.query(query, [correo, estado]);
   return result.rows;
 };
 
-export const filtro_rol = async (nombre) => {
-  const query = ` 
+export const filtro_rol = async (nombre, estado = null) => {
+  const query = `
     SELECT
         u.id,
-        u.primer_nombre, 
-        u.primer_apellido, 
+        u.primer_nombre,
+        u.primer_apellido,
         u.cedula,
-        u.sexo, 
-        u.nivel_instruccion, 
-        p.nombre AS Profesion,
+        u.sexo,
+        u.nivel_instruccion,
+        u.profesion_id,
+        p.nombre AS profesion,
+        u.institucion_id,
         i.nombre AS institucion,
-        u.correo, 
+        u.correo,
         u.telefono,
-        r.nombre AS Rol,
-        u.estado
+        u.rol_id,
+        r.nombre AS rol,
+        u.estado,
+        u.usuario_protegido,
+        u.creado_en,
+        u.actualizado_en
     FROM usuarios u
     JOIN roles r ON r.id = u.rol_id
     LEFT JOIN profesiones p ON p.id = u.profesion_id
     LEFT JOIN instituciones i ON i.id = u.institucion_id
     WHERE unaccent(LOWER(r.nombre::text)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::text IS NULL OR u.estado::text = $2::text)
+    ORDER BY u.creado_en DESC
   `;
-  const result = await pool.query(query, [nombre]);
+  const result = await pool.query(query, [nombre, estado]);
   return result.rows;
 };
 

@@ -6,7 +6,7 @@ import {
 } from "../models/permisos.models.js";
 
 import permiso_schemas from "../schemas/permisos.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Get---------------------------------------
@@ -35,24 +35,16 @@ export const c_get_permiso_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_permiso = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseP = permiso_schemas.safeParse(data);
-    if (!parseP.success) {
-      return res.status(400).json({
-        error: parseP.error.issues[0]?.message || "Datos inválidos",
-        errors: parseP.error.issues,
-      });
-    }
+    const datos = validar_esquema(permiso_schemas, req.body);
 
     //-------------------------------------------------------------
-    const permiso_existe = await get_permiso_por_nombre(parseP.data.nombre);
+    const permiso_existe = await get_permiso_por_nombre(datos.nombre);
     if (permiso_existe) {
       throwError(errors.permiso_duplicado);
     }
     //--------------------------------------------------------------
 
-    const row = await post_permiso(parseP.data);
+    const row = await post_permiso(datos);
     return send_success(res, success_messages.permiso_creado, row);
   } catch (error) {
     next(error);

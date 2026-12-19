@@ -15,8 +15,12 @@ import {
 } from "../models/roles.models.js";
 
 import { get_permiso_id } from "../models/permisos.models.js";
-import roles_schemas, { roles_put_schemas } from "../schemas/roles.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import roles_schemas, {
+  roles_put_schemas,
+  roles_estado_schema,
+  asignar_permiso_schema,
+} from "../schemas/roles.schemas.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 const ROLES_PROTEGIDOS = ["superadmin", "administrador"];
@@ -24,7 +28,7 @@ const ROLES_PROTEGIDOS = ["superadmin", "administrador"];
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_rol = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -94,29 +98,20 @@ export const c_get_rol_por_nombre = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_rol = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseR = roles_schemas.safeParse(data);
-
-    if (!parseR.success) {
-      return res.status(400).json({
-        error: parseR.error.issues[0]?.message || "Datos inválidos",
-        errors: parseR.error.issues,
-      });
-    }
+    const datos = validar_esquema(roles_schemas, req.body);
 
     //-------------------------------------------------------------
-    if (parseR.data.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+    if (datos.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
       throwError(errors.acceso_denegado);
     }
 
-    const rol_existe = await get_rol_por_nombre(parseR.data.nombre);
+    const rol_existe = await get_rol_por_nombre(datos.nombre);
     if (rol_existe) {
       throwError(errors.rol_duplicado);
     }
     //--------------------------------------------------------------
 
-    const row = await post_rol(parseR.data);
+    const row = await post_rol(datos);
     return send_success(res, success_messages.rol_creado, row);
   } catch (error) {
     next(error);
@@ -127,19 +122,10 @@ export const c_post_rol = async (req, res, next) => {
 export const c_put_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseR = roles_put_schemas.safeParse(data);
-
-    if (!parseR.success) {
-      return res.status(400).json({
-        error: parseR.error.issues[0]?.message || "Datos inválidos",
-        errors: parseR.error.issues,
-      });
-    }
+    const datos = validar_esquema(roles_put_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseR.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -152,25 +138,25 @@ export const c_put_rol = async (req, res, next) => {
       throwError(errors.acceso_denegado);
     }
 
-    if (parseR.data.nombre && parseR.data.nombre !== rol_actual.nombre) {
+    if (datos.nombre && datos.nombre !== rol_actual.nombre) {
       if (ROLES_PROTEGIDOS.includes(rol_actual.nombre)) {
         throwError(errors.rol_protegido);
       }
-      if (parseR.data.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
+      if (datos.nombre === "superadmin" && req.usuarios?.rol !== "superadmin") {
         throwError(errors.acceso_denegado);
       }
     }
 
     //--------------------------------------------------------------
-    if (parseR.data.nombre) {
-      const rol_existe = await get_rol_por_nombre(parseR.data.nombre, id);
+    if (datos.nombre) {
+      const rol_existe = await get_rol_por_nombre(datos.nombre, id);
       if (rol_existe) {
         throwError(errors.rol_duplicado);
       }
     }
 
     //--------------------------------------------------------------
-    const rows = await put_rol(id, parseR.data);
+    const rows = await put_rol(id, datos);
     if (!rows) {
       throwError(errors.rol_no_encontrado);
     }
@@ -184,16 +170,7 @@ export const c_put_rol = async (req, res, next) => {
 export const c_cambiar_estado_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["activo", "inactivo"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(roles_estado_schema, req.body);
 
     const rol = await get_rol_id(id);
     if (!rol) {
@@ -238,11 +215,7 @@ export const c_get_permisos_de_rol = async (req, res, next) => {
 export const c_asignar_permiso_a_rol = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { permiso_id } = req.body || {};
-
-    if (!permiso_id) {
-      throwError(errors.campos_faltantes);
-    }
+    const { permiso_id } = validar_esquema(asignar_permiso_schema, req.body);
 
     const rol = await get_rol_id(id);
     if (!rol) {

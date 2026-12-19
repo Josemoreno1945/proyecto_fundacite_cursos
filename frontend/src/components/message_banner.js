@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { CAlert } from '@coreui/react'
 import './css/message_banner.css'
@@ -6,16 +6,21 @@ import './css/message_banner.css'
 const Message_banner = ({ mensaje, tipo = 'error', duracion = 4000, on_cerrar }) => {
   const tiene_mensaje = Array.isArray(mensaje) ? mensaje.length > 0 : Boolean(mensaje)
   const es_exito = tipo === 'exito'
+  const on_cerrar_ref = useRef(on_cerrar)
+
+  useEffect(() => {
+    on_cerrar_ref.current = on_cerrar
+  }, [on_cerrar])
 
   useEffect(() => {
     if (!tiene_mensaje) return
 
     const timer = setTimeout(() => {
-      on_cerrar()
+      on_cerrar_ref.current()
     }, duracion)
 
     return () => clearTimeout(timer)
-  }, [tiene_mensaje, mensaje, tipo, duracion, on_cerrar])
+  }, [tiene_mensaje, mensaje, tipo, duracion])
 
   if (!tiene_mensaje) return null
 

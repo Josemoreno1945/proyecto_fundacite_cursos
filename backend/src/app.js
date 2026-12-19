@@ -4,6 +4,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import { ZodError, z } from 'zod';
 import usuarios_routes from './routes/usuarios.routes.js'
 import roles_routes from './routes/roles.routes.js'
 import profesiones_routes from './routes/profesiones.routes.js'
@@ -22,6 +23,13 @@ import certificados_routes from './routes/certificados.routes.js'
 import notificaciones_routes from './routes/notificaciones.routes.js'
 import { errors } from './utils/errors.js'
 
+if (z.locales?.es) {
+    z.config(z.locales.es());
+}
+
+if (!process.env.JWT_SECRET) {
+    console.warn('ADVERTENCIA: JWT_SECRET no está definido en las variables de entorno.');
+}
 
 const app = express();
 
@@ -76,11 +84,52 @@ const PG_ERRORS = {
     '08001': errors.error_de_conexion_bdd,
 };
 
+const PG_UNIQUE_CONSTRAINTS = {
+    usuarios_cedula_key: errors.usuario_cedula_duplicada,
+    usuarios_correo_key: errors.usuario_correo_duplicado,
+    uq_usuarios_correo_lower: errors.usuario_correo_duplicado,
+    usuarios_telefono_key: errors.usuario_telefono_duplicado,
+    uq_menores_cedula: errors.menor_cedula_duplicada,
+    roles_nombre_key: errors.rol_duplicado,
+    permisos_nombre_key: errors.permiso_duplicado,
+    rol_permiso_unico: errors.permiso_ya_asignado,
+    profesiones_nombre_key: errors.profesion_duplicada,
+    uq_clase_numero: errors.clase_numero_duplicado,
+    uq_clase_facilitador: errors.facilitador_ya_asignado_a_clase,
+    uq_inscripcion_adulto: errors.inscripcion_duplicada,
+    uq_inscripcion_menor: errors.inscripcion_duplicada,
+    uq_asistencia_por_clase: errors.asistencia_duplicada,
+    certificados_inscripcion_id_key: errors.certificado_duplicado,
+    certificados_codigo_verificacion_key: errors.certificado_codigo_duplicado,
+};
+
+app.use((req, res) => {
+    return res.status(errors.ruta_no_encontrada.status).json({
+        error: errors.ruta_no_encontrada.message,
+    });
+});
+
 app.use((err, req, res, next) => {
+    if (err instanceof ZodError) {
+        return res.status(400).json({
+            error: err.issues[0]?.message || errors.datos_invalidos.message,
+            errors: err.issues,
+        });
+    }
+
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+        return res.status(errors.json_invalido.status).json({
+            error: errors.json_invalido.message,
+        });
+    }
+
     if (err.code && PG_ERRORS[err.code]) {
-        const errorDef = PG_ERRORS[err.code];
+        const errorDef =
+            err.code === '23505' && err.constraint && PG_UNIQUE_CONSTRAINTS[err.constraint]
+                ? PG_UNIQUE_CONSTRAINTS[err.constraint]
+                : PG_ERRORS[err.code];
         return res.status(errorDef.status).json({
-            error: errorDef.message
+            error: errorDef.message,
         });
     }
 
@@ -91,8 +140,8 @@ app.use((err, req, res, next) => {
         console.error('Error no controlado del servidor:', err);
     }
 
-    res.status(status).json({
-        error: mensaje
+    return res.status(status).json({
+        error: mensaje,
     });
 });
 

@@ -3,7 +3,8 @@ import { errors } from "../utils/errors.js";
 import { get_sesion_usuario_id } from "../models/usuarios.models.js";
 
 export const verifyToken = async (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1];
+  const auth_header = req.headers.authorization;
+  const token = auth_header?.startsWith("Bearer ") ? auth_header.slice(7).trim() : null;
   if (!token) {
     return res
       .status(errors.sin_token.status)

@@ -13,13 +13,13 @@ import { get_estado_id } from "../models/estados.models.js";
 import municipio_schemas, {
   municipio_put_schemas,
 } from "../schemas/municipios.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_municipio = async (req, res, next) => {
   try {
-    const { nombre } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -70,29 +70,21 @@ export const c_get_municipio_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_municipio = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseM = municipio_schemas.safeParse(data);
-    if (!parseM.success) {
-      return res.status(400).json({
-        error: parseM.error.issues[0]?.message || "Datos inválidos",
-        errors: parseM.error.issues,
-      });
-    }
+    const datos = validar_esquema(municipio_schemas, req.body);
 
     //-------------------------------------------------------------
-    const estado = await get_estado_id(parseM.data.estado_id);
+    const estado = await get_estado_id(datos.estado_id);
     if (!estado) {
       throwError(errors.estado_no_encontrado);
     }
 
-    const municipio_existe = await get_municipio_por_nombre(parseM.data.nombre, parseM.data.estado_id);
+    const municipio_existe = await get_municipio_por_nombre(datos.nombre, datos.estado_id);
     if (municipio_existe) {
       throwError(errors.municipio_duplicado);
     }
     //--------------------------------------------------------------
 
-    const row = await post_municipio(parseM.data);
+    const row = await post_municipio(datos);
     return send_success(res, success_messages.municipio_creado, row);
   } catch (error) {
     next(error);
@@ -103,18 +95,10 @@ export const c_post_municipio = async (req, res, next) => {
 export const c_put_municipio = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseM = municipio_put_schemas.safeParse(data);
-    if (!parseM.success) {
-      return res.status(400).json({
-        error: parseM.error.issues[0]?.message || "Datos inválidos",
-        errors: parseM.error.issues,
-      });
-    }
+    const datos = validar_esquema(municipio_put_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseM.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -125,17 +109,17 @@ export const c_put_municipio = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseM.data.estado_id) {
-      const estado = await get_estado_id(parseM.data.estado_id);
+    if (datos.estado_id) {
+      const estado = await get_estado_id(datos.estado_id);
       if (!estado) {
         throwError(errors.estado_no_encontrado);
       }
     }
 
     //--------------------------------------------------------------
-    if (parseM.data.nombre || parseM.data.estado_id) {
-      const estado_id_a_usar = parseM.data.estado_id ?? municipio_actual.estado_id;
-      const nombre_a_usar = parseM.data.nombre ?? municipio_actual.nombre;
+    if (datos.nombre || datos.estado_id) {
+      const estado_id_a_usar = datos.estado_id ?? municipio_actual.estado_id;
+      const nombre_a_usar = datos.nombre ?? municipio_actual.nombre;
       const municipio_existe = await get_municipio_por_nombre(nombre_a_usar, estado_id_a_usar, id);
       if (municipio_existe) {
         throwError(errors.municipio_duplicado);
@@ -143,7 +127,7 @@ export const c_put_municipio = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    const rows = await put_municipio(id, parseM.data);
+    const rows = await put_municipio(id, datos);
     if (!rows) {
       throwError(errors.municipio_no_encontrado);
     }

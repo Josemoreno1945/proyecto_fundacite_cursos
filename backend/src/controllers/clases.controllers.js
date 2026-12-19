@@ -21,12 +21,14 @@ import { get_institucion_id } from "../models/instituciones.models.js";
 
 import clases_schemas, {
   clases_put_schemas,
+  clase_estado_schema,
   hora_a_segundos,
 } from "../schemas/clases.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 const ROLES_FACILITADOR = ["facilitador", "administrador", "superadmin"];
+const ESTADOS_CLASE_VALIDOS = ["pendiente", "en_curso", "culminada", "cancelada"];
 
 const TRANSICIONES_CLASE = {
   pendiente: ["en_curso", "cancelada"],
@@ -54,7 +56,7 @@ const validar_modalidad_clase = (modalidad, institucion_id, enlace_acceso) => {
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_titulo_clase = async (req, res, next) => {
   try {
-    const { titulo } = req.query;
+    const titulo = typeof req.query.titulo === "string" ? req.query.titulo.trim() : "";
     if (!titulo) {
       throwError(errors.campos_faltantes);
     }
@@ -95,9 +97,12 @@ export const c_get_clases_por_curso_taller = async (req, res, next) => {
 
 export const c_get_clases_por_estado = async (req, res, next) => {
   try {
-    const estado = req.params.estado || req.params.estado_id || req.query.estado;
+    const estado = (req.params.estado || req.params.estado_id || req.query.estado || "").trim();
     if (!estado) {
       throwError(errors.campos_faltantes);
+    }
+    if (!ESTADOS_CLASE_VALIDOS.includes(estado)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await get_clases_por_estado(estado);
     res.json(rows);
@@ -248,18 +253,10 @@ export const c_quitar_facilitador_a_clase = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_clases = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseC = clases_schemas.safeParse(data);
-    if (!parseC.success) {
-      return res.status(400).json({
-        error: parseC.error.issues[0]?.message || "Datos inválidos",
-        errors: parseC.error.issues,
-      });
-    }
+    const datos = validar_esquema(clases_schemas, req.body);
 
     //-------------------------------------------------------------
-    const curso_taller = await get_curso_taller_id(parseC.data.curso_taller_id);
+    const curso_taller = await get_curso_taller_id(datos.curso_taller_id);
     if (!curso_taller) {
       throwError(errors.curso_taller_no_encontrado);
     }
@@ -274,7 +271,7 @@ export const c_post_clases = async (req, res, next) => {
 
     if (!es_admin) {
       const asignado_al_curso_taller = await get_facilitador_en_curso_taller(
-        parseC.data.curso_taller_id,
+        datos.curso_taller_id,
         req.usuarios.id
       );
       if (!asignado_al_curso_taller) {
@@ -282,13 +279,13 @@ export const c_post_clases = async (req, res, next) => {
       }
     }
 
-    const numero_existe = await get_clase_por_numero(parseC.data.curso_taller_id, parseC.data.numero_clase);
+    const numero_existe = await get_clase_por_numero(datos.curso_taller_id, datos.numero_clase);
     if (numero_existe) {
       throwError(errors.clase_numero_duplicado);
     }
 
-    if (parseC.data.institucion_id) {
-      const institucion = await get_institucion_id(parseC.data.institucion_id);
+    if (datos.institucion_id) {
+      const institucion = await get_institucion_id(datos.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
       }
@@ -298,14 +295,14 @@ export const c_post_clases = async (req, res, next) => {
     }
 
     validar_modalidad_clase(
-      parseC.data.modalidad,
-      parseC.data.institucion_id,
-      parseC.data.enlace_acceso
+      datos.modalidad,
+      datos.institucion_id,
+      datos.enlace_acceso
     );
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
-      ...parseC.data,
+      ...datos,
       estado: "pendiente",
     };
 
@@ -323,18 +320,10 @@ export const c_post_clases = async (req, res, next) => {
 export const c_put_clases = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseC = clases_put_schemas.safeParse(data);
-    if (!parseC.success) {
-      return res.status(400).json({
-        error: parseC.error.issues[0]?.message || "Datos inválidos",
-        errors: parseC.error.issues,
-      });
-    }
+    const datos = validar_esquema(clases_put_schemas, req.body);
 
     //--------------------------------------------------------------
-    if (Object.keys(parseC.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -361,25 +350,25 @@ export const c_put_clases = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (parseC.data.curso_taller_id && parseC.data.curso_taller_id !== clase_actual.curso_taller_id) {
+    if (datos.curso_taller_id && datos.curso_taller_id !== clase_actual.curso_taller_id) {
       throwError(errors.clase_curso_taller_inmutable);
     }
-    delete parseC.data.curso_taller_id;
+    delete datos.curso_taller_id;
 
-    if (Object.keys(parseC.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
     //--------------------------------------------------------------
-    if (parseC.data.numero_clase) {
-      const numero_existe = await get_clase_por_numero(clase_actual.curso_taller_id, parseC.data.numero_clase, id);
+    if (datos.numero_clase) {
+      const numero_existe = await get_clase_por_numero(clase_actual.curso_taller_id, datos.numero_clase, id);
       if (numero_existe) {
         throwError(errors.clase_numero_duplicado);
       }
     }
 
-    if (parseC.data.institucion_id) {
-      const institucion = await get_institucion_id(parseC.data.institucion_id);
+    if (datos.institucion_id) {
+      const institucion = await get_institucion_id(datos.institucion_id);
       if (!institucion) {
         throwError(errors.institucion_no_encontrada);
       }
@@ -388,26 +377,26 @@ export const c_put_clases = async (req, res, next) => {
       }
     }
 
-    const modalidad_final = parseC.data.modalidad ?? clase_actual.modalidad;
+    const modalidad_final = datos.modalidad ?? clase_actual.modalidad;
     const institucion_final =
-      parseC.data.institucion_id !== undefined
-        ? parseC.data.institucion_id
+      datos.institucion_id !== undefined
+        ? datos.institucion_id
         : clase_actual.institucion_id;
     const enlace_final =
-      parseC.data.enlace_acceso !== undefined
-        ? parseC.data.enlace_acceso
+      datos.enlace_acceso !== undefined
+        ? datos.enlace_acceso
         : clase_actual.enlace_acceso;
 
     validar_modalidad_clase(modalidad_final, institucion_final, enlace_final);
 
-    const hora_inicio_final = parseC.data.hora_inicio ?? clase_actual.hora_inicio;
-    const hora_fin_final = parseC.data.hora_fin ?? clase_actual.hora_fin;
+    const hora_inicio_final = datos.hora_inicio ?? clase_actual.hora_inicio;
+    const hora_fin_final = datos.hora_fin ?? clase_actual.hora_fin;
     if (hora_a_segundos(hora_fin_final) <= hora_a_segundos(hora_inicio_final)) {
       throwError(errors.clase_horario_invalido);
     }
 
     //--------------------------------------------------------------
-    const rows = await put_clase(id, parseC.data);
+    const rows = await put_clase(id, datos);
     if (!rows) {
       throwError(errors.clase_no_encontrada);
     }
@@ -421,16 +410,7 @@ export const c_put_clases = async (req, res, next) => {
 export const c_cambiar_estado_clase = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["pendiente", "en_curso", "culminada", "cancelada"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(clase_estado_schema, req.body);
 
     const clase = await get_clase_id(id);
     if (!clase) {

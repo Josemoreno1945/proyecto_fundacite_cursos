@@ -13,15 +13,20 @@ import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 
 import notificacion_schemas from "../schemas/notificaciones.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const CANALES_VALIDOS = ["whatsapp", "correo", "whatsapp_y_correo"];
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_notificaciones_por_canal = async (req, res, next) => {
   try {
-    const { canal } = req.query;
+    const canal = typeof req.query.canal === "string" ? req.query.canal.trim() : "";
     if (!canal) {
       throwError(errors.campos_faltantes);
+    }
+    if (!CANALES_VALIDOS.includes(canal)) {
+      throwError(errors.datos_invalidos);
     }
     const rows = await filtro_notificaciones_por_canal(canal);
     res.json(rows);
@@ -104,29 +109,21 @@ export const c_get_notificacion_id = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_notificacion = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseN = notificacion_schemas.safeParse(data);
-    if (!parseN.success) {
-      return res.status(400).json({
-        error: parseN.error.issues[0]?.message || "Datos inválidos",
-        errors: parseN.error.issues,
-      });
-    }
+    const datos = validar_esquema(notificacion_schemas, req.body);
 
     //-------------------------------------------------------------
-    const usuario = await get_usuario_id(parseN.data.usuario_id);
+    const usuario = await get_usuario_id(datos.usuario_id);
     if (!usuario) {
       throwError(errors.usuario_no_encontrado);
     }
 
-    const curso_taller = await get_curso_taller_id(parseN.data.curso_taller_id);
+    const curso_taller = await get_curso_taller_id(datos.curso_taller_id);
     if (!curso_taller) {
       throwError(errors.curso_taller_no_encontrado);
     }
     //--------------------------------------------------------------
 
-    const row = await post_notificacion(parseN.data);
+    const row = await post_notificacion(datos);
     return send_success(res, success_messages.notificacion_creada, row);
   } catch (error) {
     next(error);

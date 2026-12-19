@@ -14,13 +14,16 @@ import {
   get_facilitador_en_curso_taller,
 } from "../models/clases.models.js";
 import { get_inscripcion_id } from "../models/inscripciones.models.js";
+import { get_certificado_por_inscripcion } from "../models/certificados.models.js";
 
 import asistencia_schemas, {
   asistencia_put_schemas,
 } from "../schemas/asistencias.schemas.js";
 
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+const ESTADOS_ASISTENCIA_VALIDOS = ["asistio", "no_asistio"];
 
 const verificar_facilitador_en_clase = async (req, clase_id) => {
   if (req.usuarios?.rol !== "facilitador") return;
@@ -33,9 +36,13 @@ const verificar_facilitador_en_clase = async (req, clase_id) => {
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_asistencia_por_estado = async (req, res, next) => {
   try {
-    const { clase_id, asistio } = req.query;
+    const clase_id = typeof req.query.clase_id === "string" ? req.query.clase_id.trim() : "";
+    const asistio = typeof req.query.asistio === "string" ? req.query.asistio.trim() : "";
     if (!clase_id || !asistio) {
       throwError(errors.campos_faltantes);
+    }
+    if (!ESTADOS_ASISTENCIA_VALIDOS.includes(asistio)) {
+      throwError(errors.datos_invalidos);
     }
 
     await verificar_facilitador_en_clase(req, clase_id);
@@ -137,6 +144,7 @@ export const c_get_asistencia_id = async (req, res, next) => {
       throwError(errors.acceso_denegado);
     }
 
+    delete row.inscripcion_id;
     delete row.clase_id;
     delete row.usuario_id;
     delete row.inscrito_por;
@@ -171,25 +179,17 @@ export const c_get_asistencia_por_clase_e_inscripcion = async (req, res, next) =
 //-------------------------------Post-----------------------------------------
 export const c_post_asistencia = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseA = asistencia_schemas.safeParse(data);
-    if (!parseA.success) {
-      return res.status(400).json({
-        error: parseA.error.issues[0]?.message || "Datos inválidos",
-        errors: parseA.error.issues,
-      });
-    }
+    const datos = validar_esquema(asistencia_schemas, req.body);
 
     //-------------------------------------------------------------
-    const clase = await get_clase_id(parseA.data.clase_id);
+    const clase = await get_clase_id(datos.clase_id);
     if (!clase) {
       throwError(errors.clase_no_encontrada);
     }
 
-    await verificar_facilitador_en_clase(req, parseA.data.clase_id);
+    await verificar_facilitador_en_clase(req, datos.clase_id);
 
-    const inscripcion = await get_inscripcion_id(parseA.data.inscripcion_id);
+    const inscripcion = await get_inscripcion_id(datos.inscripcion_id);
     if (!inscripcion) {
       throwError(errors.inscripcion_no_encontrada);
     }
@@ -202,13 +202,22 @@ export const c_post_asistencia = async (req, res, next) => {
       throwError(errors.clase_cancelada);
     }
 
+    if (clase.estado === "pendiente") {
+      throwError(errors.clase_no_iniciada);
+    }
+
     if (inscripcion.estado !== "confirmado") {
       throwError(errors.inscripcion_no_confirmada);
     }
 
+    const certificado = await get_certificado_por_inscripcion(datos.inscripcion_id);
+    if (certificado && certificado.estado === "emitido") {
+      throwError(errors.asistencia_bloqueada_por_certificado);
+    }
+
     const asistencia_existe = await get_asistencia_por_clase_e_inscripcion(
-      parseA.data.clase_id,
-      parseA.data.inscripcion_id
+      datos.clase_id,
+      datos.inscripcion_id
     );
     if (asistencia_existe) {
       throwError(errors.asistencia_duplicada);
@@ -216,7 +225,7 @@ export const c_post_asistencia = async (req, res, next) => {
     //--------------------------------------------------------------
 
     const datos_para_guardar = {
-      ...parseA.data,
+      ...datos,
       registrado_por: req.usuarios.id,
     };
 
@@ -231,20 +240,7 @@ export const c_post_asistencia = async (req, res, next) => {
 export const c_put_asistencia = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const data = { ...req.body };
-
-    const parseA = asistencia_put_schemas.safeParse(data);
-    if (!parseA.success) {
-      return res.status(400).json({
-        error: parseA.error.issues[0]?.message || "Datos inválidos",
-        errors: parseA.error.issues,
-      });
-    }
-
-    //--------------------------------------------------------------
-    if (!parseA.data.asistio) {
-      throwError(errors.campos_faltantes);
-    }
+    const datos = validar_esquema(asistencia_put_schemas, req.body);
 
     //--------------------------------------------------------------
     const asistencia_actual = await get_asistencia_id(id);
@@ -258,12 +254,21 @@ export const c_put_asistencia = async (req, res, next) => {
       throwError(errors.clase_cancelada);
     }
 
+    if (asistencia_actual.clase_estado === "pendiente") {
+      throwError(errors.clase_no_iniciada);
+    }
+
     if (asistencia_actual.inscripcion_estado !== "confirmado") {
       throwError(errors.inscripcion_no_confirmada);
     }
 
+    const certificado = await get_certificado_por_inscripcion(asistencia_actual.inscripcion_id);
+    if (certificado && certificado.estado === "emitido") {
+      throwError(errors.asistencia_bloqueada_por_certificado);
+    }
+
     //--------------------------------------------------------------
-    const row = await put_asistencia(id, parseA.data.asistio);
+    const row = await put_asistencia(id, datos.asistio);
     if (!row) {
       throwError(errors.asistencia_no_encontrada);
     }

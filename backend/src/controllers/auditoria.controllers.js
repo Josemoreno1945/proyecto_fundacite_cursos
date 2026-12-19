@@ -10,13 +10,13 @@ import {
 import { get_usuario_id } from "../models/usuarios.models.js";
 
 import auditoria_schemas from "../schemas/auditoria.schemas.js";
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_auditoria_por_modulo = async (req, res, next) => {
   try {
-    const { modulo } = req.query;
+    const modulo = typeof req.query.modulo === "string" ? req.query.modulo.trim() : "";
     if (!modulo) {
       throwError(errors.campos_faltantes);
     }
@@ -29,7 +29,7 @@ export const c_filtrar_auditoria_por_modulo = async (req, res, next) => {
 
 export const c_filtrar_auditoria_por_tabla = async (req, res, next) => {
   try {
-    const { tabla } = req.query;
+    const tabla = typeof req.query.tabla === "string" ? req.query.tabla.trim() : "";
     if (!tabla) {
       throwError(errors.campos_faltantes);
     }
@@ -85,28 +85,20 @@ export const c_get_auditoria_por_usuario = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_auditoria = async (req, res, next) => {
   try {
-    const data = req.body;
+    const datos = validar_esquema(auditoria_schemas, req.body);
 
-    const parseA = auditoria_schemas.safeParse(data);
-    if (!parseA.success) {
-      return res.status(400).json({
-        error: parseA.error.issues[0]?.message || "Datos inválidos",
-        errors: parseA.error.issues,
-      });
-    }
-
-    if (parseA.data.usuario_id) {
-      const usuario = await get_usuario_id(parseA.data.usuario_id);
+    if (datos.usuario_id) {
+      const usuario = await get_usuario_id(datos.usuario_id);
       if (!usuario) {
         throwError(errors.usuario_no_encontrado);
       }
     }
 
     const datos_para_guardar = {
-      ...parseA.data,
-      usuario_id: parseA.data.usuario_id || req.usuarios?.id || null,
-      ip: parseA.data.ip || req.ip || req.connection?.remoteAddress || null,
-      agente_usuario: parseA.data.agente_usuario || req.headers["user-agent"] || null,
+      ...datos,
+      usuario_id: datos.usuario_id || req.usuarios?.id || null,
+      ip: datos.ip || req.ip || req.connection?.remoteAddress || null,
+      agente_usuario: datos.agente_usuario || req.headers["user-agent"] || null,
     };
 
     const row = await post_auditoria(datos_para_guardar);

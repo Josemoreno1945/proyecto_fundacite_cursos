@@ -373,6 +373,14 @@ CREATE TABLE "certificados" (
 
 CREATE UNIQUE INDEX "rol_permiso_unico" ON "rol_permisos" ("rol_id", "permiso_id");
 
+-- Correo de usuario único sin distinguir mayúsculas/minúsculas
+CREATE UNIQUE INDEX "uq_usuarios_correo_lower" ON "usuarios" (LOWER("correo"))
+  WHERE "correo" IS NOT NULL;
+
+-- Cédula de menor única cuando se registra
+CREATE UNIQUE INDEX "uq_menores_cedula" ON "menores" ("cedula")
+  WHERE "cedula" IS NOT NULL;
+
 -- No puede haber dos clases con el mismo número dentro del mismo curso/taller
 CREATE UNIQUE INDEX "uq_clase_numero" ON "clases" ("curso_taller_id", "numero_clase");
 

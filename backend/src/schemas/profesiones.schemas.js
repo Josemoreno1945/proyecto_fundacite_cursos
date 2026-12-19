@@ -1,11 +1,13 @@
 import { z } from "zod";
 
-const profesion_schemas = z.object({
+const base_profesion_schemas = z.object({
   nombre: z
-    .string()
+    .string({ error: "El nombre es requerido" })
+    .trim()
     .min(1, "El nombre no puede estar vacío")
     .max(100, "El nombre no debe exceder los 100 caracteres"),
 });
 
-export const profesion_put_schemas = profesion_schemas.partial();
+const profesion_schemas = base_profesion_schemas.strict();
+export const profesion_put_schemas = base_profesion_schemas.partial().strict();
 export default profesion_schemas;

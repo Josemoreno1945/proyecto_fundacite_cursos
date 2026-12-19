@@ -312,6 +312,7 @@
   font-weight: 500;
   line-height: 1.25;
   text-align: left;
+  text-decoration: none;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -326,6 +327,7 @@
 .admin_nav_btn:focus-visible {
   background: var(--admin-sidebar-hover);
   color: #ffffff;
+  text-decoration: none;
   outline: none;
 }
 
@@ -348,6 +350,7 @@
   background: transparent;
   color: var(--admin-active-pill-txt);
   font-weight: 700;
+  text-decoration: none;
   transform: none;
   box-shadow: none;
 }

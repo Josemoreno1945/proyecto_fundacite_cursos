@@ -20,8 +20,13 @@ import {
 
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import usuario_schemas, { base_usuario_schemas, usuario_put_schemas } from "../schemas/usuarios.schemas.js";
-import contrasena_schemas from "../schemas/contrasena.schemas.js";
+import usuario_schemas, {
+  base_usuario_schemas,
+  usuario_put_schemas,
+  usuario_estado_schema,
+  olvido_contrasena_schema,
+  cambiar_contrasena_schema,
+} from "../schemas/usuarios.schemas.js";
 import login_schemas from "../schemas/login.schemas.js";
 import registro_schemas from "../schemas/registro.schemas.js";
 import nodemailer from "nodemailer";
@@ -29,7 +34,7 @@ import { get_institucion_id } from "../models/instituciones.models.js";
 import { get_profesion_id } from "../models/profesiones.models.js";
 import { get_rol_id } from "../models/roles.models.js";
 
-import { errors, throwError } from "../utils/errors.js";
+import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
 
 const ROLES_CON_INSTITUCION = ["representante_institucional", "facilitador"];
@@ -68,7 +73,8 @@ const validar_estado_filtro = (estado) => {
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre = async (req, res, next) => {
   try {
-    const { nombre, estado } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
+    const { estado } = req.query;
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -82,7 +88,8 @@ export const c_filtrar_nombre = async (req, res, next) => {
 
 export const c_filtrar_cedula = async (req, res, next) => {
   try {
-    const { cedula, estado } = req.query;
+    const cedula = typeof req.query.cedula === "string" ? req.query.cedula.trim() : "";
+    const { estado } = req.query;
     if (!cedula) {
       throwError(errors.campos_faltantes);
     }
@@ -93,11 +100,11 @@ export const c_filtrar_cedula = async (req, res, next) => {
     next(error);
   }
 };
-//se entiende 
 
 export const c_filtrar_correo = async (req, res, next) => {
   try {
-    const { correo, estado } = req.query;
+    const correo = typeof req.query.correo === "string" ? req.query.correo.trim() : "";
+    const { estado } = req.query;
     if (!correo) {
       throwError(errors.campos_faltantes);
     }
@@ -108,11 +115,11 @@ export const c_filtrar_correo = async (req, res, next) => {
     next(error);
   }
 };
-//se entiende 
 
 export const c_filtrar_rol = async (req, res, next) => {
   try {
-    const { nombre, estado } = req.query;
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
+    const { estado } = req.query;
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
@@ -217,38 +224,29 @@ export const c_get_usuario_por_cedula = async (req, res, next) => {
 //-------------------------------Post-----------------------------------------
 export const c_post_usuario = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    const parseU = usuario_schemas.safeParse(data);
-
-    if (!parseU.success) {
-      return res.status(400).json({
-        error: parseU.error.issues[0]?.message || "Datos inválidos",
-        errors: parseU.error.issues,
-      });
-    }
+    const datos = validar_esquema(usuario_schemas, req.body);
 
     //-------------------------------------------------------------
-    const cedula_existe = await get_usuario_por_cedula(parseU.data.cedula);
+    const cedula_existe = await get_usuario_por_cedula(datos.cedula);
     if (cedula_existe) {
       throwError(errors.usuario_cedula_duplicada);
     }
 
-    if (parseU.data.correo) {
-      const correo_existe = await get_usuario_por_correo(parseU.data.correo);
+    if (datos.correo) {
+      const correo_existe = await get_usuario_por_correo(datos.correo);
       if (correo_existe) {
         throwError(errors.usuario_correo_duplicado);
       }
     }
 
-    if (parseU.data.telefono) {
-      const telefono_existe = await get_usuario_por_telefono(parseU.data.telefono);
+    if (datos.telefono) {
+      const telefono_existe = await get_usuario_por_telefono(datos.telefono);
       if (telefono_existe) {
         throwError(errors.usuario_telefono_duplicado);
       }
     }
 
-    const rol_sel = await get_rol_id(parseU.data.rol_id); //priemro const luego el if , no entiendooooo
+    const rol_sel = await get_rol_id(datos.rol_id);
     if (!rol_sel) {
       throwError(errors.rol_no_encontrado);
     }
@@ -261,22 +259,24 @@ export const c_post_usuario = async (req, res, next) => {
       throwError(errors.rol_no_selecionable);
     }
 
-  
-    if (parseU.data.profesion_id) {
-      const profesion = await get_profesion_id(parseU.data.profesion_id);
+    if (rol_sel.nombre === "administrador" && req.usuarios?.rol !== "superadmin") {
+      throwError(errors.rol_solo_superadmin);
+    }
+
+    if (datos.profesion_id) {
+      const profesion = await get_profesion_id(datos.profesion_id);
       if (!profesion) {
         throwError(errors.profesion_no_encontrada);
       }
     }
 
-
-    await validar_institucion_para_rol(parseU.data.institucion_id, rol_sel.nombre); //esto q es es ? , para q es ? no entiendo 
+    await validar_institucion_para_rol(datos.institucion_id, rol_sel.nombre);
     //--------------------------------------------------------------
 
     const salt = await bcrypt.genSalt(10);
-    const contrasena_hasheada = await bcrypt.hash(parseU.data.contrasena, salt);
+    const contrasena_hasheada = await bcrypt.hash(datos.contrasena, salt);
     const datos_para_guardar = {
-      ...parseU.data,
+      ...datos,
       contrasena: contrasena_hasheada,
     };
     const row = await post_usuario(datos_para_guardar);
@@ -287,7 +287,7 @@ export const c_post_usuario = async (req, res, next) => {
   }
 };
 
-//--------------------------------Editar (solo correo y teléfono)----------------------------------------
+//--------------------------------Editar (correo, teléfono e institución)----------------------------------------
 export const c_editar_usuario = async (req, res, next) => {
   try {
     const id = req.params.id;
@@ -298,16 +298,9 @@ export const c_editar_usuario = async (req, res, next) => {
       throwError(errors.acceso_denegado);
     }
 
-    const data = { ...req.body };
-    const parseU = usuario_put_schemas.safeParse(data);
-    if (!parseU.success) {
-      return res.status(400).json({
-        error: parseU.error.issues[0]?.message || "Datos inválidos",
-        errors: parseU.error.issues,
-      });
-    }
+    const datos = validar_esquema(usuario_put_schemas, req.body);
     //--------------------------------------------------------------
-    if (Object.keys(parseU.data).length === 0) {
+    if (Object.keys(datos).length === 0) {
       throwError(errors.campos_faltantes);
     }
 
@@ -321,12 +314,16 @@ export const c_editar_usuario = async (req, res, next) => {
       throwError(errors.usuario_protegido);
     }
 
-    if (usuario_actual.rol === "superadmin" && req.usuarios?.rol !== "superadmin") {
+    if (
+      (usuario_actual.rol === "superadmin" || usuario_actual.rol === "administrador") &&
+      !es_propio &&
+      req.usuarios?.rol !== "superadmin"
+    ) {
       throwError(errors.usuario_protegido);
     }
 
     //--------------------------------------------------------------
-    const { correo, telefono, institucion_id } = parseU.data;
+    const { correo, telefono, institucion_id } = datos;
 
     if (correo) {
       const correo_existe = await get_usuario_por_correo(correo, id);
@@ -352,7 +349,7 @@ export const c_editar_usuario = async (req, res, next) => {
       throwError(errors.contacto_requerido);
     }
 
-    const rows = await put_usuario(id, parseU.data);
+    const rows = await put_usuario(id, datos);
     if (!rows) {
       throwError(errors.usuario_no_encontrado);
     }
@@ -367,16 +364,7 @@ export const c_editar_usuario = async (req, res, next) => {
 export const c_cambiar_estado_usuario = async (req, res, next) => {
   try {
     const id = req.params.id;
-    const { estado } = req.body || {};
-
-    if (!estado) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const estados_validos = ["activo", "inactivo"];
-    if (!estados_validos.includes(estado)) {
-      throwError(errors.datos_invalidos);
-    }
+    const { estado } = validar_esquema(usuario_estado_schema, req.body);
 
     const usuario_actual = await get_usuario_id(id);
     if (!usuario_actual) {
@@ -387,7 +375,10 @@ export const c_cambiar_estado_usuario = async (req, res, next) => {
       throwError(errors.usuario_protegido);
     }
 
-    if (usuario_actual.rol === "superadmin" && req.usuarios?.rol !== "superadmin") {
+    if (
+      (usuario_actual.rol === "superadmin" || usuario_actual.rol === "administrador") &&
+      req.usuarios?.rol !== "superadmin"
+    ) {
       throwError(errors.usuario_protegido);
     }
 
@@ -411,33 +402,24 @@ export const c_cambiar_estado_usuario = async (req, res, next) => {
 //---------------------Login----------------------------------------------------------
 export const login = async (req, res, next) => {
   try {
-    const data = req.body;
-
-    
     // 1. Validar con Zod
-    const parseL = login_schemas.safeParse(data);
-    if (!parseL.success) {
-      return res.status(400).json({
-        error: parseL.error.issues[0]?.message || "Datos inválidos",
-        errors: parseL.error.issues,
-      });
-    }
+    const datos = validar_esquema(login_schemas, req.body);
     //---------------------------------------------------------------------
     // 2. Buscar al usuario por cédula
-    const usuario = await get_usuario_por_cedula(parseL.data.cedula);
+    const usuario = await get_usuario_por_cedula(datos.cedula);
     if (!usuario) {
-      throwError(errors.usuario_no_encontrado);
+      throwError(errors.credenciales_invalidas);
     }
 
-    // 3. Verificar estado ANTES de comparar contraseña
-    if (usuario.estado !== 'activo') {
-      throwError(errors.cuenta_inactiva);
-    }
-
-    // 4. Comparar la contraseña
-    const valid = await bcrypt.compare(parseL.data.contrasena, usuario.contrasena);
+    // 3. Comparar la contraseña antes de revelar el estado de la cuenta
+    const valid = await bcrypt.compare(datos.contrasena, usuario.contrasena);
     if (!valid) {
-      throwError(errors.contrasena_invalida);
+      throwError(errors.credenciales_invalidas);
+    }
+
+    // 4. Verificar estado de la cuenta
+    if (usuario.estado !== "activo") {
+      throwError(errors.cuenta_inactiva);
     }
 
     // 5. Generar el token
@@ -452,6 +434,7 @@ export const login = async (req, res, next) => {
 
     // 6. Responder
     res.json({
+      message: success_messages.login_exitoso.message,
       token,
       usuario: {
         id: usuario.id,
@@ -472,63 +455,54 @@ export const login = async (req, res, next) => {
 
 export const registro = async (req, res, next) => {
   try {
-
-    const data = req.body;
-
     // 1. Validar con Zod
-    const parseU = registro_schemas.safeParse(data);
-    if (!parseU.success) {
-      return res.status(400).json({
-        error: parseU.error.issues[0]?.message || "Datos inválidos",
-        errors: parseU.error.issues,
-      });
-    }
+    const datos = validar_esquema(registro_schemas, req.body);
 
     //-------------------------------------------------------------
     // 2. VALIDAR QUE EL ROL ESTÉ PERMITIDO PARA EL AUTOREGISTRO
     const roles_permitidos = await get_roles_disponibles();
-    const rol_sel = roles_permitidos.find((rol) => rol.id === parseU.data.rol_id);
+    const rol_sel = roles_permitidos.find((rol) => rol.id === datos.rol_id);
 
     if (!rol_sel) {
       throwError(errors.rol_no_selecionable);
     }
 
-    // 3. Verificar duplicados de cédula, correo y nombre de usuario
-    const cedula_existe = await get_usuario_por_cedula(parseU.data.cedula);
+    // 3. Verificar duplicados de cédula, correo y teléfono
+    const cedula_existe = await get_usuario_por_cedula(datos.cedula);
     if (cedula_existe) {
       throwError(errors.usuario_cedula_duplicada);
     }
 
-    if (parseU.data.correo) {
-      const correo_existe = await get_usuario_por_correo(parseU.data.correo);
+    if (datos.correo) {
+      const correo_existe = await get_usuario_por_correo(datos.correo);
       if (correo_existe) {
         throwError(errors.usuario_correo_duplicado);
       }
     }
 
-    if (parseU.data.telefono) {
-      const telefono_existe = await get_usuario_por_telefono(parseU.data.telefono);
+    if (datos.telefono) {
+      const telefono_existe = await get_usuario_por_telefono(datos.telefono);
       if (telefono_existe) {
         throwError(errors.usuario_telefono_duplicado);
       }
     }
 
-    if (parseU.data.profesion_id) {
-      const profesion = await get_profesion_id(parseU.data.profesion_id);
+    if (datos.profesion_id) {
+      const profesion = await get_profesion_id(datos.profesion_id);
       if (!profesion) {
         throwError(errors.profesion_no_encontrada);
       }
     }
-    await validar_institucion_para_rol(parseU.data.institucion_id, rol_sel.nombre); //para q es no entiendo 
+    await validar_institucion_para_rol(datos.institucion_id, rol_sel.nombre);
     //--------------------------------------------------------------
 
     // 4. Hashear la contraseña
     const salt = await bcrypt.genSalt(10);
-    const contrasena_hasheada = await bcrypt.hash(parseU.data.contrasena, salt);
+    const contrasena_hasheada = await bcrypt.hash(datos.contrasena, salt);
 
     // 5. Inyectar de forma segura el estado por defecto ("activo")
     const datos_para_guardar = {
-      ...parseU.data,
+      ...datos,
       contrasena: contrasena_hasheada,
       estado: "activo",
     };
@@ -552,21 +526,24 @@ export const c_get_roles_disponibles = async (req, res, next) => {
     next(error);
   }
 };
-//se entiende 
 
 
 
-const es_solicitud_admin_activa = async (req) => {
-  const token = req.headers.authorization?.split(" ")[1];
-  if (!token) return false;
+const obtener_rol_admin_activo = async (req) => {
+  const auth_header = req.headers.authorization;
+  const token = auth_header?.startsWith("Bearer ") ? auth_header.slice(7).trim() : null;
+  if (!token) return null;
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    if (!decoded?.id || typeof decoded.id !== "string") return false;
+    if (!decoded?.id || typeof decoded.id !== "string") return null;
     const sesion = await get_sesion_usuario_id(decoded.id);
-    if (!sesion || sesion.estado !== "activo") return false;
-    return sesion.rol === "superadmin" || sesion.rol === "administrador";
+    if (!sesion || sesion.estado !== "activo") return null;
+    if (sesion.rol === "superadmin" || sesion.rol === "administrador") {
+      return sesion.rol;
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
 };
 
@@ -578,14 +555,16 @@ export const c_validar_paso_registro = async (req, res, next) => {
     const esquemas_por_paso = new Map([
       [
         1,
-        base_usuario_schemas.pick({
-          primer_nombre: true,
-          primer_apellido: true,
-          cedula: true,
-          sexo: true,
-          nivel_instruccion: true,
-          profesion_id: true,
-        }),
+        base_usuario_schemas
+          .pick({
+            primer_nombre: true,
+            primer_apellido: true,
+            cedula: true,
+            sexo: true,
+            nivel_instruccion: true,
+            profesion_id: true,
+          })
+          .strict(),
       ],
       [
         2,
@@ -594,6 +573,7 @@ export const c_validar_paso_registro = async (req, res, next) => {
             correo: true,
             telefono: true,
           })
+          .strict()
           .refine((d) => d.correo || d.telefono, {
             message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
             path: ["correo"],
@@ -601,11 +581,13 @@ export const c_validar_paso_registro = async (req, res, next) => {
       ],
       [
         3,
-        base_usuario_schemas.pick({
-          rol_id: true,
-          institucion_id: true,
-          estado: true,
-        }),
+        base_usuario_schemas
+          .pick({
+            rol_id: true,
+            institucion_id: true,
+            estado: true,
+          })
+          .strict(),
       ],
     ]);
 
@@ -614,21 +596,15 @@ export const c_validar_paso_registro = async (req, res, next) => {
     }
 
     const esquema = esquemas_por_paso.get(paso_num);
-    const parse_paso = esquema.safeParse(data);
-    if (!parse_paso.success) {
-      return res.status(400).json({
-        error: parse_paso.error.issues[0]?.message || "Datos inválidos",
-        errors: parse_paso.error.issues,
-      });
-    }
+    const datos_paso = validar_esquema(esquema, data);
 
     if (paso_num === 1) {
-      const cedula_existe = await get_usuario_por_cedula(parse_paso.data.cedula);
+      const cedula_existe = await get_usuario_por_cedula(datos_paso.cedula);
       if (cedula_existe) {
         throwError(errors.usuario_cedula_duplicada);
       }
-      if (parse_paso.data.profesion_id) {
-        const profesion = await get_profesion_id(parse_paso.data.profesion_id);
+      if (datos_paso.profesion_id) {
+        const profesion = await get_profesion_id(datos_paso.profesion_id);
         if (!profesion) {
           throwError(errors.profesion_no_encontrada);
         }
@@ -636,14 +612,14 @@ export const c_validar_paso_registro = async (req, res, next) => {
     }
 
     if (paso_num === 2) {
-      if (parse_paso.data.correo) {
-        const correo_existe = await get_usuario_por_correo(parse_paso.data.correo);
+      if (datos_paso.correo) {
+        const correo_existe = await get_usuario_por_correo(datos_paso.correo);
         if (correo_existe) {
           throwError(errors.usuario_correo_duplicado);
         }
       }
-      if (parse_paso.data.telefono) {
-        const telefono_existe = await get_usuario_por_telefono(parse_paso.data.telefono);
+      if (datos_paso.telefono) {
+        const telefono_existe = await get_usuario_por_telefono(datos_paso.telefono);
         if (telefono_existe) {
           throwError(errors.usuario_telefono_duplicado);
         }
@@ -651,10 +627,10 @@ export const c_validar_paso_registro = async (req, res, next) => {
     }
 
     if (paso_num === 3) {
-      const es_admin = await es_solicitud_admin_activa(req);
+      const rol_admin = await obtener_rol_admin_activo(req);
 
-      if (es_admin) {
-        const rol_sel = await get_rol_id(parse_paso.data.rol_id);
+      if (rol_admin) {
+        const rol_sel = await get_rol_id(datos_paso.rol_id);
         if (!rol_sel) {
           throwError(errors.rol_no_encontrado);
         }
@@ -664,14 +640,17 @@ export const c_validar_paso_registro = async (req, res, next) => {
         if (rol_sel.nombre === "superadmin") {
           throwError(errors.rol_no_selecionable);
         }
-        await validar_institucion_para_rol(parse_paso.data.institucion_id, rol_sel.nombre);
+        if (rol_sel.nombre === "administrador" && rol_admin !== "superadmin") {
+          throwError(errors.rol_solo_superadmin);
+        }
+        await validar_institucion_para_rol(datos_paso.institucion_id, rol_sel.nombre);
       } else {
         const roles_permitidos = await get_roles_disponibles();
-        const rol_sel = roles_permitidos.find((rol) => rol.id === parse_paso.data.rol_id);
+        const rol_sel = roles_permitidos.find((rol) => rol.id === datos_paso.rol_id);
         if (!rol_sel) {
           throwError(errors.rol_no_selecionable);
         }
-        await validar_institucion_para_rol(parse_paso.data.institucion_id, rol_sel.nombre);
+        await validar_institucion_para_rol(datos_paso.institucion_id, rol_sel.nombre);
       }
     }
 
@@ -687,11 +666,7 @@ export const c_validar_paso_registro = async (req, res, next) => {
 //-----------------olvido su contrasena-------------------------------------------------------
 export const olvido_contrasena = async (req, res, next) => {
   try {
-    const { correo } = req.body || {};
-    
-    if (!correo) {
-      throwError(errors.campos_faltantes);
-    }
+    const { correo } = validar_esquema(olvido_contrasena_schema, req.body);
 
     const user = await get_usuario_por_correo(correo);
     if (!user) {
@@ -702,6 +677,9 @@ export const olvido_contrasena = async (req, res, next) => {
       throwError(errors.cuenta_inactiva);
     }
 
+    if (!process.env.SMTP_HOST || !process.env.FROM_EMAIL) {
+      throwError(errors.correo_servicio_no_configurado);
+    }
 
     const credencial = await get_usuario_por_cedula(user.cedula);
     const token = jwt.sign(
@@ -747,26 +725,27 @@ export const olvido_contrasena = async (req, res, next) => {
 //-----------------cambiar su contrasena-------------------------------------------------------
 export const cambiar_contrasena = async (req, res, next) => {
   try {
-    const { token, password } = req.body || {};
-    
-    if (!token || !password) {
-      throwError(errors.campos_faltantes);
-    }
-
-    const parseU = contrasena_schemas.safeParse({ contrasena: password });
-    if (!parseU.success) {
-      return res.status(400).json({
-        error: parseU.error.issues[0]?.message || "Datos inválidos",
-        errors: parseU.error.issues,
-      });
-    }
+    const body = req.body || {};
+    const { token, contrasena } = validar_esquema(cambiar_contrasena_schema, {
+      token: body.token,
+      contrasena: body.contrasena ?? body.password,
+    });
 
     const sin_verificar = jwt.decode(token);
     if (!sin_verificar?.id || typeof sin_verificar.id !== "string") {
       throwError(errors.token_invalido);
     }
 
-    const usuario = await get_usuario_id(sin_verificar.id);
+    let usuario;
+    try {
+      usuario = await get_usuario_id(sin_verificar.id);
+    } catch (err) {
+      if (err.code === "22P02") {
+        throwError(errors.token_invalido);
+      }
+      throw err;
+    }
+
     const credencial = usuario ? await get_usuario_por_cedula(usuario.cedula) : null;
     if (!credencial) {
       throwError(errors.token_invalido);
@@ -779,7 +758,7 @@ export const cambiar_contrasena = async (req, res, next) => {
     let payload;
     try {
       payload = jwt.verify(token, secreto_reset(credencial.contrasena));
-    } catch (err) {
+    } catch {
       throwError(errors.token_invalido);
     }
 
@@ -789,9 +768,8 @@ export const cambiar_contrasena = async (req, res, next) => {
 
     const user_id = payload.id;
     const salt = await bcrypt.genSalt(10);
-    const hashed = await bcrypt.hash(password, salt);
-    
-  
+    const hashed = await bcrypt.hash(contrasena, salt);
+
     const result = await put_contrasena(hashed, user_id);
 
     if (!result) {
