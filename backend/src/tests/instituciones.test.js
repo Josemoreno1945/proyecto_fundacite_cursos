@@ -199,4 +199,27 @@ describe('Módulo Instituciones', () => {
     }
   });
 
+  it('GET /api/institucion_id/:id - incluir ubicación completa y fechas para el frontend', async () => {
+    const res = await request(app)
+      .get(`/api/institucion_id/${INSTITUCION_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('parroquia_id');
+    expect(res.body).toHaveProperty('parroquia');
+    expect(res.body).toHaveProperty('municipio_id');
+    expect(res.body).toHaveProperty('municipio');
+    expect(res.body).toHaveProperty('estado_geografico_id');
+    expect(res.body).toHaveProperty('estado_geografico');
+    expect(res.body).toHaveProperty('creado_en');
+    expect(res.body).toHaveProperty('actualizado_en');
+  });
+
+  it('GET /api/f_nombre_institucion - rechazar estado inválido en filtro opcional', async () => {
+    const res = await request(app)
+      .get('/api/f_nombre_institucion?nombre=fundacite&estado=suspendida')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
 });

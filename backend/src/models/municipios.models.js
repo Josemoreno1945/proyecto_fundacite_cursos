@@ -6,10 +6,13 @@ export const get_municipios = async () => {
     SELECT
         m.id,
         m.nombre,
-        e.nombre AS estado
+        m.estado_id,
+        e.nombre AS estado,
+        m.creado_en,
+        m.actualizado_en
     FROM municipios m
     JOIN estados e ON e.id = m.estado_id
-    ORDER BY m.nombre ASC
+    ORDER BY e.nombre ASC, m.nombre ASC
   `;
   const result = await pool.query(query);
   return result.rows;
@@ -21,7 +24,10 @@ export const get_municipios_por_estado = async (estado_id) => {
     SELECT
         m.id,
         m.nombre,
-        e.nombre AS estado
+        m.estado_id,
+        e.nombre AS estado,
+        m.creado_en,
+        m.actualizado_en
     FROM municipios m
     JOIN estados e ON e.id = m.estado_id
     WHERE m.estado_id = $1
@@ -37,8 +43,10 @@ export const get_municipio_id = async (id) => {
     SELECT
         m.id,
         m.nombre,
+        m.estado_id,
         e.nombre AS estado,
-        m.estado_id
+        m.creado_en,
+        m.actualizado_en
     FROM municipios m
     JOIN estados e ON e.id = m.estado_id
     WHERE m.id = $1
@@ -112,11 +120,14 @@ export const filtro_nombre_municipio = async (nombre) => {
     SELECT
         m.id,
         m.nombre,
-        e.nombre AS estado
+        m.estado_id,
+        e.nombre AS estado,
+        m.creado_en,
+        m.actualizado_en
     FROM municipios m
     JOIN estados e ON e.id = m.estado_id
     WHERE unaccent(LOWER(m.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
-    ORDER BY m.nombre ASC
+    ORDER BY e.nombre ASC, m.nombre ASC
   `;
   const result = await pool.query(query, [nombre]);
   return result.rows;

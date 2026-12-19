@@ -8,6 +8,8 @@ const Login_page = React.lazy(() => import('./pages/auth/login.page.js'))
 const Admin_layout = React.lazy(() => import('./components/layout/admin_layout.js'))
 const Panel_page = React.lazy(() => import('./pages/admin/panel_page.js'))
 const Usuarios_page = React.lazy(() => import('./pages/admin/usuarios/usuarios_page.js'))
+const Instituciones_page = React.lazy(() => import('./pages/admin/instituciones/instituciones_page.js'))
+const Geografia_page = React.lazy(() => import('./pages/admin/geografia/geografia_page.js'))
 
 const App = () => {
   return (
@@ -30,6 +32,8 @@ const App = () => {
           <Route path="/panel" element={<Admin_layout />}>
             <Route index element={<Panel_page />} />
             <Route path="usuarios" element={<Usuarios_page />} />
+            <Route path="instituciones" element={<Instituciones_page />} />
+            <Route path="geografia" element={<Geografia_page />} />
             <Route path="*" element={<Panel_page />} />
           </Route>
           <Route path="*" element={<Navigate to="/inicio" replace />} />

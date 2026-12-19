@@ -6,10 +6,16 @@ export const get_parroquias = async () => {
     SELECT
         p.id,
         p.nombre,
-        m.nombre AS municipio
+        p.municipio_id,
+        m.nombre AS municipio,
+        m.estado_id,
+        e.nombre AS estado,
+        p.creado_en,
+        p.actualizado_en
     FROM parroquias p
     JOIN municipios m ON m.id = p.municipio_id
-    ORDER BY p.nombre ASC
+    JOIN estados e ON e.id = m.estado_id
+    ORDER BY e.nombre ASC, m.nombre ASC, p.nombre ASC
   `;
   const result = await pool.query(query);
   return result.rows;
@@ -21,9 +27,15 @@ export const get_parroquias_por_municipio = async (municipio_id) => {
     SELECT
         p.id,
         p.nombre,
-        m.nombre AS municipio
+        p.municipio_id,
+        m.nombre AS municipio,
+        m.estado_id,
+        e.nombre AS estado,
+        p.creado_en,
+        p.actualizado_en
     FROM parroquias p
     JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE p.municipio_id = $1
     ORDER BY p.nombre ASC
   `;
@@ -37,10 +49,15 @@ export const get_parroquia_id = async (id) => {
     SELECT
         p.id,
         p.nombre,
+        p.municipio_id,
         m.nombre AS municipio,
-        p.municipio_id
+        m.estado_id,
+        e.nombre AS estado,
+        p.creado_en,
+        p.actualizado_en
     FROM parroquias p
     JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE p.id = $1
   `;
   const result = await pool.query(query, [id]);
@@ -110,11 +127,17 @@ export const filtro_nombre_parroquia = async (nombre) => {
     SELECT
         p.id,
         p.nombre,
-        m.nombre AS municipio
+        p.municipio_id,
+        m.nombre AS municipio,
+        m.estado_id,
+        e.nombre AS estado,
+        p.creado_en,
+        p.actualizado_en
     FROM parroquias p
     JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE unaccent(LOWER(p.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
-    ORDER BY p.nombre ASC
+    ORDER BY e.nombre ASC, m.nombre ASC, p.nombre ASC
   `;
   const result = await pool.query(query, [nombre]);
   return result.rows;

@@ -23,6 +23,15 @@ import { send_success, success_messages } from "../utils/success.js";
 
 const TIPOS_INSTITUCION_VALIDOS = ["escuela", "liceo", "universidad", "sede_propia", "otro"];
 
+const validar_estado_filtro = (estado) => {
+  if (!estado) return null;
+  const estados_validos = ["activo", "inactivo"];
+  if (!estados_validos.includes(estado)) {
+    throwError(errors.datos_invalidos);
+  }
+  return estado;
+};
+
 //---------------------------------Filtros------------------------------------
 export const c_filtrar_nombre_institucion = async (req, res, next) => {
   try {
@@ -33,7 +42,8 @@ export const c_filtrar_nombre_institucion = async (req, res, next) => {
     const es_admin =
       req.usuarios?.rol === "superadmin" ||
       req.usuarios?.rol === "administrador";
-    const rows = await filtro_nombre_institucion(nombre, !es_admin);
+    const estado_filtro = es_admin ? validar_estado_filtro(req.query.estado) : "activo";
+    const rows = await filtro_nombre_institucion(nombre, estado_filtro);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -52,7 +62,8 @@ export const c_filtrar_tipo_institucion = async (req, res, next) => {
     const es_admin =
       req.usuarios?.rol === "superadmin" ||
       req.usuarios?.rol === "administrador";
-    const rows = await filtro_tipo_institucion(tipo, !es_admin);
+    const estado_filtro = es_admin ? validar_estado_filtro(req.query.estado) : "activo";
+    const rows = await filtro_tipo_institucion(tipo, estado_filtro);
     res.json(rows);
   } catch (error) {
     next(error);

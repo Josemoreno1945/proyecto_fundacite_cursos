@@ -7,11 +7,20 @@ export const get_instituciones = async () => {
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     ORDER BY i.nombre ASC
   `;
   const result = await pool.query(query);
@@ -24,11 +33,20 @@ export const get_instituciones_activas = async () => {
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE i.estado = 'activo'
     ORDER BY i.nombre ASC
   `;
@@ -42,11 +60,20 @@ export const get_instituciones_inactivas = async () => {
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE i.estado = 'inactivo'
     ORDER BY i.nombre ASC
   `;
@@ -61,11 +88,20 @@ export const get_institucion_id = async (id) => {
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE i.id = $1
   `;
   const result = await pool.query(query, [id]);
@@ -156,40 +192,58 @@ export const cambiar_estado_institucion = async (id, estado) => {
 };
 
 //-------------------------------Filtros-----------------------------------------
-export const filtro_nombre_institucion = async (nombre, solo_activas = false) => {
+export const filtro_nombre_institucion = async (nombre, estado = null) => {
   const query = `
     SELECT
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE unaccent(LOWER(i.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
-      AND ($2::boolean IS FALSE OR i.estado = 'activo')
+      AND ($2::text IS NULL OR i.estado::text = $2::text)
     ORDER BY i.nombre ASC
   `;
-  const result = await pool.query(query, [nombre, solo_activas]);
+  const result = await pool.query(query, [nombre, estado]);
   return result.rows;
 };
 
-export const filtro_tipo_institucion = async (tipo, solo_activas = false) => {
+export const filtro_tipo_institucion = async (tipo, estado = null) => {
   const query = `
     SELECT
         i.id,
         i.nombre,
         i.direccion,
+        i.parroquia_id,
         p.nombre AS parroquia,
+        m.id AS municipio_id,
+        m.nombre AS municipio,
+        e.id AS estado_geografico_id,
+        e.nombre AS estado_geografico,
         i.tipo,
-        i.estado
+        i.estado,
+        i.creado_en,
+        i.actualizado_en
     FROM instituciones i
     JOIN parroquias p ON p.id = i.parroquia_id
+    JOIN municipios m ON m.id = p.municipio_id
+    JOIN estados e ON e.id = m.estado_id
     WHERE i.tipo::text = $1
-      AND ($2::boolean IS FALSE OR i.estado = 'activo')
+      AND ($2::text IS NULL OR i.estado::text = $2::text)
     ORDER BY i.nombre ASC
   `;
-  const result = await pool.query(query, [tipo, solo_activas]);
+  const result = await pool.query(query, [tipo, estado]);
   return result.rows;
 };

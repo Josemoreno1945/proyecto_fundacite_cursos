@@ -8,6 +8,7 @@ import {
   cilClipboard,
   cilHistory,
   cilInstitution,
+  cilMap,
   cilPeople,
   cilShieldAlt,
   cilSpeedometer,
@@ -35,6 +36,7 @@ export const SECCIONES_MENU = [
       { id: 'usuarios', etiqueta: 'Usuarios', ruta: '/panel/usuarios', icono: cilPeople },
       { id: 'menores', etiqueta: 'Menores', ruta: '/panel/menores', icono: cilChild },
       { id: 'instituciones', etiqueta: 'Instituciones', ruta: '/panel/instituciones', icono: cilInstitution },
+      { id: 'geografia', etiqueta: 'Geografía', ruta: '/panel/geografia', icono: cilMap },
     ],
   },
   {

@@ -1,0 +1,1019 @@
+/* ==========================================================================
+   Módulo Instituciones — Panel Administrativo FUNDACITE Táchira
+   Calcado visualmente de Usuarios con variables --admin-* (claro/oscuro)
+   ========================================================================== */
+
+.instituciones_modulo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera superior con pestañas/botones (Instituciones | Registro)
+   -------------------------------------------------------------------------- */
+.admin_layout .instituciones_header_card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .instituciones_header_card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.instituciones_header_body {
+  padding: 14px 22px;
+}
+
+.instituciones_header_body--centrado {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.instituciones_tabs_col {
+  display: flex;
+  justify-content: center;
+}
+
+.instituciones_contador_badge {
+  --cui-badge-bg: var(--admin-azul-suave);
+  --cui-badge-color: var(--admin-azul-medio);
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Switcher de vistas (Instituciones / Registro) */
+.instituciones_tabs_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+}
+
+.admin_layout .instituciones_tab_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: transparent;
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: transparent;
+  --cui-btn-active-bg: var(--admin-azul-medio);
+  --cui-btn-active-color: #ffffff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .instituciones_tab_btn:hover,
+.admin_layout .instituciones_tab_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .instituciones_tab_btn--activo,
+.admin_layout .instituciones_tab_btn--activo:hover,
+.admin_layout .instituciones_tab_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+.admin_layout .instituciones_tab_btn:active {
+  transform: scale(0.98);
+}
+
+/* --------------------------------------------------------------------------
+   Transición animada horizontal (idéntica a Usuarios <-> Registro)
+   -------------------------------------------------------------------------- */
+.instituciones_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.instituciones_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.instituciones_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.instituciones_slider--registro .instituciones_panel {
+  transform: translateX(-100%);
+}
+
+.instituciones_slider--instituciones .instituciones_panel--registro,
+.instituciones_slider--registro .instituciones_panel--instituciones {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas principales (Buscador, Tabla y Registro)
+   -------------------------------------------------------------------------- */
+.admin_layout .instituciones_card {
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  overflow: hidden;
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .instituciones_card_header {
+  padding: 15px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin_layout .instituciones_card_body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.admin_layout .instituciones_card_body--tabla {
+  padding: 0;
+}
+
+.admin_layout .instituciones_card_footer {
+  padding: 6px 22px 18px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+}
+
+.instituciones_card_titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.instituciones_card_subtitulo {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Barra de búsqueda centrada + botón de filtros + chips desplegables
+   -------------------------------------------------------------------------- */
+.instituciones_filtros_body {
+  padding: 16px 20px;
+}
+
+.instituciones_buscador_fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.instituciones_buscador_fila .ui_buscador {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin_layout .instituciones_filtro_icono_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin_layout .instituciones_filtro_icono_btn:hover,
+.admin_layout .instituciones_filtro_icono_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: var(--admin-azul-claro);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.2) !important;
+}
+
+.admin_layout .instituciones_filtro_icono_btn--activo,
+.admin_layout .instituciones_filtro_icono_btn--activo:hover,
+.admin_layout .instituciones_filtro_icono_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 5px 14px -3px rgba(25, 60, 150, 0.36) !important;
+}
+
+.instituciones_filtro_icono_punto {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--admin-verde);
+  border: 2px solid var(--admin-surface);
+}
+
+.admin_layout .instituciones_filtros_panel {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.instituciones_filtros_panel_body {
+  padding: 14px 16px;
+}
+
+.instituciones_filtros_grupo_label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-text-soft);
+}
+
+.admin_layout .instituciones_chip_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .instituciones_chip_btn:hover,
+.admin_layout .instituciones_chip_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .instituciones_chip_btn--activo,
+.admin_layout .instituciones_chip_btn--activo:hover,
+.admin_layout .instituciones_chip_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.34) !important;
+}
+
+.admin_layout .instituciones_chip_btn--estado_activo.instituciones_chip_btn--activo,
+.admin_layout .instituciones_chip_btn--estado_activo.instituciones_chip_btn--activo:hover {
+  background: var(--admin-verde);
+  border-color: var(--admin-verde);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(22, 152, 141, 0.34) !important;
+}
+
+.admin_layout .instituciones_chip_btn--estado_inactivo.instituciones_chip_btn--activo,
+.admin_layout .instituciones_chip_btn--estado_inactivo.instituciones_chip_btn--activo:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(220, 38, 38, 0.32) !important;
+}
+
+.admin_layout .instituciones_btn_limpiar_sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.instituciones_paginacion_centrada {
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.instituciones_paginacion_centrada .ui_paginacion_info:empty {
+  display: none;
+}
+
+/* Botones institucionales reutilizables */
+.admin_layout .instituciones_btn_primario,
+.instituciones_modal .instituciones_btn_primario {
+  --cui-btn-bg: var(--admin-azul-medio, #234bb0);
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-active-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-active-color: #ffffff;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--admin-azul-medio, #234bb0);
+  border: 1px solid var(--admin-azul-medio, #234bb0);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(35, 75, 176, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .instituciones_btn_primario:hover,
+.admin_layout .instituciones_btn_primario:focus-visible,
+.instituciones_modal .instituciones_btn_primario:hover,
+.instituciones_modal .instituciones_btn_primario:focus-visible {
+  background: var(--admin-azul-oscuro, #193c96);
+  border-color: var(--admin-azul-oscuro, #193c96);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -3px rgba(25, 60, 150, 0.36);
+}
+
+.admin_layout .instituciones_btn_secundario,
+.instituciones_modal .instituciones_btn_secundario {
+  --cui-btn-bg: var(--admin-surface, #ffffff);
+  --cui-btn-color: var(--admin-text-muted, #475569);
+  --cui-btn-border-color: var(--admin-border-strong, #d5dfec);
+  --cui-btn-hover-bg: var(--admin-surface-hover, #f5f9ff);
+  --cui-btn-hover-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-border-color: var(--admin-azul-claro, #3b67d6);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-muted, #475569);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .instituciones_btn_secundario:hover,
+.admin_layout .instituciones_btn_secundario:focus-visible,
+.instituciones_modal .instituciones_btn_secundario:hover,
+.instituciones_modal .instituciones_btn_secundario:focus-visible {
+  background: var(--admin-surface-hover, #f5f9ff);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio, #234bb0);
+}
+
+.instituciones_modal .instituciones_btn_peligro {
+  --cui-btn-bg: #dc2626;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #dc2626;
+  --cui-btn-hover-bg: #b91c1c;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #b91c1c;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.instituciones_modal .instituciones_btn_peligro:hover,
+.instituciones_modal .instituciones_btn_peligro:focus-visible {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.instituciones_modal .instituciones_btn_exito {
+  --cui-btn-bg: #16988d;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #16988d;
+  --cui-btn-hover-bg: #0f7a71;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #0f7a71;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #16988d;
+  border: 1px solid #16988d;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(22, 152, 141, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.instituciones_modal .instituciones_btn_exito:hover,
+.instituciones_modal .instituciones_btn_exito:focus-visible {
+  background: #0f7a71;
+  border-color: #0f7a71;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Tabla de instituciones (datos básicos + acciones)
+   -------------------------------------------------------------------------- */
+.instituciones_card_body--tabla .table-responsive {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin_layout .instituciones_tabla {
+  --cui-table-bg: transparent;
+  --cui-table-color: var(--admin-text);
+  --cui-table-border-color: var(--admin-border);
+  --cui-table-hover-bg: var(--admin-surface-hover);
+  --cui-table-hover-color: var(--admin-text);
+  margin-bottom: 0;
+  font-size: 13.5px;
+}
+
+.admin_layout .instituciones_tabla thead th {
+  padding: 13px 18px;
+  background: var(--admin-bg);
+  color: var(--admin-text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin_layout .instituciones_tabla tbody td {
+  padding: 13px 18px;
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin_layout .instituciones_tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.instituciones_celda_nombre {
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.instituciones_celda_texto {
+  color: var(--admin-text-muted);
+}
+
+/* Badges de tipo y estado */
+.instituciones_badge_tipo {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.instituciones_badge_tipo--sede_propia {
+  background: rgba(124, 58, 237, 0.13) !important;
+  color: #6d28d9 !important;
+}
+
+.admin_layout[data-theme='dark'] .instituciones_badge_tipo--sede_propia,
+body[data-admin_tema='dark'] .instituciones_badge_tipo--sede_propia {
+  background: rgba(167, 139, 250, 0.18) !important;
+  color: #c4b5fd !important;
+}
+
+.instituciones_badge_tipo--universidad {
+  background: var(--admin-azul-suave, #eff4ff) !important;
+  color: var(--admin-azul-medio, #234bb0) !important;
+}
+
+.instituciones_badge_tipo--liceo {
+  background: var(--admin-verde-suave, #e9f7f5) !important;
+  color: var(--admin-verde-oscuro, #0f7a71) !important;
+}
+
+.instituciones_badge_tipo--escuela {
+  background: rgba(217, 119, 6, 0.13) !important;
+  color: #b45309 !important;
+}
+
+.admin_layout[data-theme='dark'] .instituciones_badge_tipo--escuela,
+body[data-admin_tema='dark'] .instituciones_badge_tipo--escuela {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+.instituciones_badge_tipo--otro {
+  background: rgba(100, 116, 139, 0.14) !important;
+  color: var(--admin-text-muted, #475569) !important;
+}
+
+.instituciones_badge_estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.instituciones_badge_estado_punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.instituciones_badge_estado--activo {
+  background: rgba(22, 152, 141, 0.14) !important;
+  color: #0f7a71 !important;
+}
+
+.admin_layout[data-theme='dark'] .instituciones_badge_estado--activo,
+body[data-admin_tema='dark'] .instituciones_badge_estado--activo {
+  background: rgba(34, 184, 170, 0.18) !important;
+  color: #5eead4 !important;
+}
+
+.instituciones_badge_estado--inactivo {
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #dc2626 !important;
+}
+
+.admin_layout[data-theme='dark'] .instituciones_badge_estado--inactivo,
+body[data-admin_tema='dark'] .instituciones_badge_estado--inactivo {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #fca5a5 !important;
+}
+
+/* Botones de acción en fila */
+.instituciones_acciones_celda {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.instituciones_acciones_col_header {
+  text-align: right;
+}
+
+.admin_layout .instituciones_accion_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-border-color: var(--admin-border);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-left: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .instituciones_accion_btn:first-child {
+  margin-left: 0;
+}
+
+.admin_layout .instituciones_accion_btn--ver {
+  color: var(--admin-text-muted);
+}
+
+.admin_layout .instituciones_accion_btn--ver:hover,
+.admin_layout .instituciones_accion_btn--ver:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.35);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+}
+
+.admin_layout .instituciones_accion_btn--editar {
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .instituciones_accion_btn--editar:hover,
+.admin_layout .instituciones_accion_btn--editar:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-oscuro);
+  transform: translateY(-1px);
+}
+
+.admin_layout .instituciones_accion_btn--desactivar {
+  color: #dc2626;
+}
+
+.admin_layout[data-theme='dark'] .instituciones_accion_btn--desactivar {
+  color: #f87171;
+}
+
+.admin_layout .instituciones_accion_btn--desactivar:hover,
+.admin_layout .instituciones_accion_btn--desactivar:focus-visible {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #dc2626;
+  transform: translateY(-1px);
+}
+
+.admin_layout .instituciones_accion_btn--activar {
+  color: var(--admin-verde);
+}
+
+.admin_layout .instituciones_accion_btn--activar:hover,
+.admin_layout .instituciones_accion_btn--activar:focus-visible {
+  background: var(--admin-verde-suave);
+  border-color: rgba(22, 152, 141, 0.42);
+  color: var(--admin-verde-oscuro);
+  transform: translateY(-1px);
+}
+
+.instituciones_tabla_estado_celda {
+  padding: 42px 16px !important;
+  text-align: center;
+  color: var(--admin-text-soft);
+}
+
+.instituciones_tabla_estado_texto {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Formularios (Registro y Modales) con soporte de tema claro/oscuro
+   -------------------------------------------------------------------------- */
+.instituciones_form_seccion_titulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-azul-medio, #234bb0);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--admin-border, #e6ecf4);
+  margin-bottom: 2px;
+}
+
+.instituciones_form_label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted, #475569);
+}
+
+.instituciones_input_group {
+  border-radius: 10px;
+}
+
+.instituciones_input_group .input-group-text {
+  background: var(--admin-bg, #f4f7fb);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-soft, #64748b);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.instituciones_input_group .form-control,
+.instituciones_input_group .form-select {
+  height: 42px;
+  background-color: var(--admin-surface, #ffffff);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text, #0f172a);
+  font-size: 13.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.instituciones_input_group textarea.form-control {
+  height: auto;
+  min-height: 82px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+}
+
+.instituciones_input_group .form-control:focus,
+.instituciones_input_group .form-select:focus {
+  border-color: var(--admin-azul-claro, #3b67d6);
+  background-color: var(--admin-surface, #ffffff);
+  color: var(--admin-text, #0f172a);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.instituciones_input_group .form-control:disabled,
+.instituciones_input_group .form-select:disabled {
+  background-color: var(--admin-bg, #f4f7fb);
+  color: var(--admin-text, #0f172a);
+  opacity: 0.92;
+}
+
+.instituciones_form_nota {
+  border-radius: 10px;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  margin-bottom: 0;
+  border: 1px solid rgba(35, 75, 176, 0.2);
+  background: var(--admin-azul-suave, #eff4ff);
+  color: var(--admin-text-muted, #334155);
+}
+
+.instituciones_catalogos_estado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 12px;
+  font-size: 13.5px;
+  color: var(--admin-text-soft);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Modales CoreUI (Ver, Editar, Activar/Desactivar, Error, Cargando)
+   -------------------------------------------------------------------------- */
+.instituciones_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #234bb0;
+  --admin-azul-claro: #3b67d6;
+  --admin-azul-suave: #eff4ff;
+  --admin-verde: #16988d;
+  --admin-verde-oscuro: #0f7a71;
+  --admin-verde-suave: #e9f7f5;
+  --admin-bg: #f4f7fb;
+  --admin-surface: #ffffff;
+  --admin-surface-hover: #f5f9ff;
+  --admin-border: #e6ecf4;
+  --admin-border-strong: #d5dfec;
+  --admin-text: #0f172a;
+  --admin-text-muted: #475569;
+  --admin-text-soft: #64748b;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  box-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.28);
+}
+
+body[data-admin_tema='dark'] .instituciones_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #3b67d6;
+  --admin-azul-claro: #6c94f5;
+  --admin-azul-suave: rgba(59, 103, 214, 0.18);
+  --admin-verde: #22b8aa;
+  --admin-verde-oscuro: #2dd4bf;
+  --admin-verde-suave: rgba(34, 184, 170, 0.16);
+  --admin-bg: #0f172a;
+  --admin-surface: #162033;
+  --admin-surface-hover: #1e2c45;
+  --admin-border: #24334d;
+  --admin-border-strong: #324464;
+  --admin-text: #f1f5f9;
+  --admin-text-muted: #cbd5e1;
+  --admin-text-soft: #94a3b8;
+
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+}
+
+.instituciones_modal .modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.instituciones_modal--error .modal-content::before {
+  background: #dc2626;
+}
+
+.instituciones_modal--exito .modal-content::before {
+  background: var(--admin-verde);
+}
+
+.instituciones_modal .modal-header {
+  padding: 16px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.instituciones_modal .modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-admin_tema='dark'] .instituciones_modal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.instituciones_modal .modal-body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.instituciones_modal .modal-footer {
+  padding: 14px 22px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+  gap: 8px;
+}
+
+.instituciones_resumen_card {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.instituciones_resumen_body {
+  padding: 14px 16px;
+}
+
+.instituciones_resumen_nombre {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.instituciones_resumen_meta {
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+  margin: 2px 0 0;
+}
+
+.instituciones_error_lista {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--admin-text);
+}
+
+.instituciones_modal_texto {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--admin-text);
+}
+
+.instituciones_modal_icono_error {
+  color: #dc2626;
+}
+
+.instituciones_modal_icono_exito {
+  color: var(--admin-verde);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .instituciones_header_body {
+    padding: 12px 16px;
+  }
+
+  .instituciones_tabs_col {
+    width: 100%;
+  }
+
+  .instituciones_tabs_wrap {
+    width: 100%;
+  }
+
+  .admin_layout .instituciones_tab_btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+
+  .admin_layout .instituciones_card_header,
+  .admin_layout .instituciones_card_body,
+  .instituciones_filtros_body {
+    padding: 14px 16px;
+  }
+
+  .admin_layout .instituciones_card_body--tabla {
+    padding: 0;
+  }
+
+  .admin_layout .instituciones_card_footer {
+    padding: 6px 16px 14px;
+  }
+}

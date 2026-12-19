@@ -1,0 +1,874 @@
+/* ==========================================================================
+   Módulo Geografía (Estados, Municipios y Parroquias) — FUNDACITE Táchira
+   Calcado visualmente de Usuarios/Instituciones con variables --admin-*
+   ========================================================================== */
+
+.geografia_modulo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera superior: 3 botones (Estados | Municipios | Parroquias) + Registro a la derecha
+   -------------------------------------------------------------------------- */
+.admin_layout .geografia_header_card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .geografia_header_card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.geografia_header_body {
+  padding: 14px 22px;
+}
+
+.geografia_header_fila {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.geografia_tabs_col {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.geografia_registro_col {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.geografia_contador_badge {
+  --cui-badge-bg: var(--admin-azul-suave);
+  --cui-badge-color: var(--admin-azul-medio);
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Switcher de 3 secciones (Estados | Municipios | Parroquias) */
+.geografia_tabs_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+}
+
+.admin_layout .geografia_tab_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: transparent;
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: transparent;
+  --cui-btn-active-bg: var(--admin-azul-medio);
+  --cui-btn-active-color: #ffffff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .geografia_tab_btn:hover,
+.admin_layout .geografia_tab_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .geografia_tab_btn--activo,
+.admin_layout .geografia_tab_btn--activo:hover,
+.admin_layout .geografia_tab_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+.admin_layout .geografia_tab_btn--suave,
+.admin_layout .geografia_tab_btn--suave:hover {
+  background: var(--admin-azul-suave);
+  color: var(--admin-azul-medio);
+  border-color: rgba(35, 75, 176, 0.22);
+}
+
+.admin_layout .geografia_tab_btn:active {
+  transform: scale(0.98);
+}
+
+/* Botón Registro separado a la derecha */
+.admin_layout .geografia_registro_btn {
+  --cui-btn-bg: var(--admin-bg);
+  --cui-btn-color: var(--admin-azul-medio);
+  --cui-btn-border-color: rgba(35, 75, 176, 0.32);
+  --cui-btn-hover-bg: var(--admin-azul-suave);
+  --cui-btn-hover-color: var(--admin-azul-oscuro);
+  --cui-btn-hover-border-color: var(--admin-azul-medio);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(35, 75, 176, 0.32);
+  background: var(--admin-bg);
+  color: var(--admin-azul-medio);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .geografia_registro_btn:hover,
+.admin_layout .geografia_registro_btn:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: var(--admin-azul-medio);
+  color: var(--admin-azul-oscuro);
+  transform: translateY(-1px);
+}
+
+.admin_layout .geografia_registro_btn--activo,
+.admin_layout .geografia_registro_btn--activo:hover,
+.admin_layout .geografia_registro_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Transiciones animadas horizontales (idénticas a Usuarios)
+   1) Externo: Listado <-> Registro
+   2) Interno: Estados <-> Municipios <-> Parroquias
+   -------------------------------------------------------------------------- */
+.geografia_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.geografia_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.geografia_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.geografia_slider--registro .geografia_panel {
+  transform: translateX(-100%);
+}
+
+.geografia_slider--lista .geografia_panel--registro,
+.geografia_slider--registro .geografia_panel--lista {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* Slider interno de las 3 secciones (Estados | Municipios | Parroquias) */
+.geografia_tabs_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.geografia_tabs_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.geografia_tab_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.geografia_tabs_slider--estados .geografia_tab_panel {
+  transform: translateX(0%);
+}
+
+.geografia_tabs_slider--municipios .geografia_tab_panel {
+  transform: translateX(-100%);
+}
+
+.geografia_tabs_slider--parroquias .geografia_tab_panel {
+  transform: translateX(-200%);
+}
+
+.geografia_tabs_slider--estados .geografia_tab_panel:not(.geografia_tab_panel--estados),
+.geografia_tabs_slider--municipios .geografia_tab_panel:not(.geografia_tab_panel--municipios),
+.geografia_tabs_slider--parroquias .geografia_tab_panel:not(.geografia_tab_panel--parroquias) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas principales (Buscador, Tabla y Registro)
+   -------------------------------------------------------------------------- */
+.admin_layout .geografia_card {
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  overflow: hidden;
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .geografia_card_header {
+  padding: 15px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin_layout .geografia_card_body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.admin_layout .geografia_card_body--tabla {
+  padding: 0;
+}
+
+.admin_layout .geografia_card_footer {
+  padding: 6px 22px 18px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+}
+
+.geografia_card_titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.geografia_card_subtitulo {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Barra de búsqueda centrada + botón de filtros + panel desplegable
+   -------------------------------------------------------------------------- */
+.geografia_filtros_body {
+  padding: 16px 20px;
+}
+
+.geografia_buscador_fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.geografia_buscador_fila .ui_buscador {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin_layout .geografia_filtro_icono_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin_layout .geografia_filtro_icono_btn:hover,
+.admin_layout .geografia_filtro_icono_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: var(--admin-azul-claro);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.2) !important;
+}
+
+.admin_layout .geografia_filtro_icono_btn--activo,
+.admin_layout .geografia_filtro_icono_btn--activo:hover,
+.admin_layout .geografia_filtro_icono_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 5px 14px -3px rgba(25, 60, 150, 0.36) !important;
+}
+
+.geografia_filtro_icono_punto {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--admin-verde);
+  border: 2px solid var(--admin-surface);
+}
+
+.admin_layout .geografia_filtros_panel {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.geografia_filtros_panel_body {
+  padding: 14px 16px;
+}
+
+.admin_layout .geografia_btn_limpiar_sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.geografia_paginacion_centrada {
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.geografia_paginacion_centrada .ui_paginacion_info:empty {
+  display: none;
+}
+
+/* Botones institucionales reutilizables */
+.admin_layout .geografia_btn_primario,
+.geografia_modal .geografia_btn_primario {
+  --cui-btn-bg: var(--admin-azul-medio, #234bb0);
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-active-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-active-color: #ffffff;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--admin-azul-medio, #234bb0);
+  border: 1px solid var(--admin-azul-medio, #234bb0);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(35, 75, 176, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .geografia_btn_primario:hover,
+.admin_layout .geografia_btn_primario:focus-visible,
+.geografia_modal .geografia_btn_primario:hover,
+.geografia_modal .geografia_btn_primario:focus-visible {
+  background: var(--admin-azul-oscuro, #193c96);
+  border-color: var(--admin-azul-oscuro, #193c96);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -3px rgba(25, 60, 150, 0.36);
+}
+
+.admin_layout .geografia_btn_secundario,
+.geografia_modal .geografia_btn_secundario {
+  --cui-btn-bg: var(--admin-surface, #ffffff);
+  --cui-btn-color: var(--admin-text-muted, #475569);
+  --cui-btn-border-color: var(--admin-border-strong, #d5dfec);
+  --cui-btn-hover-bg: var(--admin-surface-hover, #f5f9ff);
+  --cui-btn-hover-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-border-color: var(--admin-azul-claro, #3b67d6);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-muted, #475569);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .geografia_btn_secundario:hover,
+.admin_layout .geografia_btn_secundario:focus-visible,
+.geografia_modal .geografia_btn_secundario:hover,
+.geografia_modal .geografia_btn_secundario:focus-visible {
+  background: var(--admin-surface-hover, #f5f9ff);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio, #234bb0);
+}
+
+/* --------------------------------------------------------------------------
+   Tablas de geografía
+   -------------------------------------------------------------------------- */
+.geografia_card_body--tabla .table-responsive {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin_layout .geografia_tabla {
+  --cui-table-bg: transparent;
+  --cui-table-color: var(--admin-text);
+  --cui-table-border-color: var(--admin-border);
+  --cui-table-hover-bg: var(--admin-surface-hover);
+  --cui-table-hover-color: var(--admin-text);
+  margin-bottom: 0;
+  font-size: 13.5px;
+}
+
+.admin_layout .geografia_tabla thead th {
+  padding: 13px 18px;
+  background: var(--admin-bg);
+  color: var(--admin-text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin_layout .geografia_tabla tbody td {
+  padding: 13px 18px;
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin_layout .geografia_tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.geografia_celda_nombre {
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.geografia_celda_texto {
+  color: var(--admin-text-muted);
+}
+
+.geografia_badge_nivel {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--admin-azul-suave, #eff4ff) !important;
+  color: var(--admin-azul-medio, #234bb0) !important;
+}
+
+.geografia_badge_nivel--municipio {
+  background: var(--admin-verde-suave, #e9f7f5) !important;
+  color: var(--admin-verde-oscuro, #0f7a71) !important;
+}
+
+.geografia_badge_nivel--parroquia {
+  background: rgba(124, 58, 237, 0.13) !important;
+  color: #6d28d9 !important;
+}
+
+.admin_layout[data-theme='dark'] .geografia_badge_nivel--parroquia,
+body[data-admin_tema='dark'] .geografia_badge_nivel--parroquia {
+  background: rgba(167, 139, 250, 0.18) !important;
+  color: #c4b5fd !important;
+}
+
+/* Botones de acción en fila */
+.geografia_acciones_celda {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.geografia_acciones_col_header {
+  text-align: right;
+}
+
+.admin_layout .geografia_accion_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-border-color: var(--admin-border);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-left: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .geografia_accion_btn:first-child {
+  margin-left: 0;
+}
+
+.admin_layout .geografia_accion_btn--ver {
+  color: var(--admin-text-muted);
+}
+
+.admin_layout .geografia_accion_btn--ver:hover,
+.admin_layout .geografia_accion_btn--ver:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.35);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+}
+
+.admin_layout .geografia_accion_btn--editar {
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .geografia_accion_btn--editar:hover,
+.admin_layout .geografia_accion_btn--editar:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-oscuro);
+  transform: translateY(-1px);
+}
+
+.geografia_tabla_estado_celda {
+  padding: 42px 16px !important;
+  text-align: center;
+  color: var(--admin-text-soft);
+}
+
+.geografia_tabla_estado_texto {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Formularios (Registro y Modales) con soporte de tema claro/oscuro
+   -------------------------------------------------------------------------- */
+.geografia_form_label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted, #475569);
+}
+
+.geografia_input_group {
+  border-radius: 10px;
+}
+
+.geografia_input_group .input-group-text {
+  background: var(--admin-bg, #f4f7fb);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-soft, #64748b);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.geografia_input_group .form-control,
+.geografia_input_group .form-select {
+  height: 42px;
+  background-color: var(--admin-surface, #ffffff);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text, #0f172a);
+  font-size: 13.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.geografia_input_group .form-control:focus,
+.geografia_input_group .form-select:focus {
+  border-color: var(--admin-azul-claro, #3b67d6);
+  background-color: var(--admin-surface, #ffffff);
+  color: var(--admin-text, #0f172a);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.geografia_input_group .form-control:disabled,
+.geografia_input_group .form-select:disabled {
+  background-color: var(--admin-bg, #f4f7fb);
+  color: var(--admin-text, #0f172a);
+  opacity: 0.92;
+}
+
+.geografia_form_nota {
+  border-radius: 10px;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  margin-bottom: 0;
+  border: 1px solid rgba(35, 75, 176, 0.2);
+  background: var(--admin-azul-suave, #eff4ff);
+  color: var(--admin-text-muted, #334155);
+}
+
+/* --------------------------------------------------------------------------
+   Modales CoreUI (Ver y Editar)
+   -------------------------------------------------------------------------- */
+.geografia_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #234bb0;
+  --admin-azul-claro: #3b67d6;
+  --admin-azul-suave: #eff4ff;
+  --admin-verde: #16988d;
+  --admin-verde-oscuro: #0f7a71;
+  --admin-verde-suave: #e9f7f5;
+  --admin-bg: #f4f7fb;
+  --admin-surface: #ffffff;
+  --admin-surface-hover: #f5f9ff;
+  --admin-border: #e6ecf4;
+  --admin-border-strong: #d5dfec;
+  --admin-text: #0f172a;
+  --admin-text-muted: #475569;
+  --admin-text-soft: #64748b;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  box-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.28);
+}
+
+body[data-admin_tema='dark'] .geografia_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #3b67d6;
+  --admin-azul-claro: #6c94f5;
+  --admin-azul-suave: rgba(59, 103, 214, 0.18);
+  --admin-verde: #22b8aa;
+  --admin-verde-oscuro: #2dd4bf;
+  --admin-verde-suave: rgba(34, 184, 170, 0.16);
+  --admin-bg: #0f172a;
+  --admin-surface: #162033;
+  --admin-surface-hover: #1e2c45;
+  --admin-border: #24334d;
+  --admin-border-strong: #324464;
+  --admin-text: #f1f5f9;
+  --admin-text-muted: #cbd5e1;
+  --admin-text-soft: #94a3b8;
+
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+}
+
+.geografia_modal .modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.geografia_modal .modal-header {
+  padding: 16px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.geografia_modal .modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-admin_tema='dark'] .geografia_modal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.geografia_modal .modal-body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.geografia_modal .modal-footer {
+  padding: 14px 22px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+  gap: 8px;
+}
+
+.geografia_resumen_card {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.geografia_resumen_body {
+  padding: 14px 16px;
+}
+
+.geografia_resumen_nombre {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.geografia_resumen_meta {
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+  margin: 2px 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .geografia_header_body {
+    padding: 12px 16px;
+  }
+
+  .geografia_header_fila {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .geografia_tabs_col,
+  .geografia_registro_col {
+    grid-column: 1;
+    justify-content: stretch;
+  }
+
+  .geografia_tabs_wrap {
+    width: 100%;
+  }
+
+  .admin_layout .geografia_tab_btn {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .admin_layout .geografia_registro_btn {
+    width: 100%;
+  }
+
+  .admin_layout .geografia_card_header,
+  .admin_layout .geografia_card_body,
+  .geografia_filtros_body {
+    padding: 14px 16px;
+  }
+
+  .admin_layout .geografia_card_body--tabla {
+    padding: 0;
+  }
+
+  .admin_layout .geografia_card_footer {
+    padding: 6px 16px 14px;
+  }
+}
