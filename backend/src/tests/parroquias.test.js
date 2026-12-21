@@ -155,4 +155,20 @@ describe('Módulo Parroquias', () => {
     }
   });
 
+  it('POST /api/post_parroquia - mensaje claro sin UUID cuando falta municipio y rechazar basura', async () => {
+    const resSinMun = await request(app)
+      .post('/api/post_parroquia')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'La Concordia', municipio_id: '' });
+    expect(resSinMun.status).toBe(400);
+    expect(resSinMun.body.error).toBe('Debes seleccionar un municipio');
+    expect(resSinMun.body.errors.length).toBe(1);
+
+    const resBasura = await request(app)
+      .post('/api/post_parroquia')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: '???', municipio_id: MUNICIPIO_IRIBARREN_ID });
+    expect(resBasura.status).toBe(400);
+  });
+
 });

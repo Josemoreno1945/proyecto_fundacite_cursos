@@ -381,6 +381,12 @@ CREATE UNIQUE INDEX "uq_usuarios_correo_lower" ON "usuarios" (LOWER("correo"))
 CREATE UNIQUE INDEX "uq_menores_cedula" ON "menores" ("cedula")
   WHERE "cedula" IS NOT NULL;
 
+-- Geografía e instituciones únicas (sin distinguir mayúsculas/minúsculas)
+CREATE UNIQUE INDEX "uq_estados_nombre_lower" ON "estados" (LOWER("nombre"));
+CREATE UNIQUE INDEX "uq_municipios_estado_nombre_lower" ON "municipios" ("estado_id", LOWER("nombre"));
+CREATE UNIQUE INDEX "uq_parroquias_municipio_nombre_lower" ON "parroquias" ("municipio_id", LOWER("nombre"));
+CREATE UNIQUE INDEX "uq_instituciones_nombre_lower" ON "instituciones" (LOWER("nombre"));
+
 -- No puede haber dos clases con el mismo número dentro del mismo curso/taller
 CREATE UNIQUE INDEX "uq_clase_numero" ON "clases" ("curso_taller_id", "numero_clase");
 

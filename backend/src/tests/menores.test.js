@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../app.js';
+import { pool } from '../db.js';
 
 // =========================================================================
 // TOKENS DE AUTENTICACIÓN
@@ -198,6 +199,164 @@ describe('Módulo Menores', () => {
       .send({ estado: 'activo' });
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Menor no encontrado');
+  });
+
+  // --- 7. CONTRATOS COMPLETOS, FILTROS NUEVOS Y MENSAJES HUMANOS ---
+  it('GET /api/menor_id/:id - devuelve contrato completo con representante, institución, fecha YYYY-MM-DD y marcas de tiempo', async () => {
+    const res = await request(app)
+      .get(`/api/menor_id/${MENOR_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('id', MENOR_ID);
+    expect(res.body).toHaveProperty('representante_id');
+    expect(res.body).toHaveProperty('representante');
+    expect(res.body).toHaveProperty('representante_cedula');
+    expect(res.body).toHaveProperty('institucion_id');
+    expect(res.body).toHaveProperty('institucion');
+    expect(res.body).toHaveProperty('creado_en');
+    expect(res.body).toHaveProperty('actualizado_en');
+    expect(res.body.fecha_nacimiento).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('GET /api/f_cedula_menor - filtra por cédula, respeta estado y rechaza estado o parámetro inválido', async () => {
+    const res_sin_param = await request(app)
+      .get('/api/f_cedula_menor')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res_sin_param.status).toBe(400);
+
+    const res_estado_malo = await request(app)
+      .get('/api/f_cedula_menor?cedula=3500&estado=invalido')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res_estado_malo.status).toBe(400);
+
+    const detalle = await request(app)
+      .get(`/api/menor_id/${MENOR_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+
+    if (detalle.body?.cedula) {
+      const res_ok = await request(app)
+        .get(`/api/f_cedula_menor?cedula=${detalle.body.cedula}&estado=${detalle.body.estado}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+      expect(res_ok.status).toBe(200);
+      expect(Array.isArray(res_ok.body)).toBe(true);
+      expect(res_ok.body.some((m) => m.id === MENOR_ID)).toBe(true);
+    }
+  });
+
+  it('GET /api/f_nombre_menor - rechaza parámetro estado inválido con 400', async () => {
+    const res = await request(app)
+      .get('/api/f_nombre_menor?nombre=juan&estado=borrado')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
+  });
+
+  it('POST /api/post_menor - mensajes de validación humanos sin tecnicismos UUID y uno por campo vacío', async () => {
+    const res = await request(app)
+      .post('/api/post_menor')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        representante_id: '',
+        primer_nombre: '',
+        primer_apellido: '',
+        fecha_nacimiento: '',
+        sexo: '',
+        grado_escolar: '',
+      });
+    expect(res.status).toBe(400);
+    expect(Array.isArray(res.body.errors)).toBe(true);
+
+    const mensajes = res.body.errors.map((issue) => issue.message);
+    expect(mensajes.join(' ')).not.toMatch(/uuid/i);
+    expect(mensajes).toContain('Debes seleccionar un representante');
+    expect(mensajes).toContain('El primer nombre es requerido');
+    expect(mensajes).toContain('El primer apellido es requerido');
+    expect(mensajes).toContain('La fecha de nacimiento es requerida');
+    expect(mensajes).toContain('Debes seleccionar el sexo');
+    expect(mensajes).toContain('Debes seleccionar el grado escolar');
+    expect(res.body.errors.length).toBe(6);
+  });
+
+  it('POST /api/post_menor - rechaza mayor de edad y cédula con letras con mensajes claros', async () => {
+    const res = await request(app)
+      .post('/api/post_menor')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        representante_id: 'c476dd23-7a6a-462d-a21d-2336e3d3be70',
+        primer_nombre: 'Carlos',
+        primer_apellido: 'Prueba',
+        cedula: 'ABC1234',
+        fecha_nacimiento: '2000-01-15',
+        sexo: 'masculino',
+        grado_escolar: '5to_Año',
+      });
+    expect(res.status).toBe(400);
+    const mensajes = res.body.errors.map((issue) => issue.message);
+    expect(mensajes).toContain('La cédula debe contener solo números');
+    expect(mensajes).toContain('El participante debe ser menor de 18 años');
+  });
+
+  it('Ciclo completo CRUD admin (POST -> GET -> PUT -> cambiar estado -> limpieza)', async () => {
+    const SUPERADMIN_ID = 'c476dd23-7a6a-462d-a21d-2336e3d3be70';
+    const cedula_temp = String(88000000 + Math.floor(Math.random() * 900000));
+    let menor_creado_id = null;
+
+    try {
+      const res_post = await request(app)
+        .post('/api/post_menor')
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({
+          representante_id: SUPERADMIN_ID,
+          primer_nombre: '  Sofía   Elena  ',
+          primer_apellido: '  Ramírez  ',
+          cedula: cedula_temp,
+          fecha_nacimiento: '2016-08-20',
+          sexo: 'femenino',
+          grado_escolar: '4to_Grado',
+          institucion_id: null,
+          estado: 'activo',
+        });
+      expect(res_post.status).toBe(201);
+      menor_creado_id = res_post.body?.datos?.id;
+      expect(menor_creado_id).toBeTruthy();
+
+      const res_get = await request(app)
+        .get(`/api/menor_id/${menor_creado_id}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+      expect(res_get.status).toBe(200);
+      expect(res_get.body.primer_nombre).toBe('Sofía Elena');
+      expect(res_get.body.primer_apellido).toBe('Ramírez');
+      expect(res_get.body.fecha_nacimiento).toBe('2016-08-20');
+
+      const res_put = await request(app)
+        .put(`/api/editar_menor/${menor_creado_id}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({
+          grado_escolar: '5to_Grado',
+          cedula: '',
+        });
+      expect(res_put.status).toBe(200);
+      expect(res_put.body.datos.grado_escolar).toBe('5to_Grado');
+      expect(res_put.body.datos.cedula).toBeNull();
+
+      const res_inactivar = await request(app)
+        .put(`/api/cambiar_estado_menor/${menor_creado_id}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({ estado: 'inactivo' });
+      expect(res_inactivar.status).toBe(200);
+      expect(res_inactivar.body.datos.estado).toBe('inactivo');
+
+      const res_activar = await request(app)
+        .put(`/api/cambiar_estado_menor/${menor_creado_id}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({ estado: 'activo' });
+      expect(res_activar.status).toBe(200);
+      expect(res_activar.body.datos.estado).toBe('activo');
+    } finally {
+      if (menor_creado_id) {
+        await pool.query('DELETE FROM menores WHERE id = $1', [menor_creado_id]);
+      }
+    }
   });
 
 });

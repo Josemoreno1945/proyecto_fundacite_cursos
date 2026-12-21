@@ -9,6 +9,7 @@ import {
   put_menor,
   cambiar_estado_menor,
   filtro_nombre_menor,
+  filtro_cedula_menor,
 } from "../models/menores.models.js";
 
 import { get_usuario_id } from "../models/usuarios.models.js";
@@ -30,6 +31,15 @@ const ROLES_REPRESENTANTE = [
   "representante_institucional",
 ];
 
+const validar_estado_filtro = (estado) => {
+  if (!estado) return null;
+  const estados_validos = ["activo", "inactivo"];
+  if (!estados_validos.includes(estado)) {
+    throwError(errors.datos_invalidos);
+  }
+  return estado;
+};
+
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_menor = async (req, res, next) => {
   try {
@@ -37,7 +47,22 @@ export const c_filtrar_nombre_menor = async (req, res, next) => {
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_nombre_menor(nombre);
+    const estado_validado = validar_estado_filtro(req.query.estado);
+    const rows = await filtro_nombre_menor(nombre, estado_validado);
+    res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const c_filtrar_cedula_menor = async (req, res, next) => {
+  try {
+    const cedula = typeof req.query.cedula === "string" ? req.query.cedula.trim() : "";
+    if (!cedula) {
+      throwError(errors.campos_faltantes);
+    }
+    const estado_validado = validar_estado_filtro(req.query.estado);
+    const rows = await filtro_cedula_menor(cedula, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);
@@ -81,7 +106,8 @@ export const c_get_menores_por_representante = async (req, res, next) => {
       throwError(errors.usuario_no_encontrado);
     }
 
-    const rows = await get_menores_por_representante(id);
+    const estado_validado = validar_estado_filtro(req.query.estado);
+    const rows = await get_menores_por_representante(id, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);

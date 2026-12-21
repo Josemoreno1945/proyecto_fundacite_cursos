@@ -1,0 +1,1208 @@
+/* ==========================================================================
+   Módulo Roles y Permisos — Panel Administrativo FUNDACITE Táchira
+   Calcado visualmente de Geografía y Usuarios con variables --admin-*
+   ========================================================================== */
+
+.roles_modulo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera superior: 2 botones a la izquierda (Roles | Permisos) + Registro a la derecha
+   -------------------------------------------------------------------------- */
+.admin_layout .roles_header_card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .roles_header_card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.roles_header_body {
+  padding: 14px 22px;
+}
+
+.roles_header_fila {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.roles_tabs_col {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.roles_registro_col {
+  grid-column: 3;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.roles_contador_badge {
+  --cui-badge-bg: var(--admin-azul-suave);
+  --cui-badge-color: var(--admin-azul-medio);
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* Switcher de 2 secciones (Roles | Permisos) */
+.roles_tabs_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+}
+
+.admin_layout .roles_tab_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: transparent;
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: transparent;
+  --cui-btn-active-bg: var(--admin-azul-medio);
+  --cui-btn-active-color: #ffffff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .roles_tab_btn:hover,
+.admin_layout .roles_tab_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .roles_tab_btn--activo,
+.admin_layout .roles_tab_btn--activo:hover,
+.admin_layout .roles_tab_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+.admin_layout .roles_tab_btn--suave,
+.admin_layout .roles_tab_btn--suave:hover {
+  background: var(--admin-azul-suave);
+  color: var(--admin-azul-medio);
+  border-color: rgba(35, 75, 176, 0.22);
+}
+
+.admin_layout .roles_tab_btn:active {
+  transform: scale(0.98);
+}
+
+/* Botón Registro separado a la derecha */
+.admin_layout .roles_registro_btn {
+  --cui-btn-bg: var(--admin-bg);
+  --cui-btn-color: var(--admin-azul-medio);
+  --cui-btn-border-color: rgba(35, 75, 176, 0.32);
+  --cui-btn-hover-bg: var(--admin-azul-suave);
+  --cui-btn-hover-color: var(--admin-azul-oscuro);
+  --cui-btn-hover-border-color: var(--admin-azul-medio);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(35, 75, 176, 0.32);
+  background: var(--admin-bg);
+  color: var(--admin-azul-medio);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .roles_registro_btn:hover,
+.admin_layout .roles_registro_btn:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: var(--admin-azul-medio);
+  color: var(--admin-azul-oscuro);
+  transform: translateY(-1px);
+}
+
+.admin_layout .roles_registro_btn--activo,
+.admin_layout .roles_registro_btn--activo:hover,
+.admin_layout .roles_registro_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Transiciones animadas horizontales (Listado <-> Registro y Roles <-> Permisos)
+   -------------------------------------------------------------------------- */
+.roles_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.roles_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.roles_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.roles_slider--registro .roles_panel {
+  transform: translateX(-100%);
+}
+
+.roles_slider--lista .roles_panel--registro,
+.roles_slider--registro .roles_panel--lista {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+.roles_tabs_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.roles_tabs_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.roles_tab_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.roles_tabs_slider--roles .roles_tab_panel {
+  transform: translateX(0%);
+}
+
+.roles_tabs_slider--permisos .roles_tab_panel {
+  transform: translateX(-100%);
+}
+
+.roles_tabs_slider--roles .roles_tab_panel:not(.roles_tab_panel--roles),
+.roles_tabs_slider--permisos .roles_tab_panel:not(.roles_tab_panel--permisos) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas principales (Buscador, Tabla y Registro)
+   -------------------------------------------------------------------------- */
+.admin_layout .roles_card {
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  overflow: hidden;
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .roles_card_header {
+  padding: 15px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin_layout .roles_card_body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.admin_layout .roles_card_body--tabla {
+  padding: 0;
+}
+
+.admin_layout .roles_card_footer {
+  padding: 6px 22px 18px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+}
+
+.roles_card_titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.roles_card_subtitulo {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Buscador + botón de filtros + chips
+   -------------------------------------------------------------------------- */
+.roles_filtros_body {
+  padding: 16px 20px;
+}
+
+.roles_buscador_fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.roles_buscador_fila .ui_buscador {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin_layout .roles_filtro_icono_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .roles_filtro_icono_btn:hover,
+.admin_layout .roles_filtro_icono_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: var(--admin-azul-claro);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.2) !important;
+}
+
+.admin_layout .roles_filtro_icono_btn--activo,
+.admin_layout .roles_filtro_icono_btn--activo:hover,
+.admin_layout .roles_filtro_icono_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 5px 14px -3px rgba(25, 60, 150, 0.36) !important;
+}
+
+.roles_filtro_icono_punto {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--admin-verde);
+  border: 2px solid var(--admin-surface);
+}
+
+.admin_layout .roles_filtros_panel {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.roles_filtros_panel_body {
+  padding: 14px 16px;
+}
+
+.roles_filtros_grupo_label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-text-soft);
+}
+
+.admin_layout .roles_chip_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .roles_chip_btn:hover,
+.admin_layout .roles_chip_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .roles_chip_btn--activo,
+.admin_layout .roles_chip_btn--activo:hover,
+.admin_layout .roles_chip_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.34) !important;
+}
+
+.admin_layout .roles_chip_btn--estado_activo.roles_chip_btn--activo,
+.admin_layout .roles_chip_btn--estado_activo.roles_chip_btn--activo:hover {
+  background: var(--admin-verde);
+  border-color: var(--admin-verde);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(22, 152, 141, 0.34) !important;
+}
+
+.admin_layout .roles_chip_btn--estado_inactivo.roles_chip_btn--activo,
+.admin_layout .roles_chip_btn--estado_inactivo.roles_chip_btn--activo:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(220, 38, 38, 0.32) !important;
+}
+
+.admin_layout .roles_btn_limpiar_sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.roles_paginacion_centrada {
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.roles_paginacion_centrada .ui_paginacion_info:empty {
+  display: none;
+}
+
+/* Botones institucionales reutilizables */
+.admin_layout .roles_btn_primario,
+.roles_modal .roles_btn_primario {
+  --cui-btn-bg: var(--admin-azul-medio, #234bb0);
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: var(--admin-azul-oscuro, #193c96);
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--admin-azul-medio, #234bb0);
+  border: 1px solid var(--admin-azul-medio, #234bb0);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(35, 75, 176, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .roles_btn_primario:hover,
+.admin_layout .roles_btn_primario:focus-visible,
+.roles_modal .roles_btn_primario:hover,
+.roles_modal .roles_btn_primario:focus-visible {
+  background: var(--admin-azul-oscuro, #193c96);
+  border-color: var(--admin-azul-oscuro, #193c96);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -3px rgba(25, 60, 150, 0.36);
+}
+
+.admin_layout .roles_btn_secundario,
+.roles_modal .roles_btn_secundario {
+  --cui-btn-bg: var(--admin-surface, #ffffff);
+  --cui-btn-color: var(--admin-text-muted, #475569);
+  --cui-btn-border-color: var(--admin-border-strong, #d5dfec);
+  --cui-btn-hover-bg: var(--admin-surface-hover, #f5f9ff);
+  --cui-btn-hover-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-border-color: var(--admin-azul-claro, #3b67d6);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-muted, #475569);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .roles_btn_secundario:hover,
+.admin_layout .roles_btn_secundario:focus-visible,
+.roles_modal .roles_btn_secundario:hover,
+.roles_modal .roles_btn_secundario:focus-visible {
+  background: var(--admin-surface-hover, #f5f9ff);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio, #234bb0);
+}
+
+.roles_modal .roles_btn_peligro {
+  --cui-btn-bg: #dc2626;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #dc2626;
+  --cui-btn-hover-bg: #b91c1c;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #b91c1c;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.roles_modal .roles_btn_peligro:hover,
+.roles_modal .roles_btn_peligro:focus-visible {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.roles_modal .roles_btn_exito {
+  --cui-btn-bg: #16988d;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #16988d;
+  --cui-btn-hover-bg: #0f7a71;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #0f7a71;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: #16988d;
+  border: 1px solid #16988d;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(22, 152, 141, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.roles_modal .roles_btn_exito:hover,
+.roles_modal .roles_btn_exito:focus-visible {
+  background: #0f7a71;
+  border-color: #0f7a71;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Tablas de roles y permisos
+   -------------------------------------------------------------------------- */
+.roles_card_body--tabla .table-responsive {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin_layout .roles_tabla {
+  --cui-table-bg: transparent;
+  --cui-table-color: var(--admin-text);
+  --cui-table-border-color: var(--admin-border);
+  --cui-table-hover-bg: var(--admin-surface-hover);
+  --cui-table-hover-color: var(--admin-text);
+  margin-bottom: 0;
+  font-size: 13.5px;
+}
+
+.admin_layout .roles_tabla thead th {
+  padding: 13px 18px;
+  background: var(--admin-bg);
+  color: var(--admin-text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin_layout .roles_tabla tbody td {
+  padding: 13px 18px;
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin_layout .roles_tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.roles_celda_nombre {
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.roles_celda_clave {
+  display: block;
+  font-size: 11.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--admin-text-soft);
+  margin-top: 2px;
+}
+
+.roles_celda_texto {
+  color: var(--admin-text-muted);
+}
+
+.roles_celda_vacia {
+  color: var(--admin-text-soft);
+  font-style: italic;
+}
+
+.roles_celda_protegido {
+  margin-left: 8px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+}
+
+/* Badges de roles y estado */
+.roles_badge_rol {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.roles_badge_rol--superadmin {
+  background: rgba(124, 58, 237, 0.13) !important;
+  color: #6d28d9 !important;
+}
+
+.admin_layout[data-theme='dark'] .roles_badge_rol--superadmin,
+body[data-admin_tema='dark'] .roles_badge_rol--superadmin {
+  background: rgba(167, 139, 250, 0.18) !important;
+  color: #c4b5fd !important;
+}
+
+.roles_badge_rol--administrador {
+  background: var(--admin-azul-suave, #eff4ff) !important;
+  color: var(--admin-azul-medio, #234bb0) !important;
+}
+
+.roles_badge_rol--facilitador {
+  background: var(--admin-verde-suave, #e9f7f5) !important;
+  color: var(--admin-verde-oscuro, #0f7a71) !important;
+}
+
+.roles_badge_rol--representante {
+  background: rgba(217, 119, 6, 0.13) !important;
+  color: #b45309 !important;
+}
+
+.admin_layout[data-theme='dark'] .roles_badge_rol--representante,
+body[data-admin_tema='dark'] .roles_badge_rol--representante {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+.roles_badge_rol--participante {
+  background: rgba(100, 116, 139, 0.14) !important;
+  color: var(--admin-text-muted, #475569) !important;
+}
+
+.roles_badge_permisos_count {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--admin-bg) !important;
+  color: var(--admin-text-muted) !important;
+  border: 1px solid var(--admin-border);
+}
+
+.roles_badge_estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.roles_badge_estado_punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.roles_badge_estado--activo {
+  background: rgba(22, 152, 141, 0.14) !important;
+  color: #0f7a71 !important;
+}
+
+.admin_layout[data-theme='dark'] .roles_badge_estado--activo,
+body[data-admin_tema='dark'] .roles_badge_estado--activo {
+  background: rgba(34, 184, 170, 0.18) !important;
+  color: #5eead4 !important;
+}
+
+.roles_badge_estado--inactivo {
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #dc2626 !important;
+}
+
+.admin_layout[data-theme='dark'] .roles_badge_estado--inactivo,
+body[data-admin_tema='dark'] .roles_badge_estado--inactivo {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #fca5a5 !important;
+}
+
+/* Botones de acción en fila */
+.roles_acciones_celda {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.roles_acciones_col_header {
+  text-align: right;
+}
+
+.admin_layout .roles_accion_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-border-color: var(--admin-border);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-left: 6px;
+  border-radius: 9px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .roles_accion_btn:first-child {
+  margin-left: 0;
+}
+
+.admin_layout .roles_accion_btn--ver {
+  color: var(--admin-text-muted);
+}
+
+.admin_layout .roles_accion_btn--ver:hover,
+.admin_layout .roles_accion_btn--ver:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.35);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+}
+
+.admin_layout .roles_accion_btn--permisos {
+  color: #6d28d9;
+}
+
+.admin_layout[data-theme='dark'] .roles_accion_btn--permisos {
+  color: #c4b5fd;
+}
+
+.admin_layout .roles_accion_btn--permisos:hover,
+.admin_layout .roles_accion_btn--permisos:focus-visible {
+  background: rgba(124, 58, 237, 0.13);
+  border-color: rgba(124, 58, 237, 0.38);
+  color: #6d28d9;
+  transform: translateY(-1px);
+}
+
+.admin_layout .roles_accion_btn--editar {
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .roles_accion_btn--editar:hover,
+.admin_layout .roles_accion_btn--editar:focus-visible {
+  background: var(--admin-azul-suave);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-oscuro);
+  transform: translateY(-1px);
+}
+
+.admin_layout .roles_accion_btn--desactivar {
+  color: #dc2626;
+}
+
+.admin_layout[data-theme='dark'] .roles_accion_btn--desactivar {
+  color: #f87171;
+}
+
+.admin_layout .roles_accion_btn--desactivar:hover,
+.admin_layout .roles_accion_btn--desactivar:focus-visible {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.4);
+  color: #dc2626;
+  transform: translateY(-1px);
+}
+
+.admin_layout .roles_accion_btn--activar {
+  color: var(--admin-verde);
+}
+
+.admin_layout .roles_accion_btn--activar:hover,
+.admin_layout .roles_accion_btn--activar:focus-visible {
+  background: var(--admin-verde-suave);
+  border-color: rgba(22, 152, 141, 0.42);
+  color: var(--admin-verde-oscuro);
+  transform: translateY(-1px);
+}
+
+.roles_tabla_estado_celda {
+  padding: 42px 16px !important;
+  text-align: center;
+  color: var(--admin-text-soft);
+}
+
+.roles_tabla_estado_texto {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Formularios y lista de permisos dentro de modales
+   -------------------------------------------------------------------------- */
+.roles_form_label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted, #475569);
+}
+
+.roles_input_group {
+  border-radius: 10px;
+}
+
+.roles_input_group .input-group-text {
+  background: var(--admin-bg, #f4f7fb);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-soft, #64748b);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.roles_input_group .form-control,
+.roles_input_group .form-select {
+  height: 42px;
+  background-color: var(--admin-surface, #ffffff);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text, #0f172a);
+  font-size: 13.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.roles_input_group textarea.form-control {
+  height: auto;
+  min-height: 82px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+}
+
+.roles_input_group .form-control:focus,
+.roles_input_group .form-select:focus {
+  border-color: var(--admin-azul-claro, #3b67d6);
+  background-color: var(--admin-surface, #ffffff);
+  color: var(--admin-text, #0f172a);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.roles_input_group .form-control:disabled,
+.roles_input_group .form-select:disabled {
+  background-color: var(--admin-bg, #f4f7fb);
+  color: var(--admin-text, #0f172a);
+  opacity: 0.92;
+}
+
+.roles_form_nota {
+  border-radius: 10px;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  margin-bottom: 0;
+  border: 1px solid rgba(35, 75, 176, 0.2);
+  background: var(--admin-azul-suave, #eff4ff);
+  color: var(--admin-text-muted, #334155);
+}
+
+.roles_permisos_lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.roles_permiso_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: var(--admin-bg, #f4f7fb);
+  border: 1px solid var(--admin-border, #e6ecf4);
+}
+
+.roles_permiso_item_info {
+  min-width: 0;
+  flex: 1;
+}
+
+.roles_permiso_item_nombre {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--admin-text, #0f172a);
+  margin: 0;
+}
+
+.roles_permiso_item_desc {
+  font-size: 12px;
+  color: var(--admin-text-soft, #64748b);
+  margin: 2px 0 0;
+}
+
+.roles_modal .roles_permiso_quitar_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-color: #dc2626;
+  --cui-btn-border-color: rgba(220, 38, 38, 0.35);
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: transparent;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.roles_modal .roles_permiso_quitar_btn:hover,
+.roles_modal .roles_permiso_quitar_btn:focus-visible {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+/* --------------------------------------------------------------------------
+   Modales CoreUI
+   -------------------------------------------------------------------------- */
+.roles_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #234bb0;
+  --admin-azul-claro: #3b67d6;
+  --admin-azul-suave: #eff4ff;
+  --admin-verde: #16988d;
+  --admin-verde-oscuro: #0f7a71;
+  --admin-verde-suave: #e9f7f5;
+  --admin-bg: #f4f7fb;
+  --admin-surface: #ffffff;
+  --admin-surface-hover: #f5f9ff;
+  --admin-border: #e6ecf4;
+  --admin-border-strong: #d5dfec;
+  --admin-text: #0f172a;
+  --admin-text-muted: #475569;
+  --admin-text-soft: #64748b;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  box-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.28);
+}
+
+body[data-admin_tema='dark'] .roles_modal .modal-content {
+  --admin-azul-oscuro: #193c96;
+  --admin-azul-medio: #3b67d6;
+  --admin-azul-claro: #6c94f5;
+  --admin-azul-suave: rgba(59, 103, 214, 0.18);
+  --admin-verde: #22b8aa;
+  --admin-verde-oscuro: #2dd4bf;
+  --admin-verde-suave: rgba(34, 184, 170, 0.16);
+  --admin-bg: #0f172a;
+  --admin-surface: #162033;
+  --admin-surface-hover: #1e2c45;
+  --admin-border: #24334d;
+  --admin-border-strong: #324464;
+  --admin-text: #f1f5f9;
+  --admin-text-muted: #cbd5e1;
+  --admin-text-soft: #94a3b8;
+
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+}
+
+.roles_modal .modal-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.roles_modal--error .modal-content::before {
+  background: #dc2626;
+}
+
+.roles_modal--exito .modal-content::before {
+  background: var(--admin-verde);
+}
+
+.roles_modal .modal-header {
+  padding: 16px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.roles_modal .modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-admin_tema='dark'] .roles_modal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.roles_modal .modal-body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.roles_modal .modal-footer {
+  padding: 14px 22px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+  gap: 8px;
+}
+
+.roles_resumen_card {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.roles_resumen_body {
+  padding: 14px 16px;
+}
+
+.roles_resumen_nombre {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.roles_resumen_meta {
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+  margin: 2px 0 0;
+}
+
+.roles_modal_texto {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--admin-text);
+}
+
+.roles_modal_icono_error {
+  color: #dc2626;
+}
+
+.roles_modal_icono_exito {
+  color: var(--admin-verde);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .roles_header_body {
+    padding: 12px 16px;
+  }
+
+  .roles_header_fila {
+    grid-template-columns: 1fr;
+    justify-items: stretch;
+  }
+
+  .roles_tabs_col,
+  .roles_registro_col {
+    grid-column: 1;
+    justify-content: stretch;
+  }
+
+  .roles_tabs_wrap,
+  .admin_layout .roles_registro_btn {
+    width: 100%;
+  }
+
+  .admin_layout .roles_tab_btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+
+  .admin_layout .roles_card_header,
+  .admin_layout .roles_card_body,
+  .roles_filtros_body {
+    padding: 14px 16px;
+  }
+
+  .admin_layout .roles_card_body--tabla {
+    padding: 0;
+  }
+
+  .admin_layout .roles_card_footer {
+    padding: 6px 16px 14px;
+  }
+}

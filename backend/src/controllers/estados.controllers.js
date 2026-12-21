@@ -78,6 +78,12 @@ export const c_put_estado = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
+    const estado_actual = await get_estado_id(id);
+    if (!estado_actual) {
+      throwError(errors.estado_no_encontrado);
+    }
+
+    //--------------------------------------------------------------
     if (datos.nombre) {
       const estado_existe = await get_estado_por_nombre(datos.nombre, id);
       if (estado_existe) {

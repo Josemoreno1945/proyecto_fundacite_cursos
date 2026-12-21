@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../app.js';
+import { pool } from '../db.js';
 
 // =========================================================================
 // TOKENS DE AUTENTICACIÓN
@@ -104,13 +105,44 @@ describe('Módulo Permisos', () => {
 
   it('POST /api/post_permiso - el administrador registra un nuevo permiso exitosamente', async () => {
     const nombre_unico = `permiso_test_${Date.now()}`;
-    const res = await request(app)
+    let id_creado = null;
+    try {
+      const res = await request(app)
+        .post('/api/post_permiso')
+        .set('Authorization', `Bearer ${tokenAdmin}`)
+        .send({ nombre: nombre_unico, descripcion: 'Permiso de prueba automatizada' });
+      expect(res.status).toBe(201);
+      expect(res.body.message).toBe('Permiso registrado con éxito');
+      expect(res.body).toHaveProperty('datos');
+      id_creado = res.body.datos?.id;
+    } finally {
+      if (id_creado) {
+        await pool.query('DELETE FROM permisos WHERE id = $1', [id_creado]);
+      }
+    }
+  });
+
+  it('GET /api/f_nombre_permiso - filtrar permisos por nombre y rechazar búsqueda vacía', async () => {
+    const resOk = await request(app)
+      .get('/api/f_nombre_permiso?nombre=usuarios')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(resOk.status).toBe(200);
+    expect(Array.isArray(resOk.body)).toBe(true);
+    expect(resOk.body.length).toBeGreaterThan(0);
+
+    const resVacio = await request(app)
+      .get('/api/f_nombre_permiso?nombre=%20%20')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(resVacio.status).toBe(400);
+  });
+
+  it('POST /api/post_permiso - rechazar datos basura en nombre o descripción', async () => {
+    const resBasura = await request(app)
       .post('/api/post_permiso')
       .set('Authorization', `Bearer ${tokenAdmin}`)
-      .send({ nombre: nombre_unico, descripcion: 'Permiso de prueba automatizada' });
-    expect(res.status).toBe(201);
-    expect(res.body.message).toBe('Permiso registrado con éxito');
-    expect(res.body).toHaveProperty('datos');
+      .send({ nombre: '###', descripcion: 'a' });
+    expect(resBasura.status).toBe(400);
+    expect(resBasura.body.errors.length).toBe(2);
   });
 
 });

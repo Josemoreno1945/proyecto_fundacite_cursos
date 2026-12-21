@@ -141,4 +141,59 @@ describe('Módulo Roles', () => {
     expect(res.body.message).toBe('Estado del rol actualizado con éxito');
   });
 
+  // --- 6. PERMISOS EN ROL, TOTALES Y MENSAJES CLAROS ---
+  it('GET /api/roles - incluir conteo total_permisos y soportar filtro ?estado en /f_nombre_rol', async () => {
+    const resRoles = await request(app)
+      .get('/api/roles')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(resRoles.status).toBe(200);
+    expect(typeof resRoles.body[0].total_permisos).toBe('number');
+
+    const resFiltroOk = await request(app)
+      .get('/api/f_nombre_rol?nombre=admin&estado=activo')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(resFiltroOk.status).toBe(200);
+    expect(Array.isArray(resFiltroOk.body)).toBe(true);
+
+    const resFiltroMal = await request(app)
+      .get('/api/f_nombre_rol?nombre=admin&estado=suspendido')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    expect(resFiltroMal.status).toBe(400);
+  });
+
+  it('POST /api/asignar_permiso_a_rol/:id - mensaje claro sin UUID si falta permiso y ciclo asignar/quitar', async () => {
+    const resVacio = await request(app)
+      .post(`/api/asignar_permiso_a_rol/${ROL_PARTICIPANTE_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ permiso_id: '' });
+    expect(resVacio.status).toBe(400);
+    expect(resVacio.body.error).toBe('Debes seleccionar un permiso');
+    expect(resVacio.body.errors.length).toBe(1);
+
+    const resPermisos = await request(app)
+      .get('/api/permisos')
+      .set('Authorization', `Bearer ${tokenAdmin}`);
+    const permiso = resPermisos.body[0];
+    expect(permiso).toBeDefined();
+
+    const resAsignar = await request(app)
+      .post(`/api/asignar_permiso_a_rol/${ROL_PARTICIPANTE_ID}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ permiso_id: permiso.id });
+    expect([200, 201, 409]).toContain(resAsignar.status);
+
+    try {
+      const resListar = await request(app)
+        .get(`/api/permisos_roles/${ROL_PARTICIPANTE_ID}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+      expect(resListar.status).toBe(200);
+      expect(resListar.body.some((p) => p.id === permiso.id)).toBe(true);
+    } finally {
+      const resQuitar = await request(app)
+        .delete(`/api/quitar_permiso_de_rol/${ROL_PARTICIPANTE_ID}/${permiso.id}`)
+        .set('Authorization', `Bearer ${tokenAdmin}`);
+      expect(resQuitar.status).toBe(200);
+    }
+  });
+
 });

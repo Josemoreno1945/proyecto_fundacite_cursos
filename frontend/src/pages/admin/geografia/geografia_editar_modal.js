@@ -224,7 +224,7 @@ const Geografia_editar_modal = ({
           <CButton
             type="submit"
             className="geografia_btn_primario"
-            disabled={cargando_accion}
+            disabled={cargando_accion || cargando_municipios_editar}
           >
             {cargando_accion ? (
               <>

@@ -3,9 +3,11 @@ import { crear_esquema_estado } from "../utils/errors.js";
 
 const normalizar_opcional = (val) => {
   if (typeof val !== "string") return val;
-  const limpio = val.trim();
+  const limpio = val.trim().replace(/\s+/g, " ");
   return limpio === "" ? null : limpio;
 };
+
+const esquema_uuid = z.string().uuid();
 
 const base_roles_schemas = z.object({
   nombre: z.enum(
@@ -17,13 +19,21 @@ const base_roles_schemas = z.object({
       "representante",
       "representante_institucional",
     ],
-    { error: "El nombre del rol no es válido" }
+    { error: "Debes seleccionar un rol válido" }
   ),
   descripcion: z.preprocess(
     normalizar_opcional,
     z
       .string()
       .max(255, "La descripción no debe exceder los 255 caracteres")
+      .superRefine((val, ctx) => {
+        if (val.length < 3) {
+          ctx.addIssue({
+            code: "custom",
+            message: "La descripción debe tener al menos 3 caracteres",
+          });
+        }
+      })
       .nullable()
       .optional()
   ),
@@ -44,9 +54,12 @@ export const roles_estado_schema = crear_esquema_estado(["activo", "inactivo"]);
 export const asignar_permiso_schema = z
   .object({
     permiso_id: z
-      .string({ error: "El ID del permiso es requerido" })
+      .string({ error: "Debes seleccionar un permiso" })
       .trim()
-      .uuid("El ID del permiso debe ser un UUID válido"),
+      .min(1, "Debes seleccionar un permiso")
+      .refine((val) => !val || esquema_uuid.safeParse(val).success, {
+        message: "El permiso seleccionado no es válido",
+      }),
   })
   .strict();
 

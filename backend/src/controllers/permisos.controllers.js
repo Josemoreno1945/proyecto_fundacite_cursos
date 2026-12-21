@@ -3,11 +3,26 @@ import {
   get_permiso_id,
   get_permiso_por_nombre,
   post_permiso,
+  filtro_nombre_permiso,
 } from "../models/permisos.models.js";
 
 import permiso_schemas from "../schemas/permisos.schemas.js";
 import { errors, throwError, validar_esquema } from "../utils/errors.js";
 import { send_success, success_messages } from "../utils/success.js";
+
+//---------------------------------Filtro-------------------------------------
+export const c_filtrar_nombre_permiso = async (req, res, next) => {
+  try {
+    const nombre = typeof req.query.nombre === "string" ? req.query.nombre.trim() : "";
+    if (!nombre) {
+      throwError(errors.campos_faltantes);
+    }
+    const rows = await filtro_nombre_permiso(nombre);
+    res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+};
 
 //---------------------------------Get---------------------------------------
 export const c_get_permisos = async (req, res, next) => {

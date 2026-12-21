@@ -516,6 +516,10 @@ const Geografia_page = () => {
         cerrar_modal_editar()
         await refrescar_municipios()
         await refrescar_parroquias()
+        if (filtro_estado_parr) {
+          const res_mun = await api.get(`/municipio_por_estado/${filtro_estado_parr}`)
+          set_municipios_filtro_parr(res_mun.data)
+        }
       } else {
         result = await api.put(`/editar_parroquia/${registro_editando.id}`, {
           nombre: datos_editar.nombre.trim(),
@@ -551,6 +555,10 @@ const Geografia_page = () => {
           estado_id: datos_registro.estado_id,
         })
         await refrescar_municipios()
+        if (filtro_estado_parr && filtro_estado_parr === datos_registro.estado_id) {
+          const res_mun = await api.get(`/municipio_por_estado/${filtro_estado_parr}`)
+          set_municipios_filtro_parr(res_mun.data)
+        }
       } else {
         result = await api.post('/post_parroquia', {
           nombre: datos_registro.nombre.trim(),

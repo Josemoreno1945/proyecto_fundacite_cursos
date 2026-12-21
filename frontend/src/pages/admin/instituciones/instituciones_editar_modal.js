@@ -291,7 +291,12 @@ const Instituciones_editar_modal = ({
           <CButton
             type="submit"
             className="instituciones_btn_primario"
-            disabled={cargando_accion}
+            disabled={
+              cargando_accion ||
+              cargando_estados ||
+              cargando_municipios ||
+              cargando_parroquias
+            }
           >
             {cargando_accion ? (
               <>

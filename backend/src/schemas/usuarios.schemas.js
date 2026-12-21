@@ -73,21 +73,25 @@ const es_dominio_correo_valido = (correo) => {
 const MENSAJE_DOMINIO_CORREO =
   "El dominio del correo electrónico no es válido (ej: gmail.com, hotmail.com, fundacite.gob.ve)";
 
+const esquema_uuid = z.string().uuid();
+
 export const base_usuario_schemas = z.object({
   rol_id: z
     .string({ error: "Debes seleccionar un tipo de usuario" })
     .trim()
     .min(1, "Debes seleccionar un tipo de usuario")
-    .uuid("El ID del rol debe ser un UUID válido"),
+    .refine((val) => !val || esquema_uuid.safeParse(val).success, {
+      message: "El tipo de usuario seleccionado no es válido",
+    }),
 
   profesion_id: z.preprocess(
     normalizar_opcional,
-    z.string().uuid("El ID de la profesión debe ser un UUID válido").nullable().optional()
+    z.string().uuid("La profesión seleccionada no es válida").nullable().optional()
   ),
 
   institucion_id: z.preprocess(
     normalizar_opcional,
-    z.string().uuid("El ID de la institución debe ser un UUID válido").nullable().optional()
+    z.string().uuid("La institución seleccionada no es válida").nullable().optional()
   ),
 
   primer_nombre: z

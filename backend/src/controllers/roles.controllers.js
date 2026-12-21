@@ -25,6 +25,15 @@ import { send_success, success_messages } from "../utils/success.js";
 
 const ROLES_PROTEGIDOS = ["superadmin", "administrador"];
 
+const validar_estado_filtro = (estado) => {
+  if (!estado) return null;
+  const estados_validos = ["activo", "inactivo"];
+  if (!estados_validos.includes(estado)) {
+    throwError(errors.datos_invalidos);
+  }
+  return estado;
+};
+
 //---------------------------------Filtro------------------------------------
 export const c_filtrar_nombre_rol = async (req, res, next) => {
   try {
@@ -32,7 +41,8 @@ export const c_filtrar_nombre_rol = async (req, res, next) => {
     if (!nombre) {
       throwError(errors.campos_faltantes);
     }
-    const rows = await filtro_nombre_rol(nombre);
+    const estado_validado = validar_estado_filtro(req.query.estado);
+    const rows = await filtro_nombre_rol(nombre, estado_validado);
     res.json(rows);
   } catch (error) {
     next(error);

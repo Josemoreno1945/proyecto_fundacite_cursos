@@ -13,6 +13,7 @@ import {
 
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
+import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
 
 const router = Router();
 
@@ -31,9 +32,9 @@ router.get("/institucion_id/:id", verifyToken, c_get_institucion_id);
 
 //---------------------------------Acciones Administrativas (POST / PUT)-----------------
 
-router.post("/post_institucion", verifyToken, isAdmin, c_post_institucion);
+router.post("/post_institucion", verifyToken, isAdmin, evitar_duplicados(2), c_post_institucion);
 router.put("/editar_institucion/:id", verifyToken, isAdmin, c_put_institucion);
 
-router.put("/cambiar_estado_institucion/:id", verifyToken, isAdmin, c_cambiar_estado_institucion);
+router.put("/cambiar_estado_institucion/:id", verifyToken, isAdmin, evitar_duplicados(2), c_cambiar_estado_institucion);
 
 export default router;

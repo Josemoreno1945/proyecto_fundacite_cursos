@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   c_filtrar_nombre_menor,
+  c_filtrar_cedula_menor,
   c_get_menores,
   c_get_menores_activos,
   c_get_menores_inactivos,
@@ -23,6 +24,7 @@ const router = Router();
 //---------------------------------Filtros y Búsqueda------------------------------------
 
 router.get("/f_nombre_menor", verifyToken, isAdmin, c_filtrar_nombre_menor);
+router.get("/f_cedula_menor", verifyToken, isAdmin, c_filtrar_cedula_menor);
 
 //---------------------------------Consultas (GET)---------------------------------------
 

@@ -14,6 +14,22 @@ export const get_permisos = async () => {
   return result.rows;
 };
 
+//---------------------------------Filtro---------------------------------------
+export const filtro_nombre_permiso = async (nombre) => {
+  const query = `
+    SELECT
+        p.id,
+        p.nombre,
+        p.descripcion
+    FROM permisos p
+    WHERE unaccent(LOWER(p.nombre)) LIKE unaccent(LOWER('%' || $1 || '%'))
+       OR unaccent(LOWER(COALESCE(p.descripcion, ''))) LIKE unaccent(LOWER('%' || $1 || '%'))
+    ORDER BY p.nombre ASC
+  `;
+  const result = await pool.query(query, [nombre]);
+  return result.rows;
+};
+
 //---------------------------------Get por ID---------------------------------------
 export const get_permiso_id = async (id) => {
   const query = `

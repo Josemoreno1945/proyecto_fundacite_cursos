@@ -153,4 +153,27 @@ describe('Módulo Estados Geográficos', () => {
     }
   });
 
+  it('POST /api/post_estado - rechazar datos basura o muy cortos', async () => {
+    const resBasura = await request(app)
+      .post('/api/post_estado')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: '12345@@@' });
+    expect(resBasura.status).toBe(400);
+
+    const resCorto = await request(app)
+      .post('/api/post_estado')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'X' });
+    expect(resCorto.status).toBe(400);
+  });
+
+  it('PUT /api/editar_estado/:id - devolver 404 aunque el nombre exista si el ID no existe', async () => {
+    const res = await request(app)
+      .put(`/api/editar_estado/${UUID_INEXISTENTE}`)
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'Lara' });
+    expect(res.status).toBe(404);
+    expect(res.body.error).toBe('Estado no encontrado');
+  });
+
 });

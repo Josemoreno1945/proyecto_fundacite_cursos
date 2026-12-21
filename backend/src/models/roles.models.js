@@ -7,7 +7,8 @@ export const get_roles = async () => {
         r.id,
         r.nombre,
         r.descripcion,
-        r.estado
+        r.estado,
+        (SELECT COUNT(*)::int FROM rol_permisos rp WHERE rp.rol_id = r.id) AS total_permisos
     FROM roles r
     ORDER BY r.nombre ASC
   `;
@@ -21,7 +22,8 @@ export const get_roles_activos = async () => {
         r.id,
         r.nombre,
         r.descripcion,
-        r.estado
+        r.estado,
+        (SELECT COUNT(*)::int FROM rol_permisos rp WHERE rp.rol_id = r.id) AS total_permisos
     FROM roles r
     WHERE r.estado = 'activo'
     ORDER BY r.nombre ASC
@@ -36,7 +38,8 @@ export const get_roles_inactivos = async () => {
         r.id,
         r.nombre,
         r.descripcion,
-        r.estado
+        r.estado,
+        (SELECT COUNT(*)::int FROM rol_permisos rp WHERE rp.rol_id = r.id) AS total_permisos
     FROM roles r
     WHERE r.estado = 'inactivo'
     ORDER BY r.nombre ASC
@@ -52,7 +55,8 @@ export const get_rol_id = async (id) => {
         r.id,
         r.nombre,
         r.descripcion,
-        r.estado
+        r.estado,
+        (SELECT COUNT(*)::int FROM rol_permisos rp WHERE rp.rol_id = r.id) AS total_permisos
     FROM roles r
     WHERE r.id = $1
   `;
@@ -137,17 +141,20 @@ export const cambiar_estado_rol = async (id, estado) => {
 };
 
 //-------------------------------FILTROS----------------------------------------
-export const filtro_nombre_rol = async (nombre) => {
+export const filtro_nombre_rol = async (nombre, estado = null) => {
   const query = `
     SELECT
         r.id,
         r.nombre,
         r.descripcion,
-        r.estado
+        r.estado,
+        (SELECT COUNT(*)::int FROM rol_permisos rp WHERE rp.rol_id = r.id) AS total_permisos
     FROM roles r
     WHERE unaccent(LOWER(r.nombre::text)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::text IS NULL OR r.estado::text = $2::text)
+    ORDER BY r.nombre ASC
   `;
-  const result = await pool.query(query, [nombre]);
+  const result = await pool.query(query, [nombre, estado]);
   return result.rows;
 };
 

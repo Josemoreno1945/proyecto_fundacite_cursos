@@ -155,4 +155,20 @@ describe('Módulo Municipios', () => {
     }
   });
 
+  it('POST /api/post_municipio - mensaje claro sin UUID cuando falta estado y rechazar basura', async () => {
+    const resSinEstado = await request(app)
+      .post('/api/post_municipio')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'San Cristóbal', estado_id: '' });
+    expect(resSinEstado.status).toBe(400);
+    expect(resSinEstado.body.error).toBe('Debes seleccionar un estado');
+    expect(resSinEstado.body.errors.length).toBe(1);
+
+    const resBasura = await request(app)
+      .post('/api/post_municipio')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: '9999!!!', estado_id: ESTADO_LARA_ID });
+    expect(resBasura.status).toBe(400);
+  });
+
 });

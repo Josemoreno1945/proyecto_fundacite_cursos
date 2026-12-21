@@ -10,6 +10,7 @@ import {
 
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
+import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.get("/parroquias_por_municipio/:municipio_id", verifyToken, c_get_parroqu
 
 //---------------------------------Acciones Administrativas (POST / PUT)------
 
-router.post("/post_parroquia", verifyToken, isAdmin, c_post_parroquia);
+router.post("/post_parroquia", verifyToken, isAdmin, evitar_duplicados(2), c_post_parroquia);
 router.put("/editar_parroquia/:id", verifyToken, isAdmin, c_put_parroquia);
 
 export default router;

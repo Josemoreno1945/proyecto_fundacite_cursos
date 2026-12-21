@@ -16,6 +16,7 @@ import {
 
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
+import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
 
 const router = Router();
 
@@ -33,10 +34,10 @@ router.get("/roles_nombre/:nombre", verifyToken, isAdmin, c_get_rol_por_nombre);
 
 //---------------------------------Acciones CRUD------------------------------
 
-router.post("/post_rol", verifyToken, isAdmin, c_post_rol);
+router.post("/post_rol", verifyToken, isAdmin, evitar_duplicados(2), c_post_rol);
 router.put("/editar_rol/:id", verifyToken, isAdmin, c_put_rol);
 
-router.put("/cambiar_estado_rol/:id", verifyToken, isAdmin, c_cambiar_estado_rol);
+router.put("/cambiar_estado_rol/:id", verifyToken, isAdmin, evitar_duplicados(2), c_cambiar_estado_rol);
 
 //---------------------------------Permisos de Roles--------------------------
 

@@ -222,4 +222,36 @@ describe('Módulo Instituciones', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  it('POST /api/post_institucion - mensaje claro sin UUID, rechazo de basura y colapso de espacios en duplicados', async () => {
+    const resSinParr = await request(app)
+      .post('/api/post_institucion')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({ nombre: 'U.E. Prueba', tipo: 'escuela', parroquia_id: '' });
+    expect(resSinParr.status).toBe(400);
+    expect(resSinParr.body.error).toBe('Debes seleccionar una parroquia');
+    expect(resSinParr.body.errors.length).toBe(1);
+
+    const resBasura = await request(app)
+      .post('/api/post_institucion')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        nombre: '###',
+        tipo: 'escuela',
+        parroquia_id: 'b1a2b3c4-0001-4001-8001-000000000001',
+        direccion: 'a',
+      });
+    expect(resBasura.status).toBe(400);
+
+    const resEspacios = await request(app)
+      .post('/api/post_institucion')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        nombre: 'Fundacite   Lara',
+        tipo: 'sede_propia',
+        parroquia_id: 'b1a2b3c4-0001-4001-8001-000000000001',
+      });
+    expect(resEspacios.status).toBe(409);
+    expect(resEspacios.body.error).toBe('La institución ya está registrada');
+  });
+
 });

@@ -1,22 +1,31 @@
 import { pool } from "../db.js";
 
-//---------------------------------Get---------------------------------------
-export const get_menores = async () => {
-  const query = `
+const SELECT_MENOR = `
     SELECT
         m.id,
+        m.representante_id,
         CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
+        u.cedula AS representante_cedula,
+        m.institucion_id,
         i.nombre AS institucion,
         m.cedula,
         m.primer_nombre,
         m.primer_apellido,
-        m.fecha_nacimiento,
+        TO_CHAR(m.fecha_nacimiento, 'YYYY-MM-DD') AS fecha_nacimiento,
         m.sexo,
         m.grado_escolar,
-        m.estado
+        m.estado,
+        m.creado_en,
+        m.actualizado_en
     FROM menores m
     JOIN usuarios u ON u.id = m.representante_id
     LEFT JOIN instituciones i ON i.id = m.institucion_id
+`;
+
+//---------------------------------Get---------------------------------------
+export const get_menores = async () => {
+  const query = `
+    ${SELECT_MENOR}
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
   const result = await pool.query(query);
@@ -25,20 +34,7 @@ export const get_menores = async () => {
 
 export const get_menores_activos = async () => {
   const query = `
-    SELECT
-        m.id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE m.estado = 'activo'
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
@@ -48,20 +44,7 @@ export const get_menores_activos = async () => {
 
 export const get_menores_inactivos = async () => {
   const query = `
-    SELECT
-        m.id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE m.estado = 'inactivo'
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
@@ -70,47 +53,21 @@ export const get_menores_inactivos = async () => {
 };
 
 //---------------------------------Get por representante---------------------------------------
-export const get_menores_por_representante = async (representante_id) => {
+export const get_menores_por_representante = async (representante_id, estado = null) => {
   const query = `
-    SELECT
-        m.id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE m.representante_id = $1
+      AND ($2::text IS NULL OR m.estado::text = $2::text)
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
-  const result = await pool.query(query, [representante_id]);
+  const result = await pool.query(query, [representante_id, estado]);
   return result.rows;
 };
 
 //---------------------------------Get por ID---------------------------------------
 export const get_menor_id = async (id) => {
   const query = `
-    SELECT
-        m.id,
-        m.representante_id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE m.id = $1
   `;
   const result = await pool.query(query, [id]);
@@ -120,20 +77,7 @@ export const get_menor_id = async (id) => {
 //---------------------------------Get por cedula---------------------------------------
 export const get_menor_por_cedula = async (cedula, id = null) => {
   const query = `
-    SELECT
-        m.id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE m.cedula = $1 AND ($2::uuid IS NULL OR m.id != $2)
   `;
   const result = await pool.query(query, [cedula, id]);
@@ -224,25 +168,24 @@ export const cambiar_estado_menor = async (id, estado) => {
 };
 
 //-------------------------------Filtros-----------------------------------------
-export const filtro_nombre_menor = async (nombre) => {
+export const filtro_nombre_menor = async (nombre, estado = null) => {
   const query = `
-    SELECT
-        m.id,
-        CONCAT(u.primer_nombre, ' ', u.primer_apellido) AS representante,
-        i.nombre AS institucion,
-        m.cedula,
-        m.primer_nombre,
-        m.primer_apellido,
-        m.fecha_nacimiento,
-        m.sexo,
-        m.grado_escolar,
-        m.estado
-    FROM menores m
-    JOIN usuarios u ON u.id = m.representante_id
-    LEFT JOIN instituciones i ON i.id = m.institucion_id
+    ${SELECT_MENOR}
     WHERE unaccent(LOWER(m.primer_nombre || ' ' || m.primer_apellido)) LIKE unaccent(LOWER('%' || $1 || '%'))
+      AND ($2::text IS NULL OR m.estado::text = $2::text)
     ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
   `;
-  const result = await pool.query(query, [nombre]);
+  const result = await pool.query(query, [nombre, estado]);
+  return result.rows;
+};
+
+export const filtro_cedula_menor = async (cedula, estado = null) => {
+  const query = `
+    ${SELECT_MENOR}
+    WHERE m.cedula LIKE '%' || $1 || '%'
+      AND ($2::text IS NULL OR m.estado::text = $2::text)
+    ORDER BY m.primer_apellido ASC, m.primer_nombre ASC
+  `;
+  const result = await pool.query(query, [cedula, estado]);
   return result.rows;
 };
