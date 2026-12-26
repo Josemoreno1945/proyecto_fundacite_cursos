@@ -146,6 +146,7 @@ describe('Pruebas Generales del Sistema', () => {
   });
 
   it('POST /api/post_clases - Rechazar enlace_acceso con protocolo no http/https', async () => {
+    const fecha_futura = `${new Date().getFullYear() + 1}-07-01`;
     const res = await request(app)
       .post('/api/post_clases')
       .set('Authorization', `Bearer ${tokenAdmin}`)
@@ -153,7 +154,7 @@ describe('Pruebas Generales del Sistema', () => {
         curso_taller_id: 'a1b2c3d4-0001-4001-8001-000000000001',
         numero_clase: 99,
         titulo: 'Clase XSS',
-        fecha: '2026-07-01',
+        fecha: fecha_futura,
         hora_inicio: '09:00',
         hora_fin: '11:00',
         modalidad: 'virtual',

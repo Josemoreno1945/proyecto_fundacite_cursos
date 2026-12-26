@@ -2,7 +2,6 @@ import {
   cilBadge,
   cilBell,
   cilBook,
-  cilCalendar,
   cilCheckCircle,
   cilChild,
   cilClipboard,
@@ -24,7 +23,6 @@ export const SECCIONES_MENU = [
     titulo: 'Gestión Académica',
     items: [
       { id: 'cursos_talleres', etiqueta: 'Cursos/Talleres', ruta: '/panel/cursos_talleres', icono: cilBook },
-      { id: 'clases', etiqueta: 'Clases y Horarios', ruta: '/panel/clases', icono: cilCalendar },
       { id: 'inscripciones', etiqueta: 'Inscripciones', ruta: '/panel/inscripciones', icono: cilClipboard, indicador: true },
       { id: 'asistencias', etiqueta: 'Asistencias', ruta: '/panel/asistencias', icono: cilCheckCircle },
       { id: 'certificados', etiqueta: 'Certificados', ruta: '/panel/certificados', icono: cilBadge },

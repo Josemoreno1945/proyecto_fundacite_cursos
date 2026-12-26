@@ -32,8 +32,9 @@ CREATE TYPE "dirigido_a" AS ENUM (
 
 
 CREATE TYPE "estado_curso_taller" AS ENUM (
-  'borrador',
-  'activo',
+  'pendiente',
+  'aprobado',
+  'rechazado',
   'inactivo',
   'en_curso',
   'culminado',
@@ -258,7 +259,7 @@ CREATE TABLE "cursos_talleres" (
   "total_horas" int NOT NULL DEFAULT 0,
   "cupos_totales" int NOT NULL,
   "cupos_disponibles" int NOT NULL,     -- El backend descuenta 1 por cada inscripción confirmada
-  "estado" estado_curso_taller NOT NULL DEFAULT 'borrador',
+  "estado" estado_curso_taller NOT NULL DEFAULT 'pendiente',
   "creado_por" uuid NOT NULL,
   "creado_en" timestamp NOT NULL DEFAULT (now()),
   "actualizado_en" timestamp
@@ -280,7 +281,13 @@ CREATE TABLE "clases" (
   "enlace_acceso" text,                 -- Solo si modalidad = virtual
   "estado" estado_clase NOT NULL DEFAULT 'pendiente',
   "creado_en" timestamp NOT NULL DEFAULT (now()),
-  "actualizado_en" timestamp
+  "actualizado_en" timestamp,
+  CONSTRAINT chk_clase_numero CHECK (numero_clase > 0),
+  CONSTRAINT chk_clase_horario CHECK (
+    hora_inicio >= TIME '08:00:00'
+    AND hora_fin <= TIME '18:00:00'
+    AND hora_fin > hora_inicio
+  )
 );
 
 -- ------------------------------------------------------------

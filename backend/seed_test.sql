@@ -355,7 +355,7 @@ SELECT
   20,
   30,
   30,
-  'activo',
+  'aprobado',
   'c476dd23-7a6a-462d-a21d-2336e3d3be70'::uuid
 WHERE NOT EXISTS (
   SELECT 1 FROM cursos_talleres
@@ -385,7 +385,7 @@ ON CONFLICT (id) DO UPDATE SET
   cupos_disponibles = 19,
   actualizado_en = NOW();
 
--- 8.3 Curso/taller en borrador (editable y activable en cursos_talleres.test.js)
+-- 8.3 Curso/taller en pendiente (editable y aprobable en cursos_talleres.test.js)
 INSERT INTO cursos_talleres (
   id, nombre, descripcion, area, dirigido_a,
   total_horas, cupos_totales, cupos_disponibles, estado, creado_por
@@ -393,17 +393,17 @@ INSERT INTO cursos_talleres (
 VALUES (
   'a1b2c3d4-0002-4002-8002-000000000002'::uuid,
   'Curso/taller Editable Seed',
-  'Curso/taller en borrador para pruebas de edición y activación',
+  'Curso/taller en pendiente para pruebas de edición y aprobación',
   'electronica',
   'adultos',
   12,
   15,
   15,
-  'borrador',
+  'pendiente',
   'c476dd23-7a6a-462d-a21d-2336e3d3be70'::uuid
 )
 ON CONFLICT (id) DO UPDATE SET
-  estado = 'borrador',
+  estado = 'pendiente',
   cupos_totales = 15,
   cupos_disponibles = 15,
   actualizado_en = NOW();

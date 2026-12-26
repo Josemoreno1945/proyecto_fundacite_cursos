@@ -97,7 +97,7 @@ export const c_post_auditoria = async (req, res, next) => {
     const datos_para_guardar = {
       ...datos,
       usuario_id: datos.usuario_id || req.usuarios?.id || null,
-      ip: datos.ip || req.ip || req.connection?.remoteAddress || null,
+      ip: datos.ip || req.ip || req.socket?.remoteAddress || null,
       agente_usuario: datos.agente_usuario || req.headers["user-agent"] || null,
     };
 

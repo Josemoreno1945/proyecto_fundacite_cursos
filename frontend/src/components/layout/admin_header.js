@@ -132,7 +132,7 @@ const Admin_header = ({
                 <span>Notificaciones</span>
                 <CBadge className="admin_badge_verde">Al día</CBadge>
               </CDropdownHeader>
-              <div className="admin_notif_vacio">
+              <CContainer fluid className="admin_notif_vacio">
                 <span className="admin_notif_vacio_icono" aria-hidden="true">
                   <CIcon icon={cilBell} size="lg" />
                 </span>
@@ -140,7 +140,7 @@ const Admin_header = ({
                 <p className="admin_notif_vacio_texto">
                   Aquí aparecerán los avisos de inscripciones, cursos y certificados.
                 </p>
-              </div>
+              </CContainer>
             </CDropdownMenu>
           </CDropdown>
 

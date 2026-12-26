@@ -10,6 +10,7 @@ import {
   filtro_area_curso_taller,
   filtro_dirigido_a_curso_taller,
 } from "../models/cursos_talleres.models.js";
+import { get_clases_por_curso_taller } from "../models/clases.models.js";
 
 import curso_taller_schemas, {
   curso_taller_editar_schemas,
@@ -25,14 +26,23 @@ const AREAS_VALIDAS = [
   "diseno_multimedia", "otro",
 ];
 const AUDIENCIAS_VALIDAS = ["adultos", "ninos"];
-const ESTADOS_CURSO_TALLER_VALIDOS = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
+const ESTADOS_CURSO_TALLER_VALIDOS = [
+  "pendiente",
+  "aprobado",
+  "rechazado",
+  "inactivo",
+  "en_curso",
+  "culminado",
+  "cancelado",
+];
 
 const TRANSICIONES_CURSO_TALLER = {
-  borrador: ["activo", "inactivo", "cancelado"],
-  activo: ["inactivo", "en_curso", "cancelado"],
-  inactivo: ["borrador", "activo", "cancelado"],
+  pendiente: ["aprobado", "rechazado"],
+  aprobado: ["inactivo", "en_curso", "cancelado"],
+  inactivo: ["pendiente", "aprobado", "cancelado"],
   en_curso: ["culminado", "cancelado"],
   culminado: [],
+  rechazado: [],
   cancelado: [],
 };
 
@@ -135,7 +145,7 @@ export const c_post_curso_taller = async (req, res, next) => {
 
     const datos_para_guardar = {
       ...datos,
-      estado: "borrador",
+      estado: "pendiente",
       creado_por: req.usuarios.id,
     };
 
@@ -164,7 +174,7 @@ export const c_editar_curso_taller = async (req, res, next) => {
     }
 
     //--------------------------------------------------------------
-    if (!["borrador", "inactivo"].includes(curso_taller_actual.estado)) {
+    if (!["pendiente", "inactivo"].includes(curso_taller_actual.estado)) {
       throwError(errors.curso_taller_no_editable);
     }
 
@@ -203,6 +213,14 @@ export const c_cambiar_estado_curso_taller = async (req, res, next) => {
       !TRANSICIONES_CURSO_TALLER[curso_taller.estado]?.includes(estado)
     ) {
       throwError(errors.transicion_estado_invalida);
+    }
+
+    if (estado === "aprobado" && curso_taller.estado !== "aprobado") {
+      const clases = await get_clases_por_curso_taller(id);
+      const tiene_clases_activas = clases.some((clase) => clase.estado !== "cancelada");
+      if (!tiene_clases_activas) {
+        throwError(errors.curso_taller_sin_clases_para_aprobar);
+      }
     }
 
     const row = await cambiar_estado_curso_taller(id, estado);

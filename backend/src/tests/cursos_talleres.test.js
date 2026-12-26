@@ -72,7 +72,7 @@ describe('Módulo Cursos/talleres', () => {
 
   it('GET /api/cursos_talleres_por_estado/:estado - el usuario filtra cursos/talleres por estado válido', async () => {
     const res = await request(app)
-      .get('/api/cursos_talleres_por_estado/activo')
+      .get('/api/cursos_talleres_por_estado/aprobado')
       .set('Authorization', `Bearer ${tokenAdmin}`);
     expect(res.status).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
@@ -185,19 +185,23 @@ describe('Módulo Cursos/talleres', () => {
     const res = await request(app)
       .put(`/api/cambiar_estado_curso_taller/${UUID_INEXISTENTE}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
-      .send({ estado: 'activo' });
+      .send({ estado: 'aprobado' });
     expect(res.status).toBe(404);
     expect(res.body.error).toBe('Curso/taller no encontrado');
   });
 
-  it('PUT /api/cambiar_estado_curso_taller/:id - el administrador cambia el estado del curso/taller exitosamente', async () => {
+  it('PUT /api/cambiar_estado_curso_taller/:id - el administrador intenta aprobar curso/taller editable (200 si tiene clases o 409 si no tiene clases)', async () => {
     const res = await request(app)
       .put(`/api/cambiar_estado_curso_taller/${CURSO_TALLER_EDITABLE_ID}`)
       .set('Authorization', `Bearer ${tokenAdmin}`)
-      .send({ estado: 'activo' });
-    expect([200, 404]).toContain(res.status);
+      .send({ estado: 'aprobado' });
+    expect([200, 404, 409]).toContain(res.status);
     if (res.status === 200) {
       expect(res.body.message).toBe('Estado del curso/taller actualizado con éxito');
+    } else if (res.status === 409) {
+      expect(res.body.error).toBe(
+        'El curso/taller debe tener al menos una clase y horario activo registrado para poder aprobarlo'
+      );
     }
   });
 

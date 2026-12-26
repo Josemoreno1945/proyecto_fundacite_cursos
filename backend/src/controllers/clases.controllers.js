@@ -3,6 +3,7 @@ import {
   get_clases_por_curso_taller,
   get_clase_id,
   get_clase_por_numero,
+  get_clase_solapada,
   get_clases_por_estado,
   get_facilitadores_de_clase,
   get_facilitador_en_clase,
@@ -22,6 +23,8 @@ import { get_institucion_id } from "../models/instituciones.models.js";
 import clases_schemas, {
   clases_put_schemas,
   clase_estado_schema,
+  HORA_MAX_CLASE_SEGUNDOS,
+  HORA_MIN_CLASE_SEGUNDOS,
   hora_a_segundos,
 } from "../schemas/clases.schemas.js";
 import { errors, throwError, validar_esquema } from "../utils/errors.js";
@@ -51,6 +54,17 @@ const validar_modalidad_clase = (modalidad, institucion_id, enlace_acceso) => {
   if (modalidad === "virtual" && (!enlace_acceso || institucion_id)) {
     throwError(errors.clase_modalidad_incoherente);
   }
+};
+
+const normalizar_fecha_iso = (fecha) => {
+  if (typeof fecha === "string") return fecha.slice(0, 10);
+  if (fecha instanceof Date && !Number.isNaN(fecha.getTime())) {
+    const anio = fecha.getFullYear();
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
+  }
+  return fecha;
 };
 
 //---------------------------------Filtros------------------------------------
@@ -261,7 +275,7 @@ export const c_post_clases = async (req, res, next) => {
       throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (["culminado", "cancelado"].includes(curso_taller.estado)) {
+    if (["culminado", "cancelado", "rechazado"].includes(curso_taller.estado)) {
       throwError(errors.curso_taller_inactivo);
     }
 
@@ -282,6 +296,16 @@ export const c_post_clases = async (req, res, next) => {
     const numero_existe = await get_clase_por_numero(datos.curso_taller_id, datos.numero_clase);
     if (numero_existe) {
       throwError(errors.clase_numero_duplicado);
+    }
+
+    const clase_solapada = await get_clase_solapada(
+      datos.curso_taller_id,
+      datos.fecha,
+      datos.hora_inicio,
+      datos.hora_fin
+    );
+    if (clase_solapada) {
+      throwError(errors.clase_horario_solapado);
     }
 
     if (datos.institucion_id) {
@@ -389,14 +413,43 @@ export const c_put_clases = async (req, res, next) => {
 
     validar_modalidad_clase(modalidad_final, institucion_final, enlace_final);
 
+    const fecha_final = datos.fecha ?? normalizar_fecha_iso(clase_actual.fecha);
     const hora_inicio_final = datos.hora_inicio ?? clase_actual.hora_inicio;
     const hora_fin_final = datos.hora_fin ?? clase_actual.hora_fin;
-    if (hora_a_segundos(hora_fin_final) <= hora_a_segundos(hora_inicio_final)) {
+    const inicio_seg = hora_a_segundos(hora_inicio_final);
+    const fin_seg = hora_a_segundos(hora_fin_final);
+
+    if (
+      inicio_seg < HORA_MIN_CLASE_SEGUNDOS ||
+      inicio_seg >= HORA_MAX_CLASE_SEGUNDOS ||
+      fin_seg <= HORA_MIN_CLASE_SEGUNDOS ||
+      fin_seg > HORA_MAX_CLASE_SEGUNDOS
+    ) {
+      throwError(errors.clase_horario_fuera_de_rango);
+    }
+
+    if (fin_seg <= inicio_seg) {
       throwError(errors.clase_horario_invalido);
     }
 
+    const clase_solapada = await get_clase_solapada(
+      clase_actual.curso_taller_id,
+      fecha_final,
+      hora_inicio_final,
+      hora_fin_final,
+      id
+    );
+    if (clase_solapada) {
+      throwError(errors.clase_horario_solapado);
+    }
+
     //--------------------------------------------------------------
-    const rows = await put_clase(id, datos);
+    const rows = await put_clase(id, datos, {
+      curso_taller_id: clase_actual.curso_taller_id,
+      fecha: fecha_final,
+      hora_inicio: hora_inicio_final,
+      hora_fin: hora_fin_final,
+    });
     if (!rows) {
       throwError(errors.clase_no_encontrada);
     }

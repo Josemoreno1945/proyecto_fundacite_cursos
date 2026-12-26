@@ -1,0 +1,1158 @@
+/* ==========================================================================
+   Módulo Cursos/Talleres — Panel Administrativo FUNDACITE Táchira
+   Alineado visualmente con el módulo Usuarios y variables --admin-*
+   Compatible con modo claro y oscuro
+   ========================================================================== */
+
+.cursos_talleres_modulo {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera superior centrada: pestañas (Cursos/Talleres | Detalle | Registro)
+   -------------------------------------------------------------------------- */
+.admin_layout .cursos_talleres_header_card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .cursos_talleres_header_card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+}
+
+.cursos_talleres_header_body {
+  padding: 14px 22px;
+}
+
+.cursos_talleres_header_body--centrado {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cursos_talleres_tabs_col {
+  display: flex;
+  justify-content: center;
+}
+
+.cursos_talleres_tabs_wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border);
+}
+
+.admin_layout .cursos_talleres_tab_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: transparent;
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: transparent;
+  --cui-btn-active-bg: var(--admin-azul-medio);
+  --cui-btn-active-color: #ffffff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--admin-text-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: none !important;
+  transition:
+    background-color 0.24s ease,
+    color 0.24s ease,
+    box-shadow 0.24s ease,
+    transform 0.18s ease;
+}
+
+.admin_layout .cursos_talleres_tab_btn:hover,
+.admin_layout .cursos_talleres_tab_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .cursos_talleres_tab_btn--activo,
+.admin_layout .cursos_talleres_tab_btn--activo:hover,
+.admin_layout .cursos_talleres_tab_btn--activo:focus-visible {
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 6px 14px -4px rgba(25, 60, 150, 0.36),
+    0 2px 6px -2px rgba(22, 152, 141, 0.2) !important;
+}
+
+.admin_layout .cursos_talleres_tab_btn:active {
+  transform: scale(0.98);
+}
+
+.cursos_talleres_contador_badge {
+  --cui-badge-bg: var(--admin-azul-suave);
+  --cui-badge-color: var(--admin-azul-medio);
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
+   Transición animada horizontal (Lista <-> Detalle <-> Registro)
+   Idéntica a Usuarios y Geografía
+   -------------------------------------------------------------------------- */
+.cursos_talleres_slider_wrap {
+  width: 100%;
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+.cursos_talleres_slider {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.cursos_talleres_panel {
+  min-width: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  will-change: transform, opacity;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.22s ease-out,
+    visibility 0.22s ease-out;
+}
+
+.cursos_talleres_slider--cursos_talleres .cursos_talleres_panel {
+  transform: translateX(0%);
+}
+
+.cursos_talleres_slider--detalle .cursos_talleres_panel {
+  transform: translateX(-100%);
+}
+
+.cursos_talleres_slider--registro .cursos_talleres_panel {
+  transform: translateX(-200%);
+}
+
+.cursos_talleres_slider--cursos_talleres .cursos_talleres_panel:not(.cursos_talleres_panel--cursos_talleres),
+.cursos_talleres_slider--detalle .cursos_talleres_panel:not(.cursos_talleres_panel--detalle),
+.cursos_talleres_slider--registro .cursos_talleres_panel:not(.cursos_talleres_panel--registro) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  max-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas principales (Contenedores de módulo)
+   -------------------------------------------------------------------------- */
+.admin_layout .cursos_talleres_card {
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-card);
+  overflow: hidden;
+  transition:
+    background-color var(--admin-transicion),
+    border-color var(--admin-transicion),
+    box-shadow var(--admin-transicion);
+}
+
+.admin_layout .cursos_talleres_card_header {
+  padding: 16px 22px;
+  background: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+
+.admin_layout .cursos_talleres_card_body {
+  padding: 20px 22px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+}
+
+.admin_layout .cursos_talleres_card_footer {
+  padding: 8px 22px 18px;
+  background: var(--admin-surface);
+  border-top: 1px solid var(--admin-border);
+}
+
+.cursos_talleres_card_titulo {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.cursos_talleres_card_subtitulo {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Barra de búsqueda centrada + botón de filtros + panel desplegable
+   -------------------------------------------------------------------------- */
+.cursos_talleres_filtros_body {
+  padding: 16px 20px;
+}
+
+.cursos_talleres_buscador_fila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cursos_talleres_buscador_fila .ui_buscador {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin_layout .cursos_talleres_filtro_icono_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  position: relative;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.18s ease,
+    box-shadow 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_filtro_icono_btn:hover,
+.admin_layout .cursos_talleres_filtro_icono_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: var(--admin-azul-claro);
+  color: var(--admin-azul-medio);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.2) !important;
+}
+
+.admin_layout .cursos_talleres_filtro_icono_btn--activo,
+.admin_layout .cursos_talleres_filtro_icono_btn--activo:hover,
+.admin_layout .cursos_talleres_filtro_icono_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 5px 14px -3px rgba(25, 60, 150, 0.36) !important;
+}
+
+.cursos_talleres_filtro_icono_punto {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--admin-verde);
+  border: 2px solid var(--admin-surface);
+}
+
+.admin_layout .cursos_talleres_filtros_panel {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.cursos_talleres_filtros_panel_body {
+  padding: 14px 16px;
+}
+
+.cursos_talleres_filtros_grupo_label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-text-soft);
+}
+
+.admin_layout .cursos_talleres_chip_btn {
+  --cui-btn-bg: var(--admin-surface);
+  --cui-btn-color: var(--admin-text-muted);
+  --cui-btn-border-color: var(--admin-border-strong);
+  --cui-btn-hover-bg: var(--admin-surface-hover);
+  --cui-btn-hover-color: var(--admin-azul-medio);
+  --cui-btn-hover-border-color: var(--admin-azul-claro);
+
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-surface);
+  color: var(--admin-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none !important;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_chip_btn:hover,
+.admin_layout .cursos_talleres_chip_btn:focus-visible {
+  background: var(--admin-surface-hover);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio);
+}
+
+.admin_layout .cursos_talleres_chip_btn--activo,
+.admin_layout .cursos_talleres_chip_btn--activo:hover,
+.admin_layout .cursos_talleres_chip_btn--activo:focus-visible {
+  background: var(--admin-azul-medio);
+  border-color: var(--admin-azul-medio);
+  color: #ffffff;
+  box-shadow: 0 4px 10px -3px rgba(25, 60, 150, 0.34) !important;
+}
+
+.admin_layout .cursos_talleres_chip_btn--estado_aprobado.cursos_talleres_chip_btn--activo,
+.admin_layout .cursos_talleres_chip_btn--estado_aprobado.cursos_talleres_chip_btn--activo:hover {
+  background: var(--admin-verde);
+  border-color: var(--admin-verde);
+  color: #ffffff;
+}
+
+.admin_layout .cursos_talleres_chip_btn--estado_pendiente.cursos_talleres_chip_btn--activo,
+.admin_layout .cursos_talleres_chip_btn--estado_pendiente.cursos_talleres_chip_btn--activo:hover {
+  background: #d97706;
+  border-color: #d97706;
+  color: #ffffff;
+}
+
+.admin_layout .cursos_talleres_chip_btn--estado_cancelado.cursos_talleres_chip_btn--activo,
+.admin_layout .cursos_talleres_chip_btn--estado_cancelado.cursos_talleres_chip_btn--activo:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.admin_layout .cursos_talleres_btn_limpiar_sm {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
+.cursos_talleres_paginacion_centrada {
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.cursos_talleres_paginacion_centrada .ui_paginacion_info:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas grandes de cursos/talleres (Cuadrícula principal)
+   -------------------------------------------------------------------------- */
+.admin_layout .cursos_talleres_item_card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--admin-surface);
+  border: 1.5px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-sm);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    background-color var(--admin-transicion);
+}
+
+.admin_layout .cursos_talleres_item_card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-verde) 100%);
+  opacity: 0.9;
+  transition: height 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_item_card--pendiente::before {
+  background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+}
+
+.admin_layout .cursos_talleres_item_card--aprobado::before {
+  background: linear-gradient(90deg, var(--admin-verde) 0%, #0f7a71 100%);
+}
+
+.admin_layout .cursos_talleres_item_card--en_curso::before {
+  background: linear-gradient(90deg, var(--admin-azul-medio) 0%, var(--admin-azul-claro) 100%);
+}
+
+.admin_layout .cursos_talleres_item_card--culminado::before {
+  background: linear-gradient(90deg, #6d28d9 0%, #8b5cf6 100%);
+}
+
+.admin_layout .cursos_talleres_item_card--inactivo::before {
+  background: #94a3b8;
+}
+
+.admin_layout .cursos_talleres_item_card--rechazado::before,
+.admin_layout .cursos_talleres_item_card--cancelado::before {
+  background: #dc2626;
+}
+
+.admin_layout .cursos_talleres_item_card:hover,
+.admin_layout .cursos_talleres_item_card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(35, 75, 176, 0.45) !important;
+  box-shadow: 0 14px 28px -10px rgba(25, 60, 150, 0.2);
+  outline: none;
+}
+
+.admin_layout[data-theme='dark'] .cursos_talleres_item_card:hover,
+.admin_layout[data-theme='dark'] .cursos_talleres_item_card:focus-visible {
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.55);
+}
+
+.cursos_talleres_item_body {
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+}
+
+.cursos_talleres_item_titulo {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--admin-text);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cursos_talleres_item_desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--admin-text-soft);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 39px;
+}
+
+.cursos_talleres_item_meta_pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--admin-bg);
+  color: var(--admin-text-muted);
+  border: 1px solid var(--admin-border);
+}
+
+.admin_layout .cursos_talleres_cupos_box {
+  margin-top: auto;
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.cursos_talleres_cupos_box_body {
+  padding: 12px 14px;
+}
+
+.cursos_talleres_cupos_etiqueta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--admin-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cursos_talleres_cupos_valor {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cursos_talleres_cupos_progreso {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--admin-border);
+  overflow: hidden;
+}
+
+.cursos_talleres_cupos_sub {
+  font-size: 11.5px;
+  color: var(--admin-text-soft);
+  margin: 0;
+}
+
+.admin_layout .cursos_talleres_item_footer {
+  padding: 12px 20px;
+  background: var(--admin-bg);
+  border-top: 1px solid var(--admin-border);
+}
+
+.cursos_talleres_item_creador {
+  font-size: 12px;
+  color: var(--admin-text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cursos_talleres_item_cta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--admin-azul-medio);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: transform 0.2s ease;
+}
+
+.cursos_talleres_item_card:hover .cursos_talleres_item_cta {
+  transform: translateX(3px);
+}
+
+.cursos_talleres_estado_vacio {
+  padding: 46px 18px;
+  text-align: center;
+  color: var(--admin-text-soft);
+}
+
+.cursos_talleres_estado_vacio_icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  margin: 0 auto 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--admin-azul-suave);
+  color: var(--admin-azul-medio);
+}
+
+.cursos_talleres_estado_texto {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--admin-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Badges (Área, Audiencia, Estados de curso/taller y clase)
+   -------------------------------------------------------------------------- */
+.cursos_talleres_badge_area {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cursos_talleres_badge_audiencia {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cursos_talleres_badge_audiencia--adultos {
+  background: rgba(35, 75, 176, 0.12) !important;
+  color: var(--admin-azul-medio) !important;
+}
+
+.cursos_talleres_badge_audiencia--ninos {
+  background: rgba(22, 152, 141, 0.14) !important;
+  color: var(--admin-verde-oscuro) !important;
+}
+
+.cursos_talleres_badge_estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cursos_talleres_badge_estado_punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.cursos_talleres_badge_estado--pendiente {
+  background: rgba(217, 119, 6, 0.14) !important;
+  color: #b45309 !important;
+}
+
+.admin_layout[data-theme='dark'] .cursos_talleres_badge_estado--pendiente {
+  background: rgba(251, 191, 36, 0.16) !important;
+  color: #fcd34d !important;
+}
+
+.cursos_talleres_badge_estado--aprobado {
+  background: rgba(22, 152, 141, 0.14) !important;
+  color: #0f7a71 !important;
+}
+
+.admin_layout[data-theme='dark'] .cursos_talleres_badge_estado--aprobado {
+  background: rgba(34, 184, 170, 0.18) !important;
+  color: #5eead4 !important;
+}
+
+.cursos_talleres_badge_estado--en_curso {
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
+}
+
+.cursos_talleres_badge_estado--culminado {
+  background: rgba(124, 58, 237, 0.14) !important;
+  color: #6d28d9 !important;
+}
+
+.admin_layout[data-theme='dark'] .cursos_talleres_badge_estado--culminado {
+  background: rgba(167, 139, 250, 0.18) !important;
+  color: #c4b5fd !important;
+}
+
+.cursos_talleres_badge_estado--inactivo {
+  background: rgba(100, 116, 139, 0.15) !important;
+  color: var(--admin-text-muted) !important;
+}
+
+.cursos_talleres_badge_estado--rechazado,
+.cursos_talleres_badge_estado--cancelado {
+  background: rgba(220, 38, 38, 0.13) !important;
+  color: #dc2626 !important;
+}
+
+.admin_layout[data-theme='dark'] .cursos_talleres_badge_estado--rechazado,
+.admin_layout[data-theme='dark'] .cursos_talleres_badge_estado--cancelado {
+  background: rgba(248, 113, 113, 0.18) !important;
+  color: #fca5a5 !important;
+}
+
+/* --------------------------------------------------------------------------
+   Vista de Detalle: Información, Cupos, Aprobación/Rechazo y Clases/Horarios
+   -------------------------------------------------------------------------- */
+.cursos_talleres_detalle_titulo {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.admin_layout .cursos_talleres_subcard {
+  border-radius: 13px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.cursos_talleres_subcard_body {
+  padding: 16px 18px;
+}
+
+.cursos_talleres_subcard_titulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-azul-medio);
+  margin: 0 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cursos_talleres_detalle_descripcion {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--admin-text);
+  margin: 0;
+  white-space: pre-line;
+}
+
+.admin_layout .cursos_talleres_dato_card {
+  border-radius: 12px;
+  background: var(--admin-bg);
+  border: 1px solid var(--admin-border) !important;
+}
+
+.cursos_talleres_dato_card_body {
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cursos_talleres_dato_icono {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--admin-azul-suave);
+  color: var(--admin-azul-medio);
+}
+
+.cursos_talleres_dato_icono--verde {
+  background: var(--admin-verde-suave);
+  color: var(--admin-verde-oscuro);
+}
+
+.cursos_talleres_dato_label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--admin-text-soft);
+}
+
+.cursos_talleres_dato_valor {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin-top: 2px;
+}
+
+.cursos_talleres_cupos_grande {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--admin-azul-medio);
+  font-variant-numeric: tabular-nums;
+}
+
+.cursos_talleres_cupos_total {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--admin-text-soft);
+}
+
+.cursos_talleres_confirmacion_alerta {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 12px;
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.cursos_talleres_nota_alerta {
+  border-radius: 10px;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  margin-bottom: 0;
+}
+
+/* Tarjetas de clases y horarios */
+.admin_layout .cursos_talleres_clase_form_card {
+  border-radius: 14px;
+  background: var(--admin-bg);
+  border: 1.5px solid rgba(35, 75, 176, 0.24) !important;
+}
+
+.admin_layout .cursos_talleres_clase_card {
+  border-radius: 14px;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border) !important;
+  box-shadow: var(--admin-shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_clase_card:hover {
+  border-color: var(--admin-border-strong) !important;
+  box-shadow: var(--admin-shadow-card);
+}
+
+.cursos_talleres_clase_card--cancelada {
+  opacity: 0.72;
+}
+
+.cursos_talleres_clase_body {
+  padding: 16px 18px;
+}
+
+.cursos_talleres_clase_num {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--admin-azul-medio) 0%, var(--admin-azul-oscuro) 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cursos_talleres_clase_titulo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-text);
+  margin: 0;
+}
+
+.cursos_talleres_clase_meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
+}
+
+.cursos_talleres_clase_enlace {
+  color: var(--admin-azul-medio);
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.cursos_talleres_clase_enlace:hover {
+  text-decoration: underline;
+}
+
+.cursos_talleres_clase_desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--admin-text-soft);
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   Botones institucionales reutilizables (misma línea visual que Usuarios)
+   -------------------------------------------------------------------------- */
+.admin_layout .cursos_talleres_btn_primario {
+  --cui-btn-bg: var(--admin-azul-medio, #234bb0);
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-bg: var(--admin-azul-oscuro, #193c96);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: var(--admin-azul-oscuro, #193c96);
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--admin-azul-medio, #234bb0);
+  border: 1px solid var(--admin-azul-medio, #234bb0);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px -2px rgba(35, 75, 176, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_btn_primario:hover,
+.admin_layout .cursos_talleres_btn_primario:focus-visible {
+  background: var(--admin-azul-oscuro, #193c96);
+  border-color: var(--admin-azul-oscuro, #193c96);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -3px rgba(25, 60, 150, 0.36);
+}
+
+.admin_layout .cursos_talleres_btn_secundario {
+  --cui-btn-bg: var(--admin-surface, #ffffff);
+  --cui-btn-color: var(--admin-text-muted, #475569);
+  --cui-btn-border-color: var(--admin-border-strong, #d5dfec);
+  --cui-btn-hover-bg: var(--admin-surface-hover, #f5f9ff);
+  --cui-btn-hover-color: var(--admin-azul-medio, #234bb0);
+  --cui-btn-hover-border-color: var(--admin-azul-claro, #3b67d6);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--admin-surface, #ffffff);
+  border: 1px solid var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-muted, #475569);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_btn_secundario:hover,
+.admin_layout .cursos_talleres_btn_secundario:focus-visible {
+  background: var(--admin-surface-hover, #f5f9ff);
+  border-color: rgba(35, 75, 176, 0.42);
+  color: var(--admin-azul-medio, #234bb0);
+}
+
+.admin_layout .cursos_talleres_btn_exito {
+  --cui-btn-bg: #16988d;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #16988d;
+  --cui-btn-hover-bg: #0f7a71;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #0f7a71;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #16988d;
+  border: 1px solid #16988d;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 4px 12px -2px rgba(22, 152, 141, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_btn_exito:hover,
+.admin_layout .cursos_talleres_btn_exito:focus-visible {
+  background: #0f7a71;
+  border-color: #0f7a71;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.admin_layout .cursos_talleres_btn_peligro {
+  --cui-btn-bg: #dc2626;
+  --cui-btn-color: #ffffff;
+  --cui-btn-border-color: #dc2626;
+  --cui-btn-hover-bg: #b91c1c;
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: #b91c1c;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.28);
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.admin_layout .cursos_talleres_btn_peligro:hover,
+.admin_layout .cursos_talleres_btn_peligro:focus-visible {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.admin_layout .cursos_talleres_btn_sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
+/* --------------------------------------------------------------------------
+   Formularios (Registro, Edición y Clases/Horarios)
+   -------------------------------------------------------------------------- */
+.cursos_talleres_form_seccion_titulo {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--admin-azul-medio, #234bb0);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--admin-border, #e6ecf4);
+  margin-bottom: 2px;
+}
+
+.cursos_talleres_form_label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--admin-text-muted, #475569);
+}
+
+.cursos_talleres_input_group {
+  border-radius: 10px;
+}
+
+.cursos_talleres_input_group .input-group-text {
+  background: var(--admin-bg, #f4f7fb);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text-soft, #64748b);
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
+
+.cursos_talleres_input_group .form-control,
+.cursos_talleres_input_group .form-select {
+  min-height: 42px;
+  background-color: var(--admin-surface, #ffffff);
+  border-color: var(--admin-border-strong, #d5dfec);
+  color: var(--admin-text, #0f172a);
+  font-size: 13.5px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cursos_talleres_input_group .form-control:focus,
+.cursos_talleres_input_group .form-select:focus {
+  border-color: var(--admin-azul-claro, #3b67d6);
+  background-color: var(--admin-surface, #ffffff);
+  color: var(--admin-text, #0f172a);
+  box-shadow: 0 0 0 3px rgba(59, 103, 214, 0.16);
+}
+
+.cursos_talleres_input_group .form-control:disabled,
+.cursos_talleres_input_group .form-select:disabled {
+  background-color: var(--admin-bg, #f4f7fb);
+  color: var(--admin-text, #0f172a);
+  opacity: 0.9;
+}
+
+.cursos_talleres_form_nota {
+  border-radius: 10px;
+  font-size: 12.5px;
+  padding: 10px 14px;
+  margin-bottom: 0;
+  border: 1px solid rgba(35, 75, 176, 0.2);
+  background: var(--admin-azul-suave, #eff4ff);
+  color: var(--admin-text-muted, #334155);
+}
+
+.cursos_talleres_form_ayuda {
+  font-size: 12px;
+  color: var(--admin-text-soft, #64748b);
+  margin-top: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .cursos_talleres_header_body {
+    padding: 12px 16px;
+  }
+
+  .cursos_talleres_tabs_col {
+    width: 100%;
+  }
+
+  .cursos_talleres_tabs_wrap {
+    width: 100%;
+  }
+
+  .admin_layout .cursos_talleres_tab_btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+
+  .admin_layout .cursos_talleres_card_header,
+  .admin_layout .cursos_talleres_card_body,
+  .cursos_talleres_filtros_body {
+    padding: 14px 16px;
+  }
+
+  .admin_layout .cursos_talleres_card_footer {
+    padding: 6px 16px 14px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cursos_talleres_buscador_fila {
+    flex-wrap: wrap;
+  }
+
+  .cursos_talleres_buscador_fila .ui_buscador {
+    flex: 1 1 100%;
+  }
+
+  .cursos_talleres_input_group .form-control,
+  .cursos_talleres_input_group .form-select {
+    font-size: 16px;
+  }
+}

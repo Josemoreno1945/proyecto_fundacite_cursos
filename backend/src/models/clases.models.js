@@ -1,4 +1,5 @@
 import { pool } from "../db.js";
+import { errors, throwError } from "../utils/errors.js";
 
 //---------------------------------Get---------------------------------------
 export const get_clases = async () => {
@@ -94,6 +95,41 @@ export const get_clase_por_numero = async (curso_taller_id, numero_clase, id = n
   return result.rows[0];
 };
 
+//---------------------------------Verificar solapamiento de horario---------------------------------------
+export const get_clase_solapada = async (
+  curso_taller_id,
+  fecha,
+  hora_inicio,
+  hora_fin,
+  id = null
+) => {
+  const query = `
+    SELECT
+        c.id,
+        c.numero_clase,
+        c.titulo,
+        c.fecha,
+        c.hora_inicio,
+        c.hora_fin
+    FROM clases c
+    WHERE c.curso_taller_id = $1
+      AND c.fecha = $2::date
+      AND c.estado != 'cancelada'
+      AND c.hora_inicio < $4::time
+      AND c.hora_fin > $3::time
+      AND ($5::uuid IS NULL OR c.id != $5)
+    LIMIT 1
+  `;
+  const result = await pool.query(query, [
+    curso_taller_id,
+    fecha,
+    hora_inicio,
+    hora_fin,
+    id,
+  ]);
+  return result.rows[0];
+};
+
 //-------------------------------Post-----------------------------------------
 export const post_clase = async (data, facilitador_id = null) => {
   const query = `
@@ -126,20 +162,40 @@ export const post_clase = async (data, facilitador_id = null) => {
     data.estado ?? "pendiente",
   ];
 
-  if (!facilitador_id) {
-    const result = await pool.query(query, values);
-    return result.rows[0];
-  }
-
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+
+    await client.query(
+      "SELECT id FROM cursos_talleres WHERE id = $1 FOR UPDATE",
+      [data.curso_taller_id]
+    );
+
+    const solapada_res = await client.query(
+      `SELECT id
+       FROM clases
+       WHERE curso_taller_id = $1
+         AND fecha = $2::date
+         AND estado != 'cancelada'
+         AND hora_inicio < $4::time
+         AND hora_fin > $3::time
+       LIMIT 1`,
+      [data.curso_taller_id, data.fecha, data.hora_inicio, data.hora_fin]
+    );
+    if (solapada_res.rows[0]) {
+      throwError(errors.clase_horario_solapado);
+    }
+
     const result = await client.query(query, values);
     const clase = result.rows[0];
-    await client.query(
-      `INSERT INTO clase_facilitadores(clase_id, facilitador_id) VALUES ($1, $2)`,
-      [clase.id, facilitador_id]
-    );
+
+    if (facilitador_id) {
+      await client.query(
+        `INSERT INTO clase_facilitadores(clase_id, facilitador_id) VALUES ($1, $2)`,
+        [clase.id, facilitador_id]
+      );
+    }
+
     await client.query("COMMIT");
     return clase;
   } catch (error) {
@@ -151,7 +207,7 @@ export const post_clase = async (data, facilitador_id = null) => {
 };
 
 //--------------------------------Put----------------------------------------
-export const put_clase = async (id, data) => {
+export const put_clase = async (id, data, horario_objetivo = null) => {
   const columnas_permitidas = [
     "numero_clase",
     "titulo",
@@ -187,8 +243,51 @@ export const put_clase = async (id, data) => {
     RETURNING *
   `;
 
-  const result = await pool.query(query, values);
-  return result.rows[0];
+  if (!horario_objetivo) {
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    await client.query(
+      "SELECT id FROM cursos_talleres WHERE id = $1 FOR UPDATE",
+      [horario_objetivo.curso_taller_id]
+    );
+
+    const solapada_res = await client.query(
+      `SELECT id
+       FROM clases
+       WHERE curso_taller_id = $1
+         AND fecha = $2::date
+         AND estado != 'cancelada'
+         AND hora_inicio < $4::time
+         AND hora_fin > $3::time
+         AND id != $5
+       LIMIT 1`,
+      [
+        horario_objetivo.curso_taller_id,
+        horario_objetivo.fecha,
+        horario_objetivo.hora_inicio,
+        horario_objetivo.hora_fin,
+        id,
+      ]
+    );
+    if (solapada_res.rows[0]) {
+      throwError(errors.clase_horario_solapado);
+    }
+
+    const result = await client.query(query, values);
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 //-------------------------------Cambiar estado-----------------------------------------

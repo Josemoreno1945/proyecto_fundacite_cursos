@@ -144,7 +144,7 @@ export const errors = {
   },
   curso_taller_no_editable: {
     status: 403,
-    message: "Solo se pueden editar cursos/talleres en estado 'borrador' o 'inactivo'",
+    message: "Solo se pueden editar cursos/talleres en estado 'pendiente' o 'inactivo'",
   },
   curso_taller_no_certificable: {
     status: 409,
@@ -153,6 +153,10 @@ export const errors = {
   curso_taller_sin_clases: {
     status: 409,
     message: "El curso/taller no tiene clases válidas registradas para calcular la asistencia",
+  },
+  curso_taller_sin_clases_para_aprobar: {
+    status: 409,
+    message: "El curso/taller debe tener al menos una clase y horario activo registrado para poder aprobarlo",
   },
   curso_taller_sin_clases_realizadas: {
     status: 409,
@@ -217,6 +221,18 @@ export const errors = {
   clase_horario_invalido: {
     status: 400,
     message: "La hora de fin debe ser posterior a la hora de inicio",
+  },
+  clase_horario_fuera_de_rango: {
+    status: 400,
+    message: "El horario de la clase debe estar entre las 8:00 a. m. y las 6:00 p. m.",
+  },
+  clase_fecha_pasada: {
+    status: 400,
+    message: "La fecha de la clase no puede ser anterior a la fecha actual",
+  },
+  clase_horario_solapado: {
+    status: 409,
+    message: "Ya existe otra clase programada en ese mismo horario para este curso/taller",
   },
   facilitador_rol_invalido: {
     status: 400,

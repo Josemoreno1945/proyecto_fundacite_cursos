@@ -218,7 +218,7 @@ export const post_inscripcion = async (data) => {
       throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (curso_taller.estado !== "activo") {
+    if (curso_taller.estado !== "aprobado") {
       throwError(errors.curso_taller_inactivo);
     }
 
@@ -303,7 +303,7 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       throwError(errors.curso_taller_no_encontrado);
     }
 
-    if (["culminado", "cancelado"].includes(curso_taller.estado)) {
+    if (["culminado", "cancelado", "rechazado"].includes(curso_taller.estado)) {
       throwError(errors.inscripcion_curso_taller_finalizado);
     }
 
@@ -315,7 +315,7 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       throwError(errors.inscripcion_con_certificado);
     }
 
-    if (nuevo_estado !== "cancelado" && curso_taller.estado !== "activo") {
+    if (nuevo_estado !== "cancelado" && curso_taller.estado !== "aprobado") {
       throwError(errors.curso_taller_inactivo);
     }
 

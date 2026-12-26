@@ -32,6 +32,7 @@ const CLASE_EDITABLE_ID = 'c11b2c3d-0002-4002-8002-000000000002';
 const CURSO_TALLER_ID = 'a1b2c3d4-0001-4001-8001-000000000001';
 const FACILITADOR_ID = 'f4c11000-0001-4001-8001-000000000001';
 const UUID_INEXISTENTE = '00000000-0000-0000-0000-000000000000';
+const FECHA_FUTURA = `${new Date().getFullYear() + 1}-06-01`;
 
 // =========================================================================
 // MÓDULO CLASES (SUITE COMPLETA)
@@ -130,6 +131,57 @@ describe('Módulo Clases', () => {
     expect(res.body).toHaveProperty('error');
   });
 
+  it('POST /api/post_clases - rechazar creación con fecha anterior a la fecha actual', async () => {
+    const res = await request(app)
+      .post('/api/post_clases')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        curso_taller_id: CURSO_TALLER_ID,
+        numero_clase: 98,
+        titulo: 'Clase en Fecha Pasada',
+        fecha: '2020-01-15',
+        hora_inicio: '09:00',
+        hora_fin: '11:00',
+        modalidad: 'presencial'
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('La fecha de la clase no puede ser anterior a la fecha actual');
+  });
+
+  it('POST /api/post_clases - rechazar creación con horario fuera de la franja permitida (8:00 a. m. a 6:00 p. m.)', async () => {
+    const res = await request(app)
+      .post('/api/post_clases')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        curso_taller_id: CURSO_TALLER_ID,
+        numero_clase: 97,
+        titulo: 'Clase Fuera de Horario',
+        fecha: FECHA_FUTURA,
+        hora_inicio: '00:19',
+        hora_fin: '11:19',
+        modalidad: 'presencial'
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('El horario de la clase debe estar entre las 8:00 a. m. y las 6:00 p. m.');
+  });
+
+  it('POST /api/post_clases - rechazar creación si la hora de fin no es posterior a la hora de inicio', async () => {
+    const res = await request(app)
+      .post('/api/post_clases')
+      .set('Authorization', `Bearer ${tokenAdmin}`)
+      .send({
+        curso_taller_id: CURSO_TALLER_ID,
+        numero_clase: 96,
+        titulo: 'Clase Horario Invertido',
+        fecha: FECHA_FUTURA,
+        hora_inicio: '11:00',
+        hora_fin: '09:00',
+        modalidad: 'presencial'
+      });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('La hora de fin debe ser posterior a la hora de inicio');
+  });
+
   it('POST /api/post_clases - rechazar creación si el curso_taller_id no existe', async () => {
     const res = await request(app)
       .post('/api/post_clases')
@@ -138,7 +190,7 @@ describe('Módulo Clases', () => {
         curso_taller_id: UUID_INEXISTENTE,
         numero_clase: 1,
         titulo: 'Clase de Prueba',
-        fecha: '2025-06-01',
+        fecha: FECHA_FUTURA,
         hora_inicio: '09:00',
         hora_fin: '11:00',
         modalidad: 'presencial'
