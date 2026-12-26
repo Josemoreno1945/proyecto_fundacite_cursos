@@ -18,6 +18,7 @@ import { get_curso_taller_id } from "../models/cursos_talleres.models.js";
 import { get_usuario_id } from "../models/usuarios.models.js";
 import { get_menor_id } from "../models/menores.models.js";
 import {
+  get_facilitador_en_curso_taller,
   get_facilitador_tiene_usuario,
   get_facilitador_tiene_menor,
 } from "../models/clases.models.js";
@@ -67,6 +68,16 @@ export const c_get_inscripciones_por_curso_taller = async (req, res, next) => {
     const curso_taller = await get_curso_taller_id(curso_taller_id);
     if (!curso_taller) {
       throwError(errors.curso_taller_no_encontrado);
+    }
+
+    if (req.usuarios?.rol === "facilitador") {
+      const asignado = await get_facilitador_en_curso_taller(
+        curso_taller_id,
+        req.usuarios.id
+      );
+      if (!asignado) {
+        throwError(errors.acceso_denegado);
+      }
     }
 
     const rows = await get_inscripciones_por_curso_taller(curso_taller_id);

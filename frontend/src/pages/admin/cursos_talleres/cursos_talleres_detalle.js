@@ -72,6 +72,7 @@ import {
   obtener_clase_badge_estado,
   obtener_siguiente_numero_clase,
 } from './cursos_talleres_constantes.js'
+import Cursos_talleres_inscripcion from './cursos_talleres_inscripcion.js'
 
 const obtener_etiqueta_transicion_curso = (estado_actual, estado_destino) => {
   if (estado_actual === 'pendiente' && estado_destino === 'aprobado') return 'Aprobar'
@@ -119,6 +120,11 @@ const Cursos_talleres_detalle = ({
   cargando_accion,
   es_admin,
   puede_gestionar_clases,
+  rol,
+  usuario_id,
+  inscripciones_propias,
+  menores_propios,
+  on_inscribir,
   on_volver,
   on_recargar,
   on_editar_curso_taller,
@@ -341,7 +347,7 @@ const Cursos_talleres_detalle = ({
                     disabled={cargando_accion}
                   >
                     <CIcon icon={cilArrowLeft} size="sm" />
-                    Volver
+                    Volver al catálogo
                   </CButton>
                 </CCol>
                 <CCol xs="auto">
@@ -641,6 +647,18 @@ const Cursos_talleres_detalle = ({
                       </p>
                     </CCardBody>
                   </CCard>
+
+                  {/* Flujo de inscripción (usuarios normales y administradores) */}
+                  <Cursos_talleres_inscripcion
+                    curso_taller={curso_taller}
+                    rol={rol}
+                    usuario_id={usuario_id}
+                    inscripciones_propias={inscripciones_propias}
+                    menores_propios={menores_propios}
+                    cargando_accion={cargando_accion}
+                    on_inscribir={on_inscribir}
+                    on_notificacion={on_notificacion}
+                  />
 
                   {/* Panel de revisión / aprobación / gestión de estado (solo administradores) */}
                   {es_admin && (
@@ -1399,6 +1417,11 @@ Cursos_talleres_detalle.propTypes = {
   cargando_accion: PropTypes.bool.isRequired,
   es_admin: PropTypes.bool.isRequired,
   puede_gestionar_clases: PropTypes.bool.isRequired,
+  rol: PropTypes.string,
+  usuario_id: PropTypes.string,
+  inscripciones_propias: PropTypes.arrayOf(PropTypes.object),
+  menores_propios: PropTypes.arrayOf(PropTypes.object),
+  on_inscribir: PropTypes.func.isRequired,
   on_volver: PropTypes.func.isRequired,
   on_recargar: PropTypes.func.isRequired,
   on_editar_curso_taller: PropTypes.func.isRequired,

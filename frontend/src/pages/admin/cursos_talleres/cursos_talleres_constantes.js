@@ -100,14 +100,65 @@ export const ESTADO_INICIAL_CLASE = {
   enlace_acceso: '',
 }
 
-export const leer_usuario_sesion = () => {
-  try {
-    const raw = localStorage.getItem('usuario')
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed : null
-  } catch {
-    return null
+export { leer_usuario_sesion } from '../../../utils/sesion.js'
+
+export const ROLES_REPRESENTANTES = ['representante', 'representante_institucional']
+
+export const ESTADOS_INSCRIPCION = [
+  { value: 'confirmado', label: 'Confirmado', color: 'success' },
+  { value: 'lista_espera', label: 'Lista de espera', color: 'warning' },
+  { value: 'cancelado', label: 'Cancelado', color: 'danger' },
+]
+
+export const OPCIONES_FILTRO_INSCRITOS = [
+  {
+    value: 'cedula',
+    label: 'Cédula',
+    placeholder: 'Buscar inscrito por número de cédula...',
+  },
+  {
+    value: 'nombre',
+    label: 'Nombre / Apellido',
+    placeholder: 'Buscar inscrito por nombre o apellido...',
+  },
+  {
+    value: 'inscrito_por',
+    label: 'Inscrito por',
+    placeholder: 'Buscar por quien realizó la inscripción...',
+  },
+]
+
+export const OPCIONES_ESTADO_INSCRIPCION_FILTRO = [
+  { value: 'todos', label: 'Todos' },
+  ...ESTADOS_INSCRIPCION.map(({ value, label }) => ({ value, label })),
+]
+
+export const ESTADOS_INSCRIPCION_CANCELABLES = ['confirmado', 'lista_espera']
+
+export const ETIQUETA_INSCRITO_PROPIO = 'Yo'
+
+export const es_rol_representante = (rol) => Boolean(rol && ROLES_REPRESENTANTES.includes(rol))
+
+export const formatear_estado_inscripcion = (estado) => {
+  const encontrado = ESTADOS_INSCRIPCION.find((item) => item.value === estado)
+  return encontrado ? encontrado.label : estado || 'Sin estado'
+}
+
+export const obtener_color_estado_inscripcion = (estado) => {
+  const encontrado = ESTADOS_INSCRIPCION.find((item) => item.value === estado)
+  return encontrado ? encontrado.color : 'secondary'
+}
+
+export const obtener_clase_badge_inscripcion = (estado) => {
+  switch (estado) {
+    case 'confirmado':
+      return 'cursos_talleres_badge_estado--aprobado'
+    case 'lista_espera':
+      return 'cursos_talleres_badge_estado--pendiente'
+    case 'cancelado':
+      return 'cursos_talleres_badge_estado--cancelado'
+    default:
+      return 'cursos_talleres_badge_estado--inactivo'
   }
 }
 

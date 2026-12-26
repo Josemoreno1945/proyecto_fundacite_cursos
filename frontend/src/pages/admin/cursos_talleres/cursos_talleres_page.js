@@ -24,11 +24,14 @@ import CIcon from '@coreui/icons-react'
 import {
   cilArrowRight,
   cilBook,
+  cilCheckCircle,
   cilClock,
   cilEqualizer,
   cilFilterX,
   cilGroup,
+  cilInfo,
   cilLayers,
+  cilList,
   cilPeople,
   cilPlus,
   cilReload,
@@ -37,7 +40,11 @@ import Message_banner from '../../../components/message_banner.js'
 import Buscador from '../../../components/ui/buscador.js'
 import Paginacion from '../../../components/ui/paginacion.js'
 import api from '../../../services/api.js'
-import { notificacion_error, notificacion_exito } from '../../../utils/errores.js'
+import {
+  errores_frontend,
+  notificacion_error,
+  notificacion_exito,
+} from '../../../utils/errores.js'
 import {
   AREAS_CURSO_TALLER,
   ESTADOS_VISIBLES_PUBLICO,
@@ -46,6 +53,7 @@ import {
   calcular_metricas_cupos,
   es_rol_admin,
   es_rol_gestor_clases,
+  es_rol_representante,
   formatear_area,
   formatear_audiencia,
   formatear_estado_curso_taller_corto,
@@ -56,6 +64,8 @@ import {
   puede_ver_todos_cursos_talleres,
 } from './cursos_talleres_constantes.js'
 import Cursos_talleres_detalle from './cursos_talleres_detalle.js'
+import Cursos_talleres_inscritos from './cursos_talleres_inscritos.js'
+import Cursos_talleres_mis_cursos from './cursos_talleres_mis_cursos.js'
 import Cursos_talleres_registro from './cursos_talleres_registro.js'
 import './cursos_talleres_module.css'
 
@@ -66,8 +76,11 @@ const Cursos_talleres_page = () => {
   const es_admin = es_rol_admin(usuario_sesion?.rol)
   const puede_ver_todos = puede_ver_todos_cursos_talleres(usuario_sesion?.rol)
   const puede_gestionar_clases = es_rol_gestor_clases(usuario_sesion?.rol)
+  const es_representante = es_rol_representante(usuario_sesion?.rol)
+  const usuario_id = usuario_sesion?.id
 
   const [vista_actual, set_vista_actual] = useState('cursos_talleres')
+  const [tab_detalle, set_tab_detalle] = useState('detalle')
   const [notificacion, set_notificacion] = useState(null)
 
   // Lista y paginación (paginación gestionada en frontend)
@@ -84,15 +97,22 @@ const Cursos_talleres_page = () => {
   const [filtro_estado, set_filtro_estado] = useState('todos')
   const [filtros_abiertos, set_filtros_abiertos] = useState(false)
 
-  // Vista de detalle y sus clases/horarios
+  // Vista de detalle, sus clases/horarios y lista de inscritos
   const [curso_taller_detalle, set_curso_taller_detalle] = useState(null)
   const [clases_detalle, set_clases_detalle] = useState([])
+  const [inscritos_detalle, set_inscritos_detalle] = useState([])
   const [cargando_detalle, set_cargando_detalle] = useState(false)
   const [cargando_clases, set_cargando_clases] = useState(false)
+  const [cargando_inscritos, set_cargando_inscritos] = useState(false)
 
   // Catálogo de instituciones activas (para clases presenciales)
   const [instituciones, set_instituciones] = useState([])
   const [cargando_instituciones, set_cargando_instituciones] = useState(false)
+
+  // Inscripciones propias (usuario y menores a cargo) para el flujo de inscribirse
+  const [inscripciones_propias, set_inscripciones_propias] = useState([])
+  const [menores_propios, set_menores_propios] = useState([])
+  const [cargando_inscripciones, set_cargando_inscripciones] = useState(false)
 
   const mostrar_error = (err) => {
     set_notificacion(notificacion_error(err))
@@ -104,6 +124,10 @@ const Cursos_talleres_page = () => {
 
   const cambiar_vista = (nueva_vista, limpiar_alerta = true) => {
     if (limpiar_alerta) set_notificacion(null)
+    set_tab_detalle('detalle')
+    if (nueva_vista !== 'detalle') {
+      set_inscritos_detalle([])
+    }
     set_vista_actual(nueva_vista)
   }
 
@@ -188,6 +212,123 @@ const Cursos_talleres_page = () => {
     }
   }
 
+  //------------------------- INSCRIPCIONES PROPIAS -----------------------------
+  const cargar_inscripciones_propias = async () => {
+    if (puede_ver_todos || !usuario_id) return
+    set_cargando_inscripciones(true)
+    try {
+      const res_usuario = await api.get(`/inscripciones_por_usuario/${usuario_id}`)
+      let lista = (Array.isArray(res_usuario.data) ? res_usuario.data : []).map((item) => ({
+        ...item,
+        menor_id: null,
+        inscrito_nombre: '',
+      }))
+
+      if (es_representante) {
+        const res_menores = await api.get('/menores_propios')
+        const menores = Array.isArray(res_menores.data) ? res_menores.data : []
+        set_menores_propios(menores)
+
+        const res_inscripciones_menores = await Promise.all(
+          menores.map((menor) => api.get(`/inscripciones_por_menor/${menor.id}`)),
+        )
+        res_inscripciones_menores.forEach((res_menor, indice) => {
+          const menor = menores[indice]
+          const filas = Array.isArray(res_menor.data) ? res_menor.data : []
+          lista = lista.concat(
+            filas.map((item) => ({
+              ...item,
+              menor_id: menor.id,
+              inscrito_nombre: `${menor.primer_nombre} ${menor.primer_apellido}`,
+            })),
+          )
+        })
+      }
+
+      lista.sort((a, b) => new Date(b.inscrito_en) - new Date(a.inscrito_en))
+      set_inscripciones_propias(lista)
+    } catch (err) {
+      mostrar_error(err)
+    } finally {
+      set_cargando_inscripciones(false)
+    }
+  }
+
+  const cargar_inscritos_curso_taller = async (curso_taller_id) => {
+    if (!puede_ver_todos || !curso_taller_id) return
+    set_cargando_inscritos(true)
+    try {
+      const result = await api.get(`/inscripciones_por_curso_taller/${curso_taller_id}`)
+      set_inscritos_detalle(Array.isArray(result.data) ? result.data : [])
+    } catch (err) {
+      set_inscritos_detalle([])
+      mostrar_error(err)
+    } finally {
+      set_cargando_inscritos(false)
+    }
+  }
+
+  const seleccionar_tab_detalle = async (nuevo_tab) => {
+    set_notificacion(null)
+    set_tab_detalle(nuevo_tab)
+    if (nuevo_tab === 'inscritos' && curso_taller_detalle?.id) {
+      await cargar_inscritos_curso_taller(curso_taller_detalle.id)
+    }
+  }
+
+  const recargar_inscritos_actual = async () => {
+    if (!curso_taller_detalle?.id) return
+    set_notificacion(null)
+    await cargar_inscritos_curso_taller(curso_taller_detalle.id)
+  }
+
+  const inscribir_curso_taller = async (payload) => {
+    set_notificacion(null)
+    set_cargando_accion(true)
+
+    try {
+      const result = await api.post('/post_inscripcion', payload)
+      await Promise.all([
+        cargar_detalle_y_clases(payload.curso_taller_id, false),
+        refrescar_lista(),
+        cargar_inscripciones_propias(),
+        es_admin ? cargar_inscritos_curso_taller(payload.curso_taller_id) : Promise.resolve(),
+      ])
+      mostrar_exito(result)
+      return true
+    } catch (err) {
+      mostrar_error(err)
+      return false
+    } finally {
+      set_cargando_accion(false)
+    }
+  }
+
+  const cancelar_inscripcion = async (inscripcion_id) => {
+    set_notificacion(null)
+    set_cargando_accion(true)
+
+    try {
+      const result = await api.put(`/cambiar_estado_inscripcion/${inscripcion_id}`, {
+        estado: 'cancelado',
+      })
+      await Promise.all([
+        curso_taller_detalle?.id
+          ? cargar_detalle_y_clases(curso_taller_detalle.id, false)
+          : Promise.resolve(),
+        refrescar_lista(),
+        cargar_inscripciones_propias(),
+      ])
+      mostrar_exito(result)
+      return true
+    } catch (err) {
+      mostrar_error(err)
+      return false
+    } finally {
+      set_cargando_accion(false)
+    }
+  }
+
   useEffect(() => {
     const iniciar = async () => {
       await cargar_cursos_talleres({
@@ -199,6 +340,7 @@ const Cursos_talleres_page = () => {
       if (puede_gestionar_clases) {
         await cargar_instituciones()
       }
+      await cargar_inscripciones_propias()
     }
     iniciar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -322,6 +464,8 @@ const Cursos_talleres_page = () => {
     set_notificacion(null)
     set_curso_taller_detalle(curso_taller)
     set_clases_detalle([])
+    set_inscritos_detalle([])
+    set_tab_detalle('detalle')
     cambiar_vista('detalle', false)
 
     if (puede_gestionar_clases && instituciones.length === 0 && !cargando_instituciones) {
@@ -546,6 +690,10 @@ const Cursos_talleres_page = () => {
     titulo_listado = `Cursos/talleres — ${formatear_estado_curso_taller_corto(filtro_estado)}`
   }
 
+  const en_contexto_detalle = vista_actual === 'detalle' && puede_ver_todos
+  const tab_catalogo_activo =
+    vista_actual === 'cursos_talleres' || (vista_actual === 'detalle' && !puede_ver_todos)
+
   return (
     <CContainer fluid className="cursos_talleres_modulo p-0">
       <Message_banner
@@ -564,32 +712,91 @@ const Cursos_talleres_page = () => {
                 role="tablist"
                 aria-label="Vistas del módulo de cursos/talleres"
               >
-                <CButton
-                  type="button"
-                  role="tab"
-                  aria-selected={vista_actual === 'cursos_talleres'}
-                  className={`cursos_talleres_tab_btn ${
-                    vista_actual === 'cursos_talleres' ? 'cursos_talleres_tab_btn--activo' : ''
-                  }`}
-                  onClick={() => cambiar_vista('cursos_talleres')}
-                >
-                  <CIcon icon={cilBook} size="sm" />
-                  Cursos/Talleres
-                </CButton>
+                {en_contexto_detalle ? (
+                  <>
+                    <CButton
+                      type="button"
+                      role="tab"
+                      aria-selected={tab_detalle === 'detalle'}
+                      className={`cursos_talleres_tab_btn ${
+                        tab_detalle === 'detalle' ? 'cursos_talleres_tab_btn--activo' : ''
+                      }`}
+                      onClick={() => seleccionar_tab_detalle('detalle')}
+                    >
+                      <CIcon icon={cilInfo} size="sm" />
+                      Detalle
+                    </CButton>
 
-                {es_admin && (
-                  <CButton
-                    type="button"
-                    role="tab"
-                    aria-selected={vista_actual === 'registro'}
-                    className={`cursos_talleres_tab_btn ${
-                      vista_actual === 'registro' ? 'cursos_talleres_tab_btn--activo' : ''
-                    }`}
-                    onClick={() => cambiar_vista('registro')}
-                  >
-                    <CIcon icon={cilPlus} size="sm" />
-                    Registro
-                  </CButton>
+                    <CButton
+                      type="button"
+                      role="tab"
+                      aria-selected={tab_detalle === 'inscritos'}
+                      className={`cursos_talleres_tab_btn ${
+                        tab_detalle === 'inscritos' ? 'cursos_talleres_tab_btn--activo' : ''
+                      }`}
+                      onClick={() => seleccionar_tab_detalle('inscritos')}
+                    >
+                      <CIcon icon={cilPeople} size="sm" />
+                      Inscritos
+                    </CButton>
+
+                    <CButton
+                      type="button"
+                      role="tab"
+                      aria-selected="false"
+                      className="cursos_talleres_tab_btn"
+                      disabled
+                      title={errores_frontend.modulo_no_disponible}
+                    >
+                      <CIcon icon={cilCheckCircle} size="sm" />
+                      Asistencia
+                    </CButton>
+                  </>
+                ) : (
+                  <>
+                    <CButton
+                      type="button"
+                      role="tab"
+                      aria-selected={tab_catalogo_activo}
+                      className={`cursos_talleres_tab_btn ${
+                        tab_catalogo_activo ? 'cursos_talleres_tab_btn--activo' : ''
+                      }`}
+                      onClick={() => cambiar_vista('cursos_talleres')}
+                    >
+                      <CIcon icon={cilBook} size="sm" />
+                      Cursos/Talleres
+                    </CButton>
+
+                    {es_admin && (
+                      <CButton
+                        type="button"
+                        role="tab"
+                        aria-selected={vista_actual === 'registro'}
+                        className={`cursos_talleres_tab_btn ${
+                          vista_actual === 'registro' ? 'cursos_talleres_tab_btn--activo' : ''
+                        }`}
+                        onClick={() => cambiar_vista('registro')}
+                      >
+                        <CIcon icon={cilPlus} size="sm" />
+                        Registro
+                      </CButton>
+                    )}
+
+                    {!puede_ver_todos && (
+                      <CButton
+                        type="button"
+                        role="tab"
+                        aria-selected={vista_actual === 'mis_cursos'}
+                        className={`cursos_talleres_tab_btn ${
+                          vista_actual === 'mis_cursos' ? 'cursos_talleres_tab_btn--activo' : ''
+                        }`}
+                        onClick={() => cambiar_vista('mis_cursos')}
+                      >
+                        <CIcon icon={cilList} size="sm" />
+                        Mis cursos/talleres
+                      </CButton>
+                    )}
+                  </>
                 )}
               </span>
             </CCol>
@@ -951,33 +1158,49 @@ const Cursos_talleres_page = () => {
             </CCard>
           </CContainer>
 
-          {/* PANEL 2: Vista de Detalle + Clases/Horarios + Aprobación/Rechazo */}
+          {/* PANEL 2: Vista de Detalle + Clases/Horarios + Inscritos */}
           <CContainer
             fluid
             className="cursos_talleres_panel cursos_talleres_panel--detalle p-0"
             aria-hidden={vista_actual !== 'detalle'}
             inert={vista_actual !== 'detalle' ? true : undefined}
           >
-            <Cursos_talleres_detalle
-              key={curso_taller_detalle?.id || 'sin_detalle'}
-              curso_taller={curso_taller_detalle}
-              clases={clases_detalle}
-              instituciones={instituciones}
-              cargando_detalle={cargando_detalle}
-              cargando_clases={cargando_clases}
-              cargando_instituciones={cargando_instituciones}
-              cargando_accion={cargando_accion}
-              es_admin={es_admin}
-              puede_gestionar_clases={puede_gestionar_clases}
-              on_volver={() => cambiar_vista('cursos_talleres')}
-              on_recargar={recargar_detalle_actual}
-              on_editar_curso_taller={editar_curso_taller}
-              on_cambiar_estado_curso_taller={cambiar_estado_curso_taller}
-              on_crear_clase={crear_clase}
-              on_editar_clase={editar_clase}
-              on_cambiar_estado_clase={cambiar_estado_clase}
-              on_notificacion={set_notificacion}
-            />
+            {tab_detalle === 'inscritos' && puede_ver_todos && curso_taller_detalle ? (
+              <Cursos_talleres_inscritos
+                key={curso_taller_detalle.id}
+                curso_taller={curso_taller_detalle}
+                inscritos={inscritos_detalle}
+                cargando={cargando_inscritos}
+                on_volver={() => cambiar_vista('cursos_talleres')}
+                on_recargar={recargar_inscritos_actual}
+              />
+            ) : (
+              <Cursos_talleres_detalle
+                key={curso_taller_detalle?.id || 'sin_detalle'}
+                curso_taller={curso_taller_detalle}
+                clases={clases_detalle}
+                instituciones={instituciones}
+                cargando_detalle={cargando_detalle}
+                cargando_clases={cargando_clases}
+                cargando_instituciones={cargando_instituciones}
+                cargando_accion={cargando_accion}
+                es_admin={es_admin}
+                puede_gestionar_clases={puede_gestionar_clases}
+                rol={usuario_sesion?.rol}
+                usuario_id={usuario_id}
+                inscripciones_propias={inscripciones_propias}
+                menores_propios={menores_propios}
+                on_inscribir={inscribir_curso_taller}
+                on_volver={() => cambiar_vista('cursos_talleres')}
+                on_recargar={recargar_detalle_actual}
+                on_editar_curso_taller={editar_curso_taller}
+                on_cambiar_estado_curso_taller={cambiar_estado_curso_taller}
+                on_crear_clase={crear_clase}
+                on_editar_clase={editar_clase}
+                on_cambiar_estado_clase={cambiar_estado_clase}
+                on_notificacion={set_notificacion}
+              />
+            )}
           </CContainer>
 
           {/* PANEL 3: Formulario de Registro de Curso/Taller */}
@@ -993,6 +1216,24 @@ const Cursos_talleres_page = () => {
                 on_notificacion={set_notificacion}
                 on_registrar={registrar_curso_taller}
                 on_volver_cursos_talleres={() => cambiar_vista('cursos_talleres')}
+              />
+            )}
+          </CContainer>
+
+          {/* PANEL 4: Mis cursos/talleres (usuarios normales) */}
+          <CContainer
+            fluid
+            className="cursos_talleres_panel cursos_talleres_panel--mis_cursos p-0"
+            aria-hidden={vista_actual !== 'mis_cursos'}
+            inert={vista_actual !== 'mis_cursos' ? true : undefined}
+          >
+            {!puede_ver_todos && (
+              <Cursos_talleres_mis_cursos
+                inscripciones={inscripciones_propias}
+                cargando={cargando_inscripciones}
+                cargando_accion={cargando_accion}
+                on_recargar={cargar_inscripciones_propias}
+                on_cancelar={cancelar_inscripcion}
               />
             )}
           </CContainer>

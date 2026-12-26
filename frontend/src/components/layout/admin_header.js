@@ -16,7 +16,7 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilAccountLogout, cilBell, cilHome, cilMenu, cilMoon, cilSun, cilUser } from '@coreui/icons'
-import { buscar_item_por_ruta } from './admin_menu.js'
+import { buscar_item_por_ruta } from './admin_nav.js'
 
 const POPPER_CONFINADO = {
   modifiers: [{ name: 'preventOverflow', options: { padding: 12 } }],
@@ -52,7 +52,7 @@ const Admin_header = ({
   const navigate = useNavigate()
   const location = useLocation()
 
-  const modulo_actual = buscar_item_por_ruta(location.pathname)
+  const modulo_actual = buscar_item_por_ruta(location.pathname, leer_usuario_sesion()?.rol)
   const usuario_sesion = leer_usuario_sesion()
 
   let nombre_mostrar = 'Usuario Fundacite'
@@ -101,7 +101,7 @@ const Admin_header = ({
           </CButton>
 
           <CHeaderText className="admin_header_titulo_wrap">
-            <h1 className="admin_header_titulo">{modulo_actual.etiqueta}</h1>
+            <h1 className="admin_header_titulo">{modulo_actual.name}</h1>
           </CHeaderText>
         </CHeaderNav>
 

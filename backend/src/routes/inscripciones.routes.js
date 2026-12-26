@@ -12,6 +12,7 @@ import {
 
 import { verifyToken } from "../middlewares/auth.js";
 import { isAdmin } from "../middlewares/is_admin.js";
+import { permitir_roles } from "../middlewares/roles.js";
 import { evitar_duplicados } from "../middlewares/evitar_duplicados.js";
 
 const router = Router();
@@ -25,7 +26,7 @@ router.get("/f_estado_inscripcion", verifyToken, isAdmin, c_filtrar_estado_inscr
 router.get("/inscripciones", verifyToken, isAdmin, c_get_inscripciones);
 router.get("/inscripcion_id/:id", verifyToken, isAdmin, c_get_inscripcion_id);
 
-router.get("/inscripciones_por_curso_taller/:curso_taller_id", verifyToken, isAdmin, c_get_inscripciones_por_curso_taller);
+router.get("/inscripciones_por_curso_taller/:curso_taller_id", verifyToken, permitir_roles("superadmin", "administrador", "facilitador"), c_get_inscripciones_por_curso_taller);
 router.get("/inscripciones_por_usuario/:usuario_id", verifyToken, c_get_inscripciones_por_usuario);
 router.get("/inscripciones_por_menor/:menor_id", verifyToken, c_get_inscripciones_por_menor);
 

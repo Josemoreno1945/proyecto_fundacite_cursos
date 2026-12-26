@@ -167,9 +167,14 @@
   transform: translateX(-200%);
 }
 
+.cursos_talleres_slider--mis_cursos .cursos_talleres_panel {
+  transform: translateX(-300%);
+}
+
 .cursos_talleres_slider--cursos_talleres .cursos_talleres_panel:not(.cursos_talleres_panel--cursos_talleres),
 .cursos_talleres_slider--detalle .cursos_talleres_panel:not(.cursos_talleres_panel--detalle),
-.cursos_talleres_slider--registro .cursos_talleres_panel:not(.cursos_talleres_panel--registro) {
+.cursos_talleres_slider--registro .cursos_talleres_panel:not(.cursos_talleres_panel--registro),
+.cursos_talleres_slider--mis_cursos .cursos_talleres_panel:not(.cursos_talleres_panel--mis_cursos) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -204,6 +209,58 @@
   padding: 20px 22px;
   background: var(--admin-surface);
   color: var(--admin-text);
+}
+
+.admin_layout .cursos_talleres_card_body--tabla {
+  padding: 0;
+}
+
+.cursos_talleres_card_body--tabla .table-responsive {
+  border: 0;
+  border-radius: 0;
+}
+
+.admin_layout .cursos_talleres_tabla {
+  --cui-table-bg: transparent;
+  --cui-table-color: var(--admin-text);
+  --cui-table-border-color: var(--admin-border);
+  --cui-table-hover-bg: var(--admin-surface-hover);
+  --cui-table-hover-color: var(--admin-text);
+  margin-bottom: 0;
+  font-size: 13.5px;
+}
+
+.admin_layout .cursos_talleres_tabla thead th {
+  padding: 13px 18px;
+  background: var(--admin-bg);
+  color: var(--admin-text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  border-bottom: 1px solid var(--admin-border);
+  white-space: nowrap;
+}
+
+.admin_layout .cursos_talleres_tabla tbody td {
+  padding: 13px 18px;
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+  vertical-align: middle;
+}
+
+.admin_layout .cursos_talleres_tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cursos_talleres_celda_nombre {
+  font-weight: 600;
+  color: var(--admin-text);
+}
+
+.cursos_talleres_celda_mono {
+  font-variant-numeric: tabular-nums;
+  color: var(--admin-text-muted);
 }
 
 .admin_layout .cursos_talleres_card_footer {

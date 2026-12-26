@@ -1,12 +1,8 @@
 import PropTypes from 'prop-types'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   CButton,
-  CContainer,
   CImage,
-  CNav,
-  CNavItem,
-  CNavTitle,
   CSidebar,
   CSidebarFooter,
   CSidebarHeader,
@@ -15,10 +11,13 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilChevronLeft, cilChevronRight, cilX } from '@coreui/icons'
 import logo_fundacite from '../../assets/img/auth/fundacitelogo.jpg'
-import { SECCIONES_MENU } from './admin_menu.js'
+import { leer_usuario_sesion } from '../../utils/sesion.js'
+import _nav from './admin_nav.js'
+import Admin_sidebar_nav from './admin_sidebar_nav.js'
 
 const Admin_sidebar = ({ colapsado, on_alternar_colapsado, on_cerrar_drawer }) => {
   const navigate = useNavigate()
+  const items_nav = _nav(leer_usuario_sesion()?.rol)
 
   return (
     <CSidebar as="aside" position="fixed" className="admin_sidebar" aria-label="Menú lateral">
@@ -56,43 +55,7 @@ const Admin_sidebar = ({ colapsado, on_alternar_colapsado, on_cerrar_drawer }) =
       </CSidebarHeader>
 
       <CSidebarNav as="nav" className="admin_sidebar_nav" aria-label="Módulos del panel">
-        {SECCIONES_MENU.map((seccion) => (
-          <CContainer fluid key={seccion.titulo} className="admin_nav_grupo p-0">
-            <CNavTitle as="span" className="admin_nav_grupo_titulo">
-              {seccion.titulo}
-            </CNavTitle>
-            <CNav className="admin_nav_lista">
-              {seccion.items.map((item) => (
-                <CNavItem key={item.id} className="admin_nav_item">
-                  <NavLink
-                    to={item.ruta}
-                    end={item.ruta === '/panel'}
-                    className={({ isActive }) =>
-                      `admin_nav_btn ${isActive ? 'admin_nav_btn--activo' : ''}`
-                    }
-                    onClick={on_cerrar_drawer}
-                    title={colapsado ? item.etiqueta : undefined}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {isActive && <span className="admin_nav_fondo_activo" aria-hidden="true" />}
-                        <span className="admin_nav_icono_wrap" aria-hidden="true">
-                          <CIcon icon={item.icono} className="admin_nav_icono" />
-                        </span>
-                        <span className="admin_nav_texto">{item.etiqueta}</span>
-                        {isActive ? (
-                          <span className="admin_nav_punto_activo" aria-hidden="true" />
-                        ) : item.indicador ? (
-                          <span className="admin_nav_badge_sutil" aria-hidden="true" />
-                        ) : null}
-                      </>
-                    )}
-                  </NavLink>
-                </CNavItem>
-              ))}
-            </CNav>
-          </CContainer>
-        ))}
+        <Admin_sidebar_nav items={items_nav} colapsado={colapsado} on_navegar={on_cerrar_drawer} />
       </CSidebarNav>
 
       <CSidebarFooter className="admin_sidebar_footer">

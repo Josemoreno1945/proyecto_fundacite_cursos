@@ -2,6 +2,7 @@ import React, { Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { CContainer, CSpinner } from '@coreui/react'
 import routes from './routes.js'
+import Ruta_protegida from './components/layout/ruta_protegida.js'
 import './index.css'
 
 const Login_page = React.lazy(() => import('./pages/auth/login.page.js'))
@@ -33,14 +34,16 @@ const App = () => {
             return <Route key={route.path} path={route.path} element={<Element />} />
           })}
           <Route path="/panel" element={<Admin_layout />}>
-            <Route index element={<Panel_page />} />
-            <Route path="cursos_talleres" element={<Cursos_talleres_page />} />
-            <Route path="usuarios" element={<Usuarios_page />} />
-            <Route path="menores" element={<Menores_page />} />
-            <Route path="instituciones" element={<Instituciones_page />} />
-            <Route path="geografia" element={<Geografia_page />} />
-            <Route path="roles_permisos" element={<Roles_permisos_page />} />
-            <Route path="*" element={<Panel_page />} />
+            <Route element={<Ruta_protegida />}>
+              <Route index element={<Panel_page />} />
+              <Route path="cursos_talleres" element={<Cursos_talleres_page />} />
+              <Route path="usuarios" element={<Usuarios_page />} />
+              <Route path="menores" element={<Menores_page />} />
+              <Route path="instituciones" element={<Instituciones_page />} />
+              <Route path="geografia" element={<Geografia_page />} />
+              <Route path="roles_permisos" element={<Roles_permisos_page />} />
+              <Route path="*" element={<Panel_page />} />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/inicio" replace />} />
         </Routes>

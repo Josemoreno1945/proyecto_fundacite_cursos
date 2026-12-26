@@ -61,6 +61,7 @@ export const get_inscripciones_por_usuario = async (usuario_id) => {
   const query = `
     SELECT
         i.id,
+        t.id AS curso_taller_id,
         t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
@@ -102,6 +103,7 @@ export const get_inscripciones_por_menor = async (menor_id) => {
   const query = `
     SELECT
         i.id,
+        t.id AS curso_taller_id,
         t.nombre AS curso_taller,
         t.area,
         t.dirigido_a,
