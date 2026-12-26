@@ -55,7 +55,7 @@ const Contacto_page = () => {
             ))}
           </CRow>
 
-          <div className="home_pagina_accion">
+          <CContainer fluid className="home_pagina_accion p-0">
             <CButton
               type="button"
               className="home_btn home_btn--primario home_btn--hero"
@@ -73,7 +73,7 @@ const Contacto_page = () => {
             >
               Iniciar sesión
             </CButton>
-          </div>
+          </CContainer>
         </CContainer>
       </section>
     </Home_layout>

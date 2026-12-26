@@ -34,7 +34,12 @@ import Message_banner from '../../../components/message_banner.js'
 import Buscador from '../../../components/ui/buscador.js'
 import Paginacion from '../../../components/ui/paginacion.js'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error, obtener_mensaje_exito } from '../../../utils/errores.js'
+import {
+  errores_frontend,
+  notificacion_error,
+  notificacion_exito,
+  obtener_mensaje_error_texto,
+} from '../../../utils/errores.js'
 import {
   OPCIONES_ESTADO_LISTA,
   OPCIONES_FILTRO_USUARIOS,
@@ -98,11 +103,11 @@ const Usuarios_page = () => {
   const [estado_destino, set_estado_destino] = useState('')
 
   const mostrar_error = (err) => {
-    set_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+    set_notificacion(notificacion_error(err))
   }
 
   const mostrar_exito = (res) => {
-    set_notificacion({ tipo: 'exito', mensaje: obtener_mensaje_exito(res) })
+    set_notificacion(notificacion_exito(res))
   }
 
   const cambiar_vista = (nueva_vista, limpiar_alerta = true) => {
@@ -184,8 +189,7 @@ const Usuarios_page = () => {
       const res_instituciones = await api.get('/instituciones_activas')
       set_instituciones(res_instituciones.data)
     } catch (err) {
-      const msg = obtener_mensaje_error(err)
-      set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
+      set_error_catalogos(obtener_mensaje_error_texto(err))
     } finally {
       set_cargando_catalogos(false)
     }
@@ -382,7 +386,7 @@ const Usuarios_page = () => {
     set_notificacion(null)
 
     if (datos_registro.contrasena !== datos_registro.confirmar_contrasena) {
-      mostrar_error('Las contraseñas no coinciden')
+      mostrar_error(errores_frontend.contrasenas_no_coinciden)
       return false
     }
 

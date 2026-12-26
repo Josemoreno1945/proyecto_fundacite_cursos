@@ -5,12 +5,15 @@ import {
   CCard,
   CCardBody,
   CCol,
+  CContainer,
   CForm,
   CFormInput,
   CFormLabel,
   CFormTextarea,
   CInputGroup,
   CInputGroupText,
+  CListGroup,
+  CListGroupItem,
   CModal,
   CModalBody,
   CModalFooter,
@@ -146,21 +149,21 @@ const Roles_ver_modal = ({
                       Este rol aún no tiene permisos asignados.
                     </p>
                   ) : (
-                    <div className="roles_permisos_lista">
+                    <CListGroup className="roles_permisos_lista">
                       {permisos_del_rol.map((permiso) => (
-                        <div key={permiso.id} className="roles_permiso_item">
-                          <div className="roles_permiso_item_info">
+                        <CListGroupItem key={permiso.id} className="roles_permiso_item">
+                          <CContainer fluid className="roles_permiso_item_info p-0">
                             <p className="roles_permiso_item_nombre">
                               {formatear_permiso(permiso.nombre)}
                             </p>
                             <p className="roles_permiso_item_desc">
                               {permiso.descripcion || permiso.nombre}
                             </p>
-                          </div>
+                          </CContainer>
                           <CBadge className="roles_badge_permisos_count">{permiso.nombre}</CBadge>
-                        </div>
+                        </CListGroupItem>
                       ))}
-                    </div>
+                    </CListGroup>
                   )}
                 </CCol>
               )}

@@ -22,7 +22,12 @@ import {
 } from '@coreui/icons'
 import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
-import { obtener_mensaje_error, obtener_mensaje_exito } from '../../utils/errores.js'
+import {
+  errores_frontend,
+  notificacion_error,
+  notificacion_exito,
+  obtener_mensaje_error_texto,
+} from '../../utils/errores.js'
 
 const PASOS_WIZARD = [
   { numero: 1, etiqueta: 'Datos' },
@@ -74,8 +79,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
         roles: Array.isArray(response.data) ? response.data : [],
       }))
     } catch (err) {
-      const msg = obtener_mensaje_error(err)
-      set_error_catalogos(Array.isArray(msg) ? msg.join(', ') : msg)
+      set_error_catalogos(obtener_mensaje_error_texto(err))
     } finally {
       set_cargando_catalogos(false)
     }
@@ -142,10 +146,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
 
       set_paso_actual((prev) => Math.min(4, prev + 1))
     } catch (err) {
-      on_notificacion({
-        tipo: 'error',
-        mensaje: obtener_mensaje_error(err),
-      })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando(false)
     }
@@ -180,10 +181,7 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
     on_notificacion(null)
 
     if (form_data.contrasena !== form_data.confirmar_contrasena) {
-      on_notificacion({
-        tipo: 'error',
-        mensaje: 'Las contraseñas no coinciden',
-      })
+      on_notificacion(notificacion_error(errores_frontend.contrasenas_no_coinciden))
       return
     }
 
@@ -205,16 +203,10 @@ const Register_form = ({ on_ir_a_login, on_notificacion, on_cambio_paso }) => {
       set_form_data(ESTADO_INICIAL)
       set_paso_actual(1)
 
-      on_notificacion({
-        tipo: 'exito',
-        mensaje: obtener_mensaje_exito(response),
-      })
+      on_notificacion(notificacion_exito(response))
       on_ir_a_login(false)
     } catch (err) {
-      on_notificacion({
-        tipo: 'error',
-        mensaje: obtener_mensaje_error(err),
-      })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando(false)
     }

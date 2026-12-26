@@ -38,7 +38,7 @@ import Message_banner from '../../../components/message_banner.js'
 import Buscador from '../../../components/ui/buscador.js'
 import Paginacion from '../../../components/ui/paginacion.js'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error, obtener_mensaje_exito } from '../../../utils/errores.js'
+import { notificacion_error, notificacion_exito } from '../../../utils/errores.js'
 import Geografia_ver_modal from './geografia_ver_modal.js'
 import Geografia_editar_modal from './geografia_editar_modal.js'
 import Geografia_registro from './geografia_registro.js'
@@ -111,11 +111,11 @@ const Geografia_page = () => {
   const [cargando_municipios_editar, set_cargando_municipios_editar] = useState(false)
 
   const mostrar_error = (err) => {
-    set_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+    set_notificacion(notificacion_error(err))
   }
 
   const mostrar_exito = (res) => {
-    set_notificacion({ tipo: 'exito', mensaje: obtener_mensaje_exito(res) })
+    set_notificacion(notificacion_exito(res))
   }
 
   const cambiar_seccion = (nueva_seccion, limpiar_alerta = true) => {
@@ -644,8 +644,8 @@ const Geografia_page = () => {
       {/* Cabecera superior: 3 pestañas (Estados | Municipios | Parroquias) + Registro a la derecha */}
       <CCard className="geografia_header_card border-0">
         <CCardBody className="geografia_header_body">
-          <div className="geografia_header_fila">
-            <div className="geografia_tabs_col">
+          <CRow className="geografia_header_fila g-0">
+            <CCol className="geografia_tabs_col p-0">
               <span
                 className="geografia_tabs_wrap"
                 role="tablist"
@@ -702,9 +702,9 @@ const Geografia_page = () => {
                   Parroquias
                 </CButton>
               </span>
-            </div>
+            </CCol>
 
-            <div className="geografia_registro_col">
+            <CCol className="geografia_registro_col p-0">
               <CButton
                 type="button"
                 className={`geografia_registro_btn ${
@@ -716,8 +716,8 @@ const Geografia_page = () => {
                 <CIcon icon={cilPlus} size="sm" />
                 Registro
               </CButton>
-            </div>
-          </div>
+            </CCol>
+          </CRow>
         </CCardBody>
       </CCard>
 

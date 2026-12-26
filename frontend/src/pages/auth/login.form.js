@@ -13,7 +13,7 @@ import { cilCreditCard } from '@coreui/icons'
 import { useNavigate } from 'react-router-dom'
 import Auth_field from '../../components/ui/auth_field.js'
 import api from '../../services/api.js'
-import { obtener_mensaje_error, obtener_mensaje_exito } from '../../utils/errores.js'
+import { notificacion_error, notificacion_exito } from '../../utils/errores.js'
 
 const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
   const navigate = useNavigate()
@@ -45,17 +45,11 @@ const Login_form = ({ on_ir_a_registro, on_notificacion }) => {
       localStorage.setItem('token', response.data.token)
       localStorage.setItem('usuario', JSON.stringify(response.data.usuario))
 
-      on_notificacion({
-        tipo: 'exito',
-        mensaje: obtener_mensaje_exito(response),
-      })
+      on_notificacion(notificacion_exito(response))
 
       navigate('/panel', { replace: true })
     } catch (err) {
-      on_notificacion({
-        tipo: 'error',
-        mensaje: obtener_mensaje_error(err),
-      })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando(false)
     }

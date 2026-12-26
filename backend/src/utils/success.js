@@ -12,6 +12,12 @@ export function send_success(res, success_obj, datos = null) {
 
 
 export const success_messages = {
+  // Sistema
+  api_funcionando: {
+    status: 200,
+    message: "API funcionando correctamente",
+  },
+
   // Usuarios
   usuario_creado: {
     status: 201,

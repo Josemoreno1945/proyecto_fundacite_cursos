@@ -71,6 +71,10 @@ export const errors = {
     status: 400,
     message: "Debe mantener al menos un correo electrónico o un número de teléfono.",
   },
+  contacto_registro_requerido: {
+    status: 400,
+    message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
+  },
   
 
   // Instituciones
@@ -425,6 +429,10 @@ export const errors = {
   ruta_no_encontrada: {
     status: 404,
     message: "Ruta no encontrada",
+  },
+  error_interno_servidor: {
+    status: 500,
+    message: "Error interno del servidor",
   },
   correo_servicio_no_configurado: {
     status: 503,

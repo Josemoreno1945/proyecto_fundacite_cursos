@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import {
   CBadge,
   CButton,
+  CContainer,
   CDropdown,
   CDropdownDivider,
   CDropdownHeader,
@@ -10,6 +11,8 @@ import {
   CDropdownMenu,
   CDropdownToggle,
   CHeader,
+  CHeaderNav,
+  CHeaderText,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilAccountLogout, cilBell, cilHome, cilMenu, cilMoon, cilSun, cilUser } from '@coreui/icons'
@@ -75,8 +78,8 @@ const Admin_header = ({
 
   return (
     <CHeader position="sticky" className="admin_header border-0">
-      <div className="admin_header_inner">
-        <div className="admin_header_izq">
+      <CContainer fluid className="admin_header_inner p-0">
+        <CHeaderNav className="admin_header_izq">
           <CButton
             type="button"
             className="admin_icon_btn d-none d-lg-inline-flex"
@@ -97,12 +100,12 @@ const Admin_header = ({
             <CIcon icon={cilMenu} size="lg" />
           </CButton>
 
-          <div className="admin_header_titulo_wrap">
+          <CHeaderText className="admin_header_titulo_wrap">
             <h1 className="admin_header_titulo">{modulo_actual.etiqueta}</h1>
-          </div>
-        </div>
+          </CHeaderText>
+        </CHeaderNav>
 
-        <div className="admin_header_der">
+        <CHeaderNav className="admin_header_der">
           <CButton
             type="button"
             className="admin_icon_btn admin_tema_btn"
@@ -158,15 +161,15 @@ const Admin_header = ({
             </CDropdownToggle>
 
             <CDropdownMenu className="admin_dropdown_menu admin_perfil_menu">
-              <div className="admin_perfil_resumen">
+              <CContainer fluid className="admin_perfil_resumen p-0">
                 <span className="admin_avatar_icono admin_avatar_icono--sm" aria-hidden="true">
                   <CIcon icon={cilUser} />
                 </span>
-                <div className="admin_perfil_resumen_datos">
+                <CContainer fluid className="admin_perfil_resumen_datos p-0">
                   <span className="admin_perfil_resumen_nombre">{nombre_mostrar}</span>
                   <CBadge className="admin_badge_verde">{rol_mostrar}</CBadge>
-                </div>
-              </div>
+                </CContainer>
+              </CContainer>
 
               <CDropdownDivider className="admin_dropdown_divider" />
 
@@ -193,8 +196,8 @@ const Admin_header = ({
               </CDropdownItem>
             </CDropdownMenu>
           </CDropdown>
-        </div>
-      </div>
+        </CHeaderNav>
+      </CContainer>
     </CHeader>
   )
 }

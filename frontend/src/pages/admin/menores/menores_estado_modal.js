@@ -50,7 +50,7 @@ const Menores_estado_modal = ({
       <CModalBody>
         <p className="menores_modal_texto mb-3">
           {es_desactivar
-            ? '¿Seguro que deseas desactivar este menor? Mientras permanezca inactivo no podrá inscribirse en nuevos cursos o talleres.'
+            ? '¿Seguro que deseas desactivar este menor? Mientras permanezca inactivo no podrá inscribirse en nuevos cursos/talleres.'
             : '¿Seguro que deseas activar este menor? Volverá a estar habilitado para inscripciones en la plataforma.'}
         </p>
 

@@ -37,7 +37,7 @@ import {
   cilWc,
 } from '@coreui/icons'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error } from '../../../utils/errores.js'
+import { notificacion_error } from '../../../utils/errores.js'
 import {
   ESTADO_INICIAL_REGISTRO,
   NIVELES_INSTRUCCION,
@@ -181,7 +181,7 @@ const Usuarios_registro = ({
 
       set_paso_actual((prev) => Math.min(4, prev + 1))
     } catch (err) {
-      on_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_validando_paso(false)
     }

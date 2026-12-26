@@ -1,3 +1,9 @@
+export const errores_frontend = {
+  sin_conexion: 'No se pudo conectar con el servidor',
+  error_inesperado: 'Ocurrió un error inesperado. Intenta nuevamente.',
+  contrasenas_no_coinciden: 'Las contraseñas no coinciden',
+}
+
 export const obtener_mensaje_error = (err) => {
   if (typeof err === 'string' && err.trim()) {
     return err.trim()
@@ -11,7 +17,7 @@ export const obtener_mensaje_error = (err) => {
   }
 
   if (!err?.response) {
-    return 'No se pudo conectar con el servidor'
+    return errores_frontend.sin_conexion
   }
 
   const { errors, error, message } = err.response.data || {}
@@ -26,7 +32,12 @@ export const obtener_mensaje_error = (err) => {
     }
   }
 
-  return error || message || ''
+  return error || message || errores_frontend.error_inesperado
+}
+
+export const obtener_mensaje_error_texto = (err) => {
+  const mensaje = obtener_mensaje_error(err)
+  return Array.isArray(mensaje) ? mensaje.join(', ') : mensaje
 }
 
 export const obtener_mensaje_exito = (respuesta) => {
@@ -35,3 +46,13 @@ export const obtener_mensaje_exito = (respuesta) => {
   }
   return respuesta?.data?.message || respuesta?.message || ''
 }
+
+export const notificacion_error = (err) => ({
+  tipo: 'error',
+  mensaje: obtener_mensaje_error(err),
+})
+
+export const notificacion_exito = (respuesta) => ({
+  tipo: 'exito',
+  mensaje: obtener_mensaje_exito(respuesta),
+})

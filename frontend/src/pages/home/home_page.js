@@ -12,13 +12,13 @@ const Home_page = () => {
     <Home_layout variante_fondo="hero">
       <section className="home_hero" aria-labelledby="home_hero_titulo">
         <CContainer className="home_hero_contenido">
-          <div className="home_hero_marca">
+          <CContainer fluid className="home_hero_marca p-0">
             <CImage
               src={logo_fundacite}
               alt="FUNDACITE Táchira — Fundación para el Desarrollo de la Ciencia y la Tecnología"
               className="home_hero_logo"
             />
-          </div>
+          </CContainer>
 
           <CBadge className="home_hero_badge">
             Plataforma de Formación y Capacitación
@@ -31,17 +31,17 @@ const Home_page = () => {
           </h1>
 
           <p className="home_hero_descripcion">
-            Inscríbete en los cursos y talleres presenciales y virtuales de FUNDACITE Táchira,
+            Inscríbete en los cursos/talleres presenciales y virtuales de FUNDACITE Táchira,
             dirigidos a niños, jóvenes y adultos.
           </p>
 
-          <div className="home_hero_acciones">
+          <CContainer fluid className="home_hero_acciones p-0">
             <CButton
               type="button"
               className="home_btn home_btn--primario home_btn--hero"
               onClick={() => navigate('/cursos')}
             >
-              <span>Ver cursos y talleres</span>
+              <span>Ver cursos/talleres</span>
               <CIcon icon={cilArrowRight} size="sm" className="home_btn_icono" aria-hidden="true" />
             </CButton>
             <CButton
@@ -53,7 +53,7 @@ const Home_page = () => {
             >
               Conocer más
             </CButton>
-          </div>
+          </CContainer>
         </CContainer>
       </section>
     </Home_layout>

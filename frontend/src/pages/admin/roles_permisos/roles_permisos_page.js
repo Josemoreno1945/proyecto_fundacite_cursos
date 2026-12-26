@@ -36,7 +36,7 @@ import Message_banner from '../../../components/message_banner.js'
 import Buscador from '../../../components/ui/buscador.js'
 import Paginacion from '../../../components/ui/paginacion.js'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error, obtener_mensaje_exito } from '../../../utils/errores.js'
+import { notificacion_error, notificacion_exito } from '../../../utils/errores.js'
 import {
   OPCIONES_ESTADO_LISTA,
   ROLES_PROTEGIDOS,
@@ -107,11 +107,11 @@ const Roles_permisos_page = () => {
   const [permisos_del_rol, set_permisos_del_rol] = useState([])
 
   const mostrar_error = (err) => {
-    set_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+    set_notificacion(notificacion_error(err))
   }
 
   const mostrar_exito = (res) => {
-    set_notificacion({ tipo: 'exito', mensaje: obtener_mensaje_exito(res) })
+    set_notificacion(notificacion_exito(res))
   }
 
   const cambiar_seccion = (nueva_seccion, limpiar_alerta = true) => {
@@ -592,8 +592,8 @@ const Roles_permisos_page = () => {
       {/* Cabecera superior: Roles | Permisos a la izquierda y Registro a la derecha */}
       <CCard className="roles_header_card border-0">
         <CCardBody className="roles_header_body">
-          <div className="roles_header_fila">
-            <div className="roles_tabs_col">
+          <CRow className="roles_header_fila g-0">
+            <CCol className="roles_tabs_col p-0">
               <span
                 className="roles_tabs_wrap"
                 role="tablist"
@@ -633,9 +633,9 @@ const Roles_permisos_page = () => {
                   Permisos
                 </CButton>
               </span>
-            </div>
+            </CCol>
 
-            <div className="roles_registro_col">
+            <CCol className="roles_registro_col p-0">
               <CButton
                 type="button"
                 className={`roles_registro_btn ${
@@ -647,8 +647,8 @@ const Roles_permisos_page = () => {
                 <CIcon icon={cilPlus} size="sm" />
                 Registro
               </CButton>
-            </div>
-          </div>
+            </CCol>
+          </CRow>
         </CCardBody>
       </CCard>
 

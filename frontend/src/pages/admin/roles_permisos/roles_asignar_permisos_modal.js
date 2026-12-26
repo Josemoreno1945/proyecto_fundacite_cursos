@@ -7,11 +7,14 @@ import {
   CCard,
   CCardBody,
   CCol,
+  CContainer,
   CForm,
   CFormLabel,
   CFormSelect,
   CInputGroup,
   CInputGroupText,
+  CListGroup,
+  CListGroupItem,
   CModal,
   CModalBody,
   CModalFooter,
@@ -169,7 +172,7 @@ const Roles_asignar_permisos_modal = ({
               </CAlert>
             )}
 
-            <div>
+            <CContainer fluid className="p-0">
               <CFormLabel className="roles_form_label">
                 Permisos asignados ({permisos_asignados.length})
               </CFormLabel>
@@ -179,17 +182,17 @@ const Roles_asignar_permisos_modal = ({
                   Este rol aún no tiene permisos asignados.
                 </p>
               ) : (
-                <div className="roles_permisos_lista">
+                <CListGroup className="roles_permisos_lista">
                   {permisos_asignados.map((permiso) => (
-                    <div key={permiso.id} className="roles_permiso_item">
-                      <div className="roles_permiso_item_info">
+                    <CListGroupItem key={permiso.id} className="roles_permiso_item">
+                      <CContainer fluid className="roles_permiso_item_info p-0">
                         <p className="roles_permiso_item_nombre">
                           {formatear_permiso(permiso.nombre)}
                         </p>
                         <p className="roles_permiso_item_desc">
                           {permiso.descripcion || permiso.nombre}
                         </p>
-                      </div>
+                      </CContainer>
 
                       {puede_modificar && (
                         <CButton
@@ -204,11 +207,11 @@ const Roles_asignar_permisos_modal = ({
                           Quitar
                         </CButton>
                       )}
-                    </div>
+                    </CListGroupItem>
                   ))}
-                </div>
+                </CListGroup>
               )}
-            </div>
+            </CContainer>
           </>
         )}
       </CModalBody>

@@ -8,7 +8,7 @@ const Contacto_page = React.lazy(() => import('./pages/home/contacto_page.js'))
 
 const routes = [
   { path: '/inicio', name: 'Inicio', element: Home_page },
-  { path: '/cursos', name: 'Cursos / Talleres', element: Cursos_page },
+  { path: '/cursos', name: 'Cursos/Talleres', element: Cursos_page },
   { path: '/areas', name: 'Áreas de Formación', element: Areas_page },
   { path: '/quienes-somos', name: 'Quiénes Somos', element: Quienes_somos_page },
   { path: '/contacto', name: 'Contacto', element: Contacto_page },

@@ -209,11 +209,11 @@ export const post_inscripcion = async (data) => {
     await client.query("BEGIN");
 
     // Bloquear la fila del curso/taller para evitar sobreventa concurrente
-    const cursoTallerRes = await client.query(
+    const curso_taller_res = await client.query(
       "SELECT id, cupos_disponibles, estado, dirigido_a FROM cursos_talleres WHERE id = $1 FOR UPDATE",
       [data.curso_taller_id]
     );
-    const curso_taller = cursoTallerRes.rows[0];
+    const curso_taller = curso_taller_res.rows[0];
     if (!curso_taller) {
       throwError(errors.curso_taller_no_encontrado);
     }
@@ -235,7 +235,7 @@ export const post_inscripcion = async (data) => {
       throwError(errors.curso_taller_solo_ninos);
     }
 
-    const queryInscripcion = `
+    const query_inscripcion = `
       INSERT INTO inscripciones(
           curso_taller_id,
           usuario_id,
@@ -245,14 +245,14 @@ export const post_inscripcion = async (data) => {
       VALUES ($1, $2, $3, $4, $5)
       RETURNING *
     `;
-    const valuesInscripcion = [
+    const values_inscripcion = [
       data.curso_taller_id,
       data.usuario_id ?? null,
       data.menor_id ?? null,
       data.inscrito_por,
       estado_inicial,
     ];
-    const inscripcionRes = await client.query(queryInscripcion, valuesInscripcion);
+    const inscripcion_res = await client.query(query_inscripcion, values_inscripcion);
 
     if (estado_inicial === "confirmado") {
       await client.query(
@@ -262,7 +262,7 @@ export const post_inscripcion = async (data) => {
     }
 
     await client.query("COMMIT");
-    return inscripcionRes.rows[0];
+    return inscripcion_res.rows[0];
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -279,11 +279,11 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
   try {
     await client.query("BEGIN");
 
-    const inscripcionRes = await client.query(
+    const inscripcion_res = await client.query(
       "SELECT id, curso_taller_id, usuario_id, menor_id, estado FROM inscripciones WHERE id = $1 FOR UPDATE",
       [id]
     );
-    const inscripcion = inscripcionRes.rows[0];
+    const inscripcion = inscripcion_res.rows[0];
     if (!inscripcion) {
       throwError(errors.inscripcion_no_encontrada);
     }
@@ -294,11 +294,11 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       return inscripcion;
     }
 
-    const cursoTallerRes = await client.query(
+    const curso_taller_res = await client.query(
       "SELECT id, cupos_disponibles, cupos_totales, estado FROM cursos_talleres WHERE id = $1 FOR UPDATE",
       [inscripcion.curso_taller_id]
     );
-    const curso_taller = cursoTallerRes.rows[0];
+    const curso_taller = curso_taller_res.rows[0];
     if (!curso_taller) {
       throwError(errors.curso_taller_no_encontrado);
     }
@@ -307,11 +307,11 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       throwError(errors.inscripcion_curso_taller_finalizado);
     }
 
-    const certRes = await client.query(
+    const cert_res = await client.query(
       "SELECT id FROM certificados WHERE inscripcion_id = $1 AND estado = 'emitido' LIMIT 1",
       [id]
     );
-    if (certRes.rows[0]) {
+    if (cert_res.rows[0]) {
       throwError(errors.inscripcion_con_certificado);
     }
 
@@ -320,16 +320,16 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
     }
 
     if (estado_anterior === "cancelado" && nuevo_estado !== "cancelado") {
-      const dupQuery = inscripcion.usuario_id
+      const dup_query = inscripcion.usuario_id
         ? `SELECT id FROM inscripciones
            WHERE curso_taller_id = $1 AND usuario_id = $2 AND menor_id IS NULL
              AND estado != 'cancelado' AND id != $3`
         : `SELECT id FROM inscripciones
            WHERE curso_taller_id = $1 AND menor_id = $2
              AND estado != 'cancelado' AND id != $3`;
-      const dupParam = inscripcion.usuario_id || inscripcion.menor_id;
-      const dupRes = await client.query(dupQuery, [inscripcion.curso_taller_id, dupParam, id]);
-      if (dupRes.rows[0]) {
+      const dup_param = inscripcion.usuario_id || inscripcion.menor_id;
+      const dup_res = await client.query(dup_query, [inscripcion.curso_taller_id, dup_param, id]);
+      if (dup_res.rows[0]) {
         throwError(errors.inscripcion_duplicada);
       }
     }
@@ -340,19 +340,19 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
 
     if (requiere_participante_activo) {
       if (inscripcion.usuario_id) {
-        const uRes = await client.query(
+        const usuario_res = await client.query(
           "SELECT estado FROM usuarios WHERE id = $1",
           [inscripcion.usuario_id]
         );
-        if (!uRes.rows[0] || uRes.rows[0].estado !== "activo") {
+        if (!usuario_res.rows[0] || usuario_res.rows[0].estado !== "activo") {
           throwError(errors.cuenta_inactiva);
         }
       } else if (inscripcion.menor_id) {
-        const mRes = await client.query(
+        const menor_res = await client.query(
           "SELECT estado FROM menores WHERE id = $1",
           [inscripcion.menor_id]
         );
-        if (!mRes.rows[0] || mRes.rows[0].estado !== "activo") {
+        if (!menor_res.rows[0] || menor_res.rows[0].estado !== "activo") {
           throwError(errors.menor_inactivo);
         }
       }
@@ -373,13 +373,13 @@ export const cambiar_estado_inscripcion = async (id, nuevo_estado) => {
       );
     }
 
-    const updateRes = await client.query(
+    const update_res = await client.query(
       "UPDATE inscripciones SET estado = $1, actualizado_en = NOW() WHERE id = $2 RETURNING *",
       [nuevo_estado, id]
     );
 
     await client.query("COMMIT");
-    return updateRes.rows[0];
+    return update_res.rows[0];
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

@@ -22,6 +22,7 @@ import auditoria_routes from './routes/auditoria.routes.js'
 import certificados_routes from './routes/certificados.routes.js'
 import notificaciones_routes from './routes/notificaciones.routes.js'
 import { errors } from './utils/errors.js'
+import { success_messages } from './utils/success.js'
 
 if (z.locales?.es) {
     z.config(z.locales.es());
@@ -44,9 +45,9 @@ app.use(cookieParser());
 
 
 app.get('/api/health', (req, res) => {
-    res.json({
+    res.status(success_messages.api_funcionando.status).json({
         success: true,
-        message: 'API funcionando correctamente'
+        message: success_messages.api_funcionando.message
     });
 });
 
@@ -115,7 +116,7 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
     if (err instanceof ZodError) {
-        return res.status(400).json({
+        return res.status(errors.datos_invalidos.status).json({
             error: err.issues[0]?.message || errors.datos_invalidos.message,
             errors: err.issues,
         });
@@ -128,17 +129,17 @@ app.use((err, req, res, next) => {
     }
 
     if (err.code && PG_ERRORS[err.code]) {
-        const errorDef =
+        const error_def =
             err.code === '23505' && err.constraint && PG_UNIQUE_CONSTRAINTS[err.constraint]
                 ? PG_UNIQUE_CONSTRAINTS[err.constraint]
                 : PG_ERRORS[err.code];
-        return res.status(errorDef.status).json({
-            error: errorDef.message,
+        return res.status(error_def.status).json({
+            error: error_def.message,
         });
     }
 
-    const status = err.status || 500;
-    const mensaje = err.status ? err.message : 'Error interno del servidor';
+    const status = err.status || errors.error_interno_servidor.status;
+    const mensaje = err.status ? err.message : errors.error_interno_servidor.message;
 
     if (!err.status) {
         console.error('Error no controlado del servidor:', err);

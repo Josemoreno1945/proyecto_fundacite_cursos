@@ -102,6 +102,12 @@
    Sidebar lateral institucional
    ========================================================================== */
 .admin_sidebar {
+  --cui-is-mobile: ;
+  --cui-sidebar-width: var(--admin-sidebar-w);
+  --cui-sidebar-padding-x: 0;
+  --cui-sidebar-padding-y: 0;
+  --cui-sidebar-bg: transparent;
+  --cui-sidebar-color: var(--admin-sidebar-texto);
   position: fixed;
   top: 0;
   left: 0;
@@ -110,6 +116,7 @@
   width: var(--admin-sidebar-w);
   height: 100svh;
   height: 100dvh;
+  margin-inline-start: 0 !important;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -153,13 +160,20 @@
   pointer-events: none;
 }
 
-.admin_sidebar_brand_btn {
+.admin_layout .admin_sidebar_brand_btn {
+  --cui-btn-bg: transparent;
+  --cui-btn-border-color: transparent;
+  --cui-btn-hover-bg: transparent;
+  --cui-btn-hover-border-color: transparent;
+  --cui-btn-active-bg: transparent;
+  --cui-btn-active-border-color: transparent;
   flex: 1;
   min-width: 0;
   height: 100%;
   border: 0;
   padding: 0;
   background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -270,8 +284,9 @@
   margin-bottom: 0;
 }
 
-.admin_nav_grupo_titulo {
+.admin_layout .admin_nav_grupo_titulo {
   display: block;
+  margin-top: 0;
   padding: 0 22px 8px;
   font-size: 11px;
   font-weight: 700;
@@ -459,7 +474,15 @@
   flex-shrink: 0;
 }
 
-.admin_sidebar_collapse_btn {
+.admin_layout .admin_sidebar_collapse_btn {
+  --cui-btn-bg: rgba(255, 255, 255, 0.08);
+  --cui-btn-color: rgba(236, 243, 255, 0.92);
+  --cui-btn-border-color: rgba(255, 255, 255, 0.14);
+  --cui-btn-hover-bg: rgba(255, 255, 255, 0.16);
+  --cui-btn-hover-color: #ffffff;
+  --cui-btn-hover-border-color: rgba(255, 255, 255, 0.28);
+  --cui-btn-active-bg: rgba(255, 255, 255, 0.2);
+  --cui-btn-active-color: #ffffff;
   width: 100%;
   height: 38px;
   padding: 0 12px;
@@ -475,6 +498,7 @@
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
+  box-shadow: none;
   transition:
     background-color var(--admin-transicion),
     border-color var(--admin-transicion),
@@ -576,6 +600,7 @@
    ========================================================================== */
 .admin_workspace {
   flex: 1;
+  width: auto;
   min-width: 0;
   min-height: 100svh;
   margin-left: var(--admin-sidebar-w);
@@ -624,6 +649,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
+  padding: 0;
 }
 
 .admin_header_titulo {
@@ -857,7 +883,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 8px 10px !important;
 }
 
 .admin_perfil_resumen_datos {
@@ -986,13 +1012,15 @@
 }
 
 .admin_shell_badge {
+  --cui-badge-bg: var(--admin-azul-suave);
+  --cui-badge-color: var(--admin-azul-medio);
   display: inline-flex;
   align-items: center;
   gap: 7px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--admin-azul-suave);
-  color: var(--admin-azul-medio);
+  background: var(--admin-azul-suave) !important;
+  color: var(--admin-azul-medio) !important;
   font-size: 12px;
   font-weight: 600;
 }

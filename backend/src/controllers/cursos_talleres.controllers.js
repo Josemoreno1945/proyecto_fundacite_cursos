@@ -25,7 +25,7 @@ const AREAS_VALIDAS = [
   "diseno_multimedia", "otro",
 ];
 const AUDIENCIAS_VALIDAS = ["adultos", "ninos"];
-const ESTADOS_CURSO_VALIDOS = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
+const ESTADOS_CURSO_TALLER_VALIDOS = ["borrador", "activo", "inactivo", "en_curso", "culminado", "cancelado"];
 
 const TRANSICIONES_CURSO_TALLER = {
   borrador: ["activo", "inactivo", "cancelado"],
@@ -98,7 +98,7 @@ export const c_get_cursos_talleres_por_estado = async (req, res, next) => {
     if (!estado) {
       throwError(errors.campos_faltantes);
     }
-    if (!ESTADOS_CURSO_VALIDOS.includes(estado)) {
+    if (!ESTADOS_CURSO_TALLER_VALIDOS.includes(estado)) {
       throwError(errors.datos_invalidos);
     }
     const rows = await get_cursos_talleres_por_estado(estado);

@@ -20,7 +20,7 @@ import {
 import CIcon from '@coreui/icons-react'
 import { cilArrowLeft, cilCompass, cilLocationPin, cilMap, cilPlus } from '@coreui/icons'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error } from '../../../utils/errores.js'
+import { notificacion_error } from '../../../utils/errores.js'
 
 const ESTADO_INICIAL = {
   nombre: '',
@@ -84,7 +84,7 @@ const Geografia_registro = ({
       const result = await api.get(`/municipio_por_estado/${estado_id}`)
       set_municipios_por_estado(result.data)
     } catch (err) {
-      on_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando_municipios(false)
     }

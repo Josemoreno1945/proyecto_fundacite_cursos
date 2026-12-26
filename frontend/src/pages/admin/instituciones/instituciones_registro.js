@@ -6,7 +6,9 @@ import {
   CCardBody,
   CCardFooter,
   CCardHeader,
+  CCardSubtitle,
   CCol,
+  CContainer,
   CForm,
   CFormInput,
   CFormLabel,
@@ -29,7 +31,7 @@ import {
   cilTag,
 } from '@coreui/icons'
 import api from '../../../services/api.js'
-import { obtener_mensaje_error } from '../../../utils/errores.js'
+import { notificacion_error } from '../../../utils/errores.js'
 import {
   ESTADO_INICIAL_REGISTRO,
   TIPOS_INSTITUCION,
@@ -77,7 +79,7 @@ const Instituciones_registro = ({
       const result = await api.get(`/municipio_por_estado/${estado_id}`)
       set_municipios(result.data)
     } catch (err) {
-      on_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando_municipios(false)
     }
@@ -99,7 +101,7 @@ const Instituciones_registro = ({
       const result = await api.get(`/parroquias_por_municipio/${municipio_id}`)
       set_parroquias(result.data)
     } catch (err) {
-      on_notificacion({ tipo: 'error', mensaje: obtener_mensaje_error(err) })
+      on_notificacion(notificacion_error(err))
     } finally {
       set_cargando_parroquias(false)
     }
@@ -158,7 +160,7 @@ const Instituciones_registro = ({
           <CForm onSubmit={manejar_submit} noValidate>
             <CCardBody className="instituciones_card_body">
               {error_estados ? (
-                <div className="instituciones_catalogos_estado">
+                <CContainer fluid className="instituciones_catalogos_estado p-0">
                   <p className="instituciones_tabla_estado_texto m-0">{error_estados}</p>
                   <CButton
                     type="button"
@@ -169,11 +171,13 @@ const Instituciones_registro = ({
                     <CIcon icon={cilReload} size="sm" />
                     Reintentar
                   </CButton>
-                </div>
+                </CContainer>
               ) : (
                 <CRow className="g-3">
                   <CCol xs={12}>
-                    <div className="instituciones_form_seccion_titulo">Información general</div>
+                    <CCardSubtitle as="h4" className="instituciones_form_seccion_titulo">
+                      Información general
+                    </CCardSubtitle>
                   </CCol>
 
                   <CCol md={8}>
@@ -222,7 +226,9 @@ const Instituciones_registro = ({
                   </CCol>
 
                   <CCol xs={12} className="mt-4">
-                    <div className="instituciones_form_seccion_titulo">Ubicación y estado</div>
+                    <CCardSubtitle as="h4" className="instituciones_form_seccion_titulo">
+                      Ubicación y estado
+                    </CCardSubtitle>
                   </CCol>
 
                   <CCol md={4}>

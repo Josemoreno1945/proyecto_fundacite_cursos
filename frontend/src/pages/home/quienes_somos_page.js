@@ -15,7 +15,7 @@ const PASOS = [
     numero: '02',
     titulo: 'Inscríbete',
     descripcion:
-      'Selecciona el curso o taller disponible en modalidad presencial o virtual.',
+      'Selecciona el curso/taller disponible en modalidad presencial o virtual.',
   },
   {
     numero: '03',
@@ -53,7 +53,7 @@ const Quienes_somos_page = () => {
                   </p>
                   <p className="home_card_simple_texto">
                     Esta plataforma organiza las inscripciones de niños, jóvenes y adultos en
-                    cursos y talleres presenciales y virtuales, facilitando el seguimiento de
+                    cursos/talleres presenciales y virtuales, facilitando el seguimiento de
                     clases y la emisión de certificados verificables.
                   </p>
                 </CCardBody>
@@ -70,10 +70,10 @@ const Quienes_somos_page = () => {
                         <span className="home_paso_numero" aria-hidden="true">
                           {paso.numero}
                         </span>
-                        <div>
+                        <CContainer fluid className="p-0">
                           <h3 className="home_paso_titulo">{paso.titulo}</h3>
                           <p className="home_card_simple_texto">{paso.descripcion}</p>
-                        </div>
+                        </CContainer>
                       </li>
                     ))}
                   </ol>
@@ -82,13 +82,13 @@ const Quienes_somos_page = () => {
             </CCol>
           </CRow>
 
-          <div className="home_pagina_accion">
+          <CContainer fluid className="home_pagina_accion p-0">
             <CButton
               type="button"
               className="home_btn home_btn--primario home_btn--hero"
               onClick={() => navigate('/cursos')}
             >
-              <span>Ver cursos y talleres</span>
+              <span>Ver cursos/talleres</span>
               <CIcon icon={cilArrowRight} size="sm" className="home_btn_icono" aria-hidden="true" />
             </CButton>
             <CButton
@@ -100,7 +100,7 @@ const Quienes_somos_page = () => {
             >
               Crear cuenta
             </CButton>
-          </div>
+          </CContainer>
         </CContainer>
       </section>
     </Home_layout>

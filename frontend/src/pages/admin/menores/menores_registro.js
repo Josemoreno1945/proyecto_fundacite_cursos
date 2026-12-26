@@ -7,7 +7,9 @@ import {
   CCardBody,
   CCardFooter,
   CCardHeader,
+  CCardSubtitle,
   CCol,
+  CContainer,
   CForm,
   CFormInput,
   CFormLabel,
@@ -114,7 +116,7 @@ const Menores_registro = ({
           <CForm onSubmit={manejar_submit} noValidate>
             <CCardBody className="menores_card_body">
               {error_catalogos ? (
-                <div className="menores_catalogos_estado">
+                <CContainer fluid className="menores_catalogos_estado p-0">
                   <p className="menores_tabla_estado_texto m-0">{error_catalogos}</p>
                   <CButton
                     type="button"
@@ -125,11 +127,13 @@ const Menores_registro = ({
                     <CIcon icon={cilReload} size="sm" />
                     Reintentar
                   </CButton>
-                </div>
+                </CContainer>
               ) : (
                 <CRow className="g-3">
                   <CCol xs={12}>
-                    <div className="menores_form_seccion_titulo">Datos personales</div>
+                    <CCardSubtitle as="h4" className="menores_form_seccion_titulo">
+                      Datos personales
+                    </CCardSubtitle>
                   </CCol>
 
                   <CCol sm={6}>
@@ -264,9 +268,9 @@ const Menores_registro = ({
                   </CCol>
 
                   <CCol xs={12} className="mt-4">
-                    <div className="menores_form_seccion_titulo">
+                    <CCardSubtitle as="h4" className="menores_form_seccion_titulo">
                       Representante e institución
-                    </div>
+                    </CCardSubtitle>
                   </CCol>
 
                   {es_admin && (

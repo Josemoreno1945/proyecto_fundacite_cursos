@@ -9,7 +9,9 @@ import {
   CFooter,
   CHeader,
   CHeaderBrand,
+  CHeaderNav,
   CImage,
+  CLink,
   CNav,
   CNavItem,
   CNavLink,
@@ -23,7 +25,7 @@ import './home_page.css'
 
 const ENLACES_NAV = [
   { ruta: '/inicio', etiqueta: 'Inicio' },
-  { ruta: '/cursos', etiqueta: 'Cursos / Talleres' },
+  { ruta: '/cursos', etiqueta: 'Cursos/Talleres' },
   { ruta: '/areas', etiqueta: 'Áreas de Formación' },
   { ruta: '/quienes-somos', etiqueta: 'Quiénes Somos' },
   { ruta: '/contacto', etiqueta: 'Contacto' },
@@ -38,7 +40,7 @@ const AREAS_FOOTER = [
 
 const ENLACES_FOOTER = [
   { ruta: '/inicio', etiqueta: 'Inicio' },
-  { ruta: '/cursos', etiqueta: 'Cursos / Talleres' },
+  { ruta: '/cursos', etiqueta: 'Cursos/Talleres' },
   { ruta: '/quienes-somos', etiqueta: 'Quiénes Somos' },
   { ruta: '/contacto', etiqueta: 'Contacto' },
 ]
@@ -76,7 +78,7 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
             />
           </CHeaderBrand>
 
-          <CNav component="nav" className="home_nav d-none d-lg-flex" aria-label="Navegación principal">
+          <CNav className="home_nav d-none d-lg-flex" aria-label="Navegación principal">
             {ENLACES_NAV.map((item) => {
               const es_activo = location.pathname === item.ruta
               return (
@@ -96,7 +98,7 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
             })}
           </CNav>
 
-          <div className="home_header_acciones d-none d-lg-flex">
+          <CHeaderNav className="home_header_acciones d-none d-lg-flex">
             <CButton
               type="button"
               color="light"
@@ -113,7 +115,7 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
             >
               Registrarse
             </CButton>
-          </div>
+          </CHeaderNav>
 
           <CButton
             type="button"
@@ -129,8 +131,8 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
         </CContainer>
 
         <CCollapse visible={menu_abierto} className="home_mobile_collapse d-lg-none w-100">
-          <div className="home_mobile_menu">
-            <CNav component="nav" className="home_mobile_nav flex-column" aria-label="Navegación móvil">
+          <CContainer fluid className="home_mobile_menu p-0">
+            <CNav className="home_mobile_nav flex-column" aria-label="Navegación móvil">
               {ENLACES_NAV.map((item) => {
                 const es_activo = location.pathname === item.ruta
                 return (
@@ -150,7 +152,7 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
               })}
             </CNav>
 
-            <div className="home_mobile_acciones">
+            <CContainer fluid className="home_mobile_acciones p-0">
               <CButton
                 type="button"
                 color="light"
@@ -167,8 +169,8 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
               >
                 Registrarse
               </CButton>
-            </div>
-          </div>
+            </CContainer>
+          </CContainer>
         </CCollapse>
       </CHeader>
 
@@ -185,7 +187,7 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
               <h2 className="home_footer_titulo">FUNDACITE TÁCHIRA</h2>
               <p className="home_footer_texto">
                 Fundación para el Desarrollo de la Ciencia y la Tecnología del Estado Táchira.
-                Plataforma de cursos y talleres.
+                Plataforma de cursos/talleres.
               </p>
             </CCol>
 
@@ -195,13 +197,13 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
                 <ul className="home_footer_lista">
                   {AREAS_FOOTER.map((area) => (
                     <li key={area}>
-                      <a
+                      <CLink
                         href="#/areas"
                         onClick={(e) => ir_a_ruta('/areas', e)}
                         className="home_footer_link"
                       >
                         {area}
-                      </a>
+                      </CLink>
                     </li>
                   ))}
                 </ul>
@@ -214,13 +216,13 @@ const Home_layout = ({ children, variante_fondo = 'suave' }) => {
                 <ul className="home_footer_enlaces">
                   {ENLACES_FOOTER.map((enlace) => (
                     <li key={enlace.ruta}>
-                      <a
+                      <CLink
                         href={`#${enlace.ruta}`}
                         onClick={(e) => ir_a_ruta(enlace.ruta, e)}
                         className="home_footer_link"
                       >
                         {enlace.etiqueta}
-                      </a>
+                      </CLink>
                     </li>
                   ))}
                 </ul>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { contrasena_schemas } from "../schemas/contrasena.schemas.js";
-import { crear_esquema_estado } from "../utils/errors.js";
+import { crear_esquema_estado, errors } from "../utils/errors.js";
 
 const normalizar_opcional = (val) => {
   if (typeof val !== "string") return val;
@@ -156,7 +156,7 @@ export const base_usuario_schemas = z.object({
 const usuario_schemas = base_usuario_schemas
   .strict()
   .refine((data) => data.correo || data.telefono, {
-    message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
+    message: errors.contacto_registro_requerido.message,
     path: ["correo"],
   });
 

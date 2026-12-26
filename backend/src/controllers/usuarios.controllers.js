@@ -433,7 +433,7 @@ export const login = async (req, res, next) => {
     );
 
     // 6. Responder
-    res.json({
+    res.status(success_messages.login_exitoso.status).json({
       message: success_messages.login_exitoso.message,
       token,
       usuario: {
@@ -575,7 +575,7 @@ export const c_validar_paso_registro = async (req, res, next) => {
           })
           .strict()
           .refine((d) => d.correo || d.telefono, {
-            message: "Debe proporcionar al menos un correo electrónico o un número de teléfono.",
+            message: errors.contacto_registro_requerido.message,
             path: ["correo"],
           }),
       ],

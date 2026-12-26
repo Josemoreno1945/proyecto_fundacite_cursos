@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import PropTypes from 'prop-types'
-import { CFormSelect, CPagination, CPaginationItem } from '@coreui/react'
+import { CContainer, CFormLabel, CFormSelect, CPagination, CPaginationItem } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilChevronLeft, cilChevronRight } from '@coreui/icons'
 import '../css/paginacion.css'
@@ -114,9 +114,9 @@ const Paginacion = ({
   }
 
   return (
-    <div className={`ui_paginacion ${className}`.trim()}>
+    <CContainer fluid className={`ui_paginacion p-0 ${className}`.trim()}>
       {(mostrar_resumen || mostrar_selector) && (
-        <div className="ui_paginacion_info">
+        <CContainer fluid className="ui_paginacion_info p-0 m-0 w-auto">
           {mostrar_resumen && (
             <p className="ui_paginacion_resumen">
               {total_registros_seguro !== null ? (
@@ -137,7 +137,7 @@ const Paginacion = ({
           )}
 
           {mostrar_selector && (
-            <label className="ui_paginacion_selector_wrap">
+            <CFormLabel className="ui_paginacion_selector_wrap">
               <span className="ui_paginacion_selector_label">Por página</span>
               <CFormSelect
                 size="sm"
@@ -153,9 +153,9 @@ const Paginacion = ({
                   </option>
                 ))}
               </CFormSelect>
-            </label>
+            </CFormLabel>
           )}
-        </div>
+        </CContainer>
       )}
 
       {(mostrar_siempre || total_paginas_efectivo > 1) && (
@@ -221,7 +221,7 @@ const Paginacion = ({
           </CPaginationItem>
         </CPagination>
       )}
-    </div>
+    </CContainer>
   )
 }
 
